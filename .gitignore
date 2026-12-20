@@ -1,0 +1,15 @@
+# Dependencies & Build Output
+node_modules/
+slv333-web/node_modules/
+dist/
+slv333-web/dist/
+.vite/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# Environment variables
+.env
+.env.local
