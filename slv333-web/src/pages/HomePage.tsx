@@ -2,7 +2,6 @@ import React from 'react';
 import {
   ShieldCheck,
   Zap,
-  Star,
   Wallet,
   ArrowUpFromLine,
   Dices,
@@ -81,173 +80,103 @@ export const HomePage: React.FC<HomePageProps> = ({
 
   return (
     <div>
-      {/* SECTION 1: HERO (Image 1) */}
-      <section className="bg-red-hero" style={{ padding: '38px 0 64px' }}>
-        {/* Decorative Gold Wave Curves */}
-        <svg
-          className="hero-swoosh"
-          viewBox="0 0 1200 420"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M0,340 C320,270 680,410 1200,260 L1200,420 L0,420 Z"
-            fill="rgba(245, 173, 22, 0.16)"
-          />
-          <path
-            d="M0,80 C400,160 800,10 1200,130"
-            stroke="rgba(255, 224, 130, 0.35)"
-            strokeWidth="2"
-            fill="none"
-          />
-        </svg>
-
+      {/* SECTION 1: HERO (Image 1 - Seamless Banner) */}
+      <section
+        style={{
+          background: 'linear-gradient(180deg, #6b0808 0%, #5b0707 60%, #4a0404 100%)',
+          position: 'relative',
+          overflow: 'hidden',
+          color: '#ffffff',
+          paddingBottom: '48px',
+        }}
+      >
+        <div className="hero-banner-layout">
+          {/* Full-bleed Seamless Banner Image aligned completely left */}
           <div
-            className="container"
+            className="animate-fade-up"
+            style={{
+              width: '100%',
+              margin: 0,
+              overflow: 'hidden',
+              position: 'relative',
+            }}
+          >
+            <img
+              src="/hero-banner.jpg"
+              alt="Welcome to SLV333 - Play Matka Online"
+              style={{
+                width: '100%',
+                height: 'auto',
+                display: 'block',
+                marginTop: '-21.5%',
+              }}
+            />
+            <div
+              style={{
+                position: 'absolute',
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: '28%',
+                background:
+                  'linear-gradient(180deg, rgba(91, 7, 7, 0) 0%, rgba(91, 7, 7, 0.85) 75%, #5b0707 100%)',
+                pointerEvents: 'none',
+              }}
+            />
+          </div>
+
+          {/* Seamless Brand Showcase (No Box / No Border / No Lines) */}
+          <div
+            className="container animate-fade-up"
             style={{
               position: 'relative',
               zIndex: 2,
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
+              display: 'flex',
+              flexDirection: 'column',
               alignItems: 'center',
-              gap: '24px',
+              textAlign: 'center',
+              paddingTop: '14px',
             }}
           >
-          <div className="animate-fade-up" style={{ textAlign: 'center' }}>
+            <div className="animate-float" style={{ marginBottom: '14px' }}>
+              <BrandLogo size="lg" />
+            </div>
             <div
               style={{
-                fontSize: '17px',
-                fontWeight: 600,
-                letterSpacing: '0.04em',
-                color: '#fff4d4',
+                fontSize: '15px',
+                fontWeight: 700,
+                color: '#ffe484',
                 marginBottom: '4px',
               }}
             >
-              Welcome to
+              India&apos;s Trusted Matka Platform
             </div>
-
-            <LaurelTitle theme="dark">
-              <h1
-                className="gold-text-gradient animate-glow"
-                style={{
-                  fontSize: 'clamp(42px, 6.5vw, 60px)',
-                  fontWeight: 900,
-                  lineHeight: 1.05,
-                  letterSpacing: '0.03em',
-                }}
-              >
-                SLV333
-              </h1>
-            </LaurelTitle>
-
-            <div style={{ margin: '14px 0' }}>
-              <span
-                className="gold-ribbon btn-shimmer"
-                style={{
-                  fontSize: '16px',
-                  padding: '8px 30px',
-                  borderRadius: '9999px',
-                  border: '1px solid #fff3bd',
-                }}
-              >
-                Play Matka Online
-              </span>
-            </div>
-
-            <p
-              style={{
-                fontSize: '15.5px',
-                color: '#fff2d6',
-                fontWeight: 500,
-                marginBottom: '14px',
-              }}
-            >
-              Play, Win &amp; Withdraw Instantly
-            </p>
-
             <div
               style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexWrap: 'wrap',
-                gap: '12px',
-                fontSize: '13px',
-                fontWeight: 600,
-                color: '#ffe484',
-                background: 'rgba(0, 0, 0, 0.22)',
-                border: '1px solid rgba(255, 208, 70, 0.28)',
-                padding: '7px 18px',
-                borderRadius: '9999px',
-              }}
-            >
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                <ShieldCheck size={15} /> Fast
-              </span>
-              <span style={{ opacity: 0.4 }}>|</span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                <Zap size={15} /> Secure
-              </span>
-              <span style={{ opacity: 0.4 }}>|</span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                <Star size={15} fill="#ffe484" /> Trusted
-              </span>
-            </div>
-          </div>
-
-          {/* Right-side Festive Brand Showcase Card */}
-          <div
-            className="animate-float"
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-            }}
-          >
-            <div
-              style={{
-                background:
-                  'radial-gradient(circle at 50% 40%, rgba(255, 208, 70, 0.25) 0%, rgba(61, 4, 4, 0.65) 80%)',
-                border: '1.5px solid rgba(255, 208, 70, 0.45)',
-                borderRadius: '24px',
-                padding: '24px 28px',
-                textAlign: 'center',
-                boxShadow: '0 16px 36px rgba(0, 0, 0, 0.38)',
+                fontSize: '12.5px',
+                color: '#fde8c8',
+                marginBottom: '16px',
                 maxWidth: '340px',
-                width: '100%',
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '14px' }}>
-                <BrandLogo size="lg" />
-              </div>
-              <div
-                style={{
-                  fontSize: '14px',
-                  fontWeight: 700,
-                  color: '#ffe484',
-                  marginBottom: '4px',
-                }}
-              >
-                India&apos;s Trusted Matka Platform
-              </div>
-              <div style={{ fontSize: '12px', color: '#fde8c8', marginBottom: '14px' }}>
-                Instant UPI Withdrawals • Live Market Rates • 24×7 Support
-              </div>
-              <button
-                type="button"
-                className="gold-gradient btn-shimmer"
-                onClick={() => onNavigate('download')}
-                style={{
-                  width: '100%',
-                  padding: '10px 16px',
-                  borderRadius: '9999px',
-                  fontWeight: 700,
-                  fontSize: '14px',
-                  boxShadow: 'var(--shadow-gold)',
-                }}
-              >
-                Download Our App
-              </button>
+              Instant UPI Withdrawals • Live Market Rates • 24×7 Support
             </div>
+            <button
+              type="button"
+              className="gold-gradient btn-shimmer"
+              onClick={() => onNavigate('download')}
+              style={{
+                width: '100%',
+                maxWidth: '320px',
+                padding: '12px 24px',
+                borderRadius: '9999px',
+                fontWeight: 700,
+                fontSize: '15px',
+                boxShadow: 'var(--shadow-gold)',
+              }}
+            >
+              Download Our App
+            </button>
           </div>
         </div>
       </section>

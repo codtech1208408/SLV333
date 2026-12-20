@@ -169,6 +169,21 @@ img {
   position: relative;
 }
 
+.hero-banner-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+  width: 100%;
+}
+
+@media (min-width: 900px) {
+  .hero-banner-layout {
+    grid-template-columns: 1.55fr 1fr;
+    gap: 24px;
+    padding-right: 32px;
+  }
+}
+
 /* Decorative Hero Swooshes */
 .hero-swoosh {
   position: absolute;
