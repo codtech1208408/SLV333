@@ -184,6 +184,28 @@ img {
   }
 }
 
+.hero-banner-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin-top: -18.5%;
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, black 90%, transparent 99%);
+  mask-image: linear-gradient(to bottom, black 0%, black 90%, transparent 99%);
+}
+
+@media (min-width: 900px) {
+  .hero-banner-img {
+    -webkit-mask-image:
+      linear-gradient(to bottom, black 0%, black 90%, transparent 99%),
+      linear-gradient(to right, black 0%, black 80%, transparent 99%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to bottom, black 0%, black 90%, transparent 99%),
+      linear-gradient(to right, black 0%, black 80%, transparent 99%);
+    mask-composite: intersect;
+  }
+}
+
 /* Decorative Hero Swooshes */
 .hero-swoosh {
   position: absolute;

@@ -104,24 +104,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             <img
               src="/hero-banner.jpg"
               alt="Welcome to SLV333 - Play Matka Online"
-              style={{
-                width: '100%',
-                height: 'auto',
-                display: 'block',
-                marginTop: '-21.5%',
-              }}
-            />
-            <div
-              style={{
-                position: 'absolute',
-                left: 0,
-                right: 0,
-                bottom: 0,
-                height: '28%',
-                background:
-                  'linear-gradient(180deg, rgba(91, 7, 7, 0) 0%, rgba(91, 7, 7, 0.85) 75%, #5b0707 100%)',
-                pointerEvents: 'none',
-              }}
+              className="hero-banner-img"
             />
           </div>
 
