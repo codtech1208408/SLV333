@@ -169,41 +169,88 @@ img {
   position: relative;
 }
 
-.hero-banner-layout {
-  display: grid;
-  grid-template-columns: 1fr;
-  align-items: center;
-  width: 100%;
+.hero-mobile-only {
+  display: block;
 }
 
-@media (min-width: 900px) {
-  .hero-banner-layout {
-    grid-template-columns: 1.55fr 1fr;
-    gap: 24px;
-    padding-right: 32px;
+.hero-desktop-only {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .hero-mobile-only {
+    display: none;
+  }
+
+  .hero-desktop-only {
+    display: grid;
+    grid-template-columns: 1.22fr 1fr;
+    gap: 36px;
+    align-items: center;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 28px 16px;
   }
 }
 
-.hero-banner-img {
+.hero-complete-wrap {
+  width: 100%;
+  margin: 0 auto;
+  overflow: hidden;
+  position: relative;
+}
+
+.hero-complete-img {
   width: 100%;
   height: auto;
   display: block;
-  margin-top: -18.5%;
-  -webkit-mask-image: linear-gradient(to bottom, black 0%, black 90%, transparent 99%);
-  mask-image: linear-gradient(to bottom, black 0%, black 90%, transparent 99%);
+  margin-top: -14.8%;
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, black 95%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 0%, black 95%, transparent 100%);
 }
 
-@media (min-width: 900px) {
-  .hero-banner-img {
-    -webkit-mask-image:
-      linear-gradient(to bottom, black 0%, black 90%, transparent 99%),
-      linear-gradient(to right, black 0%, black 80%, transparent 99%);
-    -webkit-mask-composite: source-in;
-    mask-image:
-      linear-gradient(to bottom, black 0%, black 90%, transparent 99%),
-      linear-gradient(to right, black 0%, black 80%, transparent 99%);
-    mask-composite: intersect;
-  }
+.hero-desktop-banner-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  -webkit-mask-image:
+    linear-gradient(to bottom, black 0%, black 88%, transparent 100%),
+    linear-gradient(to right, transparent 0%, black 5%, black 90%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, black 0%, black 88%, transparent 100%),
+    linear-gradient(to right, transparent 0%, black 5%, black 90%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.hero-tile-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.hero-tile-card {
+  background: radial-gradient(circle at 50% 25%, #9c1515 0%, #590707 65%, #3d0404 100%);
+  border: 1px solid rgba(255, 208, 70, 0.35);
+  border-radius: 16px;
+  padding: 14px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #ffffff;
+  text-align: center;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hero-tile-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 208, 70, 0.78);
+  box-shadow: 0 10px 24px rgba(245, 173, 22, 0.25);
 }
 
 /* Decorative Hero Swooshes */
@@ -223,13 +270,11 @@ img {
   width: 100%;
   z-index: 70;
   backdrop-filter: blur(12px);
-  box-shadow: 0 6px 24px rgba(35, 2, 2, 0.38);
   transition: background-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .site-header.header-dark {
-  background: linear-gradient(90deg, rgba(75, 5, 5, 0.97) 0%, rgba(110, 10, 10, 0.97) 50%, rgba(75, 5, 5, 0.97) 100%);
-  border-bottom: 1px solid rgba(255, 208, 70, 0.3);
+  background: linear-gradient(90deg, #4f0505 0%, #630808 50%, #4f0505 100%);
   color: #ffffff;
 }
 

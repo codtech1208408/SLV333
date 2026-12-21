@@ -18,12 +18,14 @@ import {
   MessageCircle,
   ArrowUp,
   Bell,
+  TrendingUp,
+  Download,
 } from 'lucide-react';
 import type { GameRateItem, PageRoute } from '../types';
 import { LaurelTitle } from '../components/LaurelTitle';
 import { GameRateCard } from '../components/GameRateCard';
 import { PillHeader } from '../components/SectionHeaders';
-import { BrandLogo } from '../components/BrandLogo';
+import { PhoneMockup } from '../components/PhoneMockup';
 
 interface HomePageProps {
   onNavigate: (page: PageRoute) => void;
@@ -80,86 +82,228 @@ export const HomePage: React.FC<HomePageProps> = ({
 
   return (
     <div>
-      {/* SECTION 1: HERO (Image 1 - Seamless Banner) */}
+      {/* SECTION 1: HERO (Exact Reference Hero Image — Stacked on Mobile, Unified Seamless Hero on Desktop) */}
       <section
         style={{
-          background: 'linear-gradient(180deg, #6b0808 0%, #5b0707 60%, #4a0404 100%)',
+          background:
+            'radial-gradient(ellipse at 32% 38%, #8f130d 0%, #5c0606 48%, #3c0303 100%)',
           position: 'relative',
           overflow: 'hidden',
-          color: '#ffffff',
-          paddingBottom: '48px',
+          paddingBottom: '44px',
         }}
       >
-        <div className="hero-banner-layout">
-          {/* Full-bleed Seamless Banner Image aligned completely left */}
-          <div
-            className="animate-fade-up"
-            style={{
-              width: '100%',
-              margin: 0,
-              overflow: 'hidden',
-              position: 'relative',
-            }}
-          >
+        {/* MOBILE VIEW (< 960px): Exact As-Is Stacked Reference */}
+        <div className="hero-mobile-only">
+          <div className="hero-complete-wrap animate-fade-up">
             <img
-              src="/hero-banner.jpg"
-              alt="Welcome to SLV333 - Play Matka Online"
-              className="hero-banner-img"
+              src="/hero-complete.jpg"
+              alt="Welcome to SLV333 - Play Matka Online, Play Now, Live Results, Offers, Support, Download SLV333 App"
+              className="hero-complete-img"
             />
-          </div>
 
-          {/* Seamless Brand Showcase (No Box / No Border / No Lines) */}
-          <div
-            className="container animate-fade-up"
-            style={{
-              position: 'relative',
-              zIndex: 2,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              textAlign: 'center',
-              paddingTop: '14px',
-            }}
-          >
-            <div className="animate-float" style={{ marginBottom: '14px' }}>
-              <BrandLogo size="lg" />
-            </div>
-            <div
-              style={{
-                fontSize: '15px',
-                fontWeight: 700,
-                color: '#ffe484',
-                marginBottom: '4px',
-              }}
-            >
-              India&apos;s Trusted Matka Platform
-            </div>
-            <div
-              style={{
-                fontSize: '12.5px',
-                color: '#fde8c8',
-                marginBottom: '16px',
-                maxWidth: '340px',
-              }}
-            >
-              Instant UPI Withdrawals • Live Market Rates • 24×7 Support
-            </div>
             <button
               type="button"
-              className="gold-gradient btn-shimmer"
+              aria-label="Play Now"
+              onClick={() => scrollToSection('live-games')}
+              style={{
+                position: 'absolute',
+                top: '39%',
+                left: '4%',
+                width: '22%',
+                height: '17%',
+                background: 'transparent',
+              }}
+            />
+            <button
+              type="button"
+              aria-label="Live Results"
+              onClick={() => scrollToSection('live-games')}
+              style={{
+                position: 'absolute',
+                top: '39%',
+                left: '27.5%',
+                width: '22%',
+                height: '17%',
+                background: 'transparent',
+              }}
+            />
+            <button
+              type="button"
+              aria-label="Offers"
+              onClick={() => onNavigate('offers')}
+              style={{
+                position: 'absolute',
+                top: '39%',
+                left: '51%',
+                width: '22%',
+                height: '17%',
+                background: 'transparent',
+              }}
+            />
+            <button
+              type="button"
+              aria-label="Support"
+              onClick={() => scrollToSection('vip-support')}
+              style={{
+                position: 'absolute',
+                top: '39%',
+                left: '74.5%',
+                width: '22%',
+                height: '17%',
+                background: 'transparent',
+              }}
+            />
+            <button
+              type="button"
+              aria-label="Download Our App"
               onClick={() => onNavigate('download')}
               style={{
-                width: '100%',
-                maxWidth: '320px',
-                padding: '12px 24px',
+                position: 'absolute',
+                bottom: '2.5%',
+                left: '16%',
+                width: '68%',
+                height: '9.5%',
                 borderRadius: '9999px',
-                fontWeight: 700,
-                fontSize: '15px',
-                boxShadow: 'var(--shadow-gold)',
+                background: 'transparent',
               }}
-            >
-              Download Our App
-            </button>
+            />
+          </div>
+        </div>
+
+        {/* DESKTOP VIEW (>= 960px): One Unified Seamless Hero Composition */}
+        <div className="hero-desktop-only animate-fade-up">
+          {/* Left Side: Seamless Banner + 4 Glossy Tiles Underneath */}
+          <div>
+            <img
+              src="/hero-desktop-banner.jpg"
+              alt="Welcome to SLV333 - Play Matka Online"
+              className="hero-desktop-banner-img"
+            />
+
+            <div className="hero-tile-grid">
+              <button
+                type="button"
+                className="hero-tile-card"
+                onClick={() => scrollToSection('live-games')}
+              >
+                <Crown size={28} color="#ffd046" fill="rgba(255, 208, 70, 0.25)" />
+                <span style={{ fontSize: '13px', fontWeight: 600 }}>Play Now</span>
+              </button>
+
+              <button
+                type="button"
+                className="hero-tile-card"
+                onClick={() => scrollToSection('live-games')}
+              >
+                <TrendingUp size={28} color="#ffd046" />
+                <span style={{ fontSize: '13px', fontWeight: 600 }}>Live Results</span>
+              </button>
+
+              <button
+                type="button"
+                className="hero-tile-card"
+                onClick={() => onNavigate('offers')}
+              >
+                <Gift size={28} color="#ffd046" />
+                <span style={{ fontSize: '13px', fontWeight: 600 }}>Offers</span>
+              </button>
+
+              <button
+                type="button"
+                className="hero-tile-card"
+                onClick={() => scrollToSection('vip-support')}
+              >
+                <Headphones size={28} color="#ffd046" />
+                <span style={{ fontSize: '13px', fontWeight: 600 }}>Support</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Right Side: Directly on Same Unified Hero Background (No Box / No Border) */}
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '1.1fr 0.9fr',
+              alignItems: 'center',
+              gap: '16px',
+            }}
+          >
+            <div>
+              <div
+                style={{
+                  fontSize: '30px',
+                  fontWeight: 800,
+                  lineHeight: 1.15,
+                  color: '#ffffff',
+                  marginBottom: '16px',
+                }}
+              >
+                Download
+                <br />
+                <span style={{ color: '#ffd046' }}>SLV333</span> App
+              </div>
+
+              <ul
+                style={{
+                  listStyle: 'none',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '10px',
+                  marginBottom: '22px',
+                }}
+              >
+                {[
+                  'Faster & Smoother',
+                  'Instant Notifications',
+                  'Play Anytime, Anywhere',
+                ].map((feat) => (
+                  <li
+                    key={feat}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '9px',
+                      fontSize: '14px',
+                      fontWeight: 500,
+                      color: '#fff6e0',
+                    }}
+                  >
+                    <CheckCircle2
+                      size={17}
+                      color="#4ade80"
+                      fill="rgba(74, 222, 128, 0.2)"
+                      style={{ flexShrink: 0 }}
+                    />
+                    <span>{feat}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <button
+                type="button"
+                className="gold-gradient btn-shimmer"
+                onClick={() => onNavigate('download')}
+                style={{
+                  padding: '12px 26px',
+                  borderRadius: '9999px',
+                  fontWeight: 800,
+                  fontSize: '15px',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px',
+                  boxShadow: 'var(--shadow-gold)',
+                  border: '1px solid #fff3bd',
+                }}
+              >
+                <Download size={17} />
+                <span>Download Our App</span>
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'center' }}>
+              <PhoneMockup />
+            </div>
           </div>
         </div>
       </section>
@@ -709,6 +853,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
           {/* 24x7 VIP Support Card */}
           <div
+            id="vip-support"
             className="bg-cream-card"
             style={{
               borderRadius: '22px',
