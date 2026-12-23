@@ -194,11 +194,11 @@ export const AppHome: React.FC<AppHomeProps> = ({
                     gap: '6px',
                   }}
                 >
-                  <div style={{ fontWeight: 800, fontSize: '15px', color: '#3d0808' }}>
+                  <div style={{ fontWeight: 800, fontSize: '14.5px', color: '#3d0808', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {market.name}
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <span style={{ fontWeight: 900, fontSize: '13.5px', color: '#b91c1c' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '5px', flexShrink: 0 }}>
+                    <span style={{ fontWeight: 900, fontSize: '13px', color: '#b91c1c', whiteSpace: 'nowrap' }}>
                       {market.latestResult}
                     </span>
                     <button
