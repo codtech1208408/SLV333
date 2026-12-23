@@ -1,0 +1,339 @@
+import React, { useState } from 'react';
+import {
+  Wallet,
+  ArrowDownToLine,
+  Gift,
+  BarChart3,
+  Headphones,
+  Crown,
+  Star,
+  Trophy,
+  Clock,
+  Play,
+  TrendingUp,
+  CalendarDays,
+  Coins,
+  FileText,
+  Megaphone,
+  History,
+} from 'lucide-react';
+import type { AppLanguage, AppRoute, MarketItem } from '../types';
+import { ALL_MARKETS, APP_TRANSLATIONS, JACKPOT_SLOTS, STARLINE_SLOTS } from '../data/mockData';
+
+interface AppHomeProps {
+  language: AppLanguage;
+  onNavigate: (route: AppRoute) => void;
+  onSelectMarket: (market: MarketItem) => void;
+}
+
+const MarketThumb: React.FC<{ marketId: string }> = ({ marketId }) => {
+  const src =
+    marketId === 'kalyan'
+      ? '/thumb-kalyan.jpg'
+      : marketId === 'milan-day'
+        ? '/thumb-milan.jpg'
+        : '/thumb-rajdhani.jpg';
+
+  return (
+    <div
+      style={{
+        width: '72px',
+        height: '58px',
+        borderRadius: '10px',
+        flexShrink: 0,
+        position: 'relative',
+        overflow: 'hidden',
+        border: '1px solid rgba(117, 11, 11, 0.2)',
+      }}
+    >
+      <img
+        src={src}
+        alt={marketId}
+        style={{
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          objectPosition: 'left bottom',
+          transform: 'scale(1.16)',
+          display: 'block',
+        }}
+      />
+    </div>
+  );
+};
+
+export const AppHome: React.FC<AppHomeProps> = ({
+  language,
+  onNavigate,
+  onSelectMarket,
+}) => {
+  const t = APP_TRANSLATIONS[language];
+  const [activeTab, setActiveTab] = useState<'Main Market' | 'Starline' | 'Jackpot'>('Main Market');
+
+  const featuredIds = ['kalyan', 'milan-day', 'rajdhani-day'];
+  const mainMarkets = ALL_MARKETS.filter((m) => featuredIds.includes(m.id));
+
+  return (
+    <div style={{ paddingBottom: '8px' }}>
+      {/* Hero Banner (Exact Continuous Full-Width Image matching image copy 8.png) */}
+      <section style={{ borderBottom: '1px solid rgba(255, 208, 70, 0.25)' }}>
+        <img
+          src="/hero-strip-bg.jpg"
+          alt="Welcome to SLV333 - India's Trusted Matka Platform"
+          style={{ width: '100%', height: 'auto', display: 'block' }}
+        />
+      </section>
+
+      {/* 5 Quick Action Tiles */}
+      <div className="app-quick-5">
+        {[
+          { label: 'Add Fund', Icon: Wallet, route: 'funds' as AppRoute },
+          { label: 'Withdraw', Icon: ArrowDownToLine, route: 'funds' as AppRoute },
+          { label: 'Refer & Earn', Icon: Gift, route: 'refer' as AppRoute },
+          { label: 'Charts', Icon: BarChart3, route: 'charts' as AppRoute },
+          { label: 'Support', Icon: Headphones, route: 'support' as AppRoute },
+        ].map(({ label, Icon, route }) => (
+          <button
+            key={label}
+            type="button"
+            className="app-quick-tile"
+            onClick={() => onNavigate(route)}
+          >
+            <Icon size={21} color="#a51414" />
+            <span>{label}</span>
+          </button>
+        ))}
+      </div>
+
+      {/* Segmented Tabs: Main Market / Starline / Jackpot */}
+      <div className="app-seg-tabs" style={{ marginTop: '12px' }}>
+        <button
+          type="button"
+          className={`app-seg-tab ${activeTab === 'Main Market' ? 'active' : ''}`}
+          onClick={() => setActiveTab('Main Market')}
+        >
+          <Crown size={14} />
+          <span>{t.mainMarket}</span>
+        </button>
+        <button
+          type="button"
+          className={`app-seg-tab ${activeTab === 'Starline' ? 'active' : ''}`}
+          onClick={() => setActiveTab('Starline')}
+        >
+          <Star size={14} />
+          <span>{t.starline}</span>
+        </button>
+        <button
+          type="button"
+          className={`app-seg-tab ${activeTab === 'Jackpot' ? 'active' : ''}`}
+          onClick={() => setActiveTab('Jackpot')}
+        >
+          <Trophy size={14} />
+          <span>{t.jackpot}</span>
+        </button>
+      </div>
+
+      {/* Today's Markets Header */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: '8px 12px 5px',
+        }}
+      >
+        <h2 style={{ fontSize: '15.5px', fontWeight: 800, color: '#ffffff' }}>
+          {activeTab === 'Main Market'
+            ? t.todaysMarkets
+            : activeTab === 'Starline'
+              ? 'Starline Hourly Markets'
+              : 'Jackpot Jodi 1–100'}
+        </h2>
+        <button
+          type="button"
+          onClick={() =>
+            onNavigate(
+              activeTab === 'Starline'
+                ? 'starline'
+                : activeTab === 'Jackpot'
+                  ? 'jackpot'
+                  : 'markets'
+            )
+          }
+          style={{
+            padding: '5px 12px',
+            borderRadius: '9999px',
+            border: '1px solid rgba(255, 208, 70, 0.45)',
+            background: 'rgba(0,0,0,0.22)',
+            color: '#ffe484',
+            fontSize: '11.5px',
+            fontWeight: 600,
+          }}
+        >
+          {t.viewAllMarkets} →
+        </button>
+      </div>
+
+      {/* Market Cards */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', padding: '0 12px' }}>
+        {activeTab === 'Main Market' &&
+          mainMarkets.map((market) => (
+            <div
+              key={market.id}
+              className="app-cream-card"
+              style={{ padding: '7px 9px', display: 'flex', alignItems: 'center', gap: '9px' }}
+            >
+              <MarketThumb marketId={market.id} />
+
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '6px',
+                  }}
+                >
+                  <div style={{ fontWeight: 800, fontSize: '15px', color: '#3d0808' }}>
+                    {market.name}
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <span style={{ fontWeight: 900, fontSize: '13.5px', color: '#b91c1c' }}>
+                      {market.latestResult}
+                    </span>
+                    <button
+                      type="button"
+                      className="app-chart-btn"
+                      style={{ padding: '3px 8px', fontSize: '10.5px' }}
+                      onClick={() => onNavigate('charts')}
+                    >
+                      <TrendingUp size={11} /> {t.chart}
+                    </button>
+                  </div>
+                </div>
+
+                <div style={{ fontSize: '10.5px', color: '#7b604d', marginBottom: '4px' }}>
+                  {market.categoriesLabel}
+                </div>
+
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '4px',
+                  }}
+                >
+                  <div style={{ fontSize: '9.5px', color: '#15803d', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '5px', whiteSpace: 'nowrap' }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
+                      <Clock size={10} /> Open: {market.openTime}
+                    </span>
+                    <span style={{ color: '#b91c1c' }}>Close: {market.closeTime}</span>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="app-play-btn"
+                    style={{ padding: '4px 11px', fontSize: '11px', flexShrink: 0 }}
+                    onClick={() => onSelectMarket(market)}
+                  >
+                    <Play size={10} fill="#fff" /> {t.playNow}
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+
+        {activeTab === 'Starline' &&
+          STARLINE_SLOTS.slice(0, 3).map((slot) => (
+            <div
+              key={slot.id}
+              className="app-cream-card"
+              style={{
+                padding: '12px 14px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '10px',
+              }}
+            >
+              <div>
+                <div style={{ fontWeight: 800, fontSize: '14.5px', color: '#3d0808' }}>
+                  {slot.name}
+                </div>
+                <div style={{ fontSize: '11px', color: '#7b604d' }}>
+                  Single Digit • Panna • Result: <strong style={{ color: '#b91c1c' }}>{slot.result}</strong>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="app-play-btn"
+                onClick={() => onNavigate('starline')}
+              >
+                <Play size={11} fill="#fff" /> Open
+              </button>
+            </div>
+          ))}
+
+        {activeTab === 'Jackpot' &&
+          JACKPOT_SLOTS.slice(0, 3).map((slot) => (
+            <div
+              key={slot.id}
+              className="app-cream-card"
+              style={{
+                padding: '12px 14px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '10px',
+              }}
+            >
+              <div>
+                <div style={{ fontWeight: 800, fontSize: '14.5px', color: '#3d0808' }}>
+                  {slot.name}
+                </div>
+                <div style={{ fontSize: '11px', color: '#7b604d' }}>
+                  Jodi 1–100 • Result: <strong style={{ color: '#b91c1c' }}>{slot.result}</strong>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="app-play-btn"
+                onClick={() => onNavigate('jackpot')}
+              >
+                <Play size={11} fill="#fff" /> Open
+              </button>
+            </div>
+          ))}
+      </div>
+
+      {/* Bottom 5 Dark Maroon Shortcut Tiles */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(5, 1fr)',
+          gap: '5px',
+          padding: '7px 12px 0',
+        }}
+      >
+        {[
+          { label: 'Time Table', Icon: CalendarDays, route: 'timetable' as AppRoute },
+          { label: 'Game Rate', Icon: Coins, route: 'game-rate' as AppRoute },
+          { label: 'Rules', Icon: FileText, route: 'rules' as AppRoute },
+          { label: 'Notice Board', Icon: Megaphone, route: 'rules' as AppRoute },
+          { label: 'Result History', Icon: History, route: 'charts' as AppRoute },
+        ].map(({ label, Icon, route }) => (
+          <button
+            key={label}
+            type="button"
+            className="app-dark-tile"
+            onClick={() => onNavigate(route)}
+          >
+            <Icon size={20} color="#ffd046" />
+            <span>{label}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+};

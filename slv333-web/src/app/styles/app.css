@@ -1,0 +1,396 @@
+/* Scoped Styles for /app Mobile Application */
+.slv-app-backdrop {
+  min-height: 100vh;
+  width: 100%;
+  background: radial-gradient(circle at 50% 20%, #4c0606 0%, #160101 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.slv-app-shell {
+  width: 100%;
+  height: 100dvh;
+  background: linear-gradient(180deg, #5c0707 0%, #3d0303 55%, #2b0202 100%);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+@media (min-width: 520px) {
+  .slv-app-backdrop {
+    padding: 16px;
+  }
+
+  .slv-app-shell {
+    width: 390px;
+    height: min(844px, 94vh);
+    border-radius: 38px;
+    border: 7px solid #1c1010;
+    box-shadow:
+      0 0 0 2px rgba(255, 208, 70, 0.35),
+      0 28px 70px rgba(0, 0, 0, 0.85);
+  }
+}
+
+.slv-app-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+
+.slv-app-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* App Top Header (locked inside mobile screen) */
+.app-top-header {
+  width: 100%;
+  height: 54px;
+  flex-shrink: 0;
+  z-index: 70;
+  background: linear-gradient(90deg, #4b0505 0%, #6b0a0a 50%, #4b0505 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  gap: 8px;
+}
+
+.app-hero-img-seamless {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin-top: -3px;
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, black 76%, transparent 99%);
+  mask-image: linear-gradient(to bottom, black 0%, black 76%, transparent 99%);
+}
+
+.app-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-icon-circle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(0, 0, 0, 0.24);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.app-wallet-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px 4px 9px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #ffe169 0%, #f5ad16 100%);
+  color: #3d0808;
+  font-weight: 800;
+  font-size: 12px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+  white-space: nowrap;
+}
+
+.app-wallet-plus {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #590707;
+  color: #ffe484;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+/* 5-Tab Bottom Navigation (locked inside mobile screen) */
+.app-bottom-nav {
+  width: 100%;
+  flex-shrink: 0;
+  z-index: 80;
+  background: linear-gradient(90deg, #4b0505 0%, #750b0b 50%, #4b0505 100%);
+  border-top: 1px solid rgba(255, 208, 70, 0.3);
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+
+.app-bottom-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 7px 2px;
+  border-radius: 12px;
+  color: #fde8c8;
+  font-size: 11px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.app-bottom-item.active {
+  background: linear-gradient(180deg, #ffe169 0%, #f5ad16 100%);
+  color: #3d0808;
+  font-weight: 700;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* App Hero Strip (Continuous Full-Width Background with 3D Crown & Balls) */
+.app-hero-banner {
+  background-image:
+    linear-gradient(90deg, #5c0707 0%, #5c0707 64%, rgba(92, 7, 7, 0.55) 69%, rgba(92, 7, 7, 0) 74%),
+    url('/hero-strip-bg.jpg');
+  background-size: cover;
+  background-position: right center;
+  padding: 14px 14px 16px;
+  min-height: 98px;
+  display: flex;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(255, 208, 70, 0.25);
+}
+
+/* App Cream Cards */
+.app-cream-card {
+  background: linear-gradient(180deg, #fffdf9 0%, #fff4dc 100%);
+  border: 1px solid #ecd2a4;
+  border-radius: 16px;
+  color: #3d0808;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+}
+
+.app-quick-5 {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  padding: 0 12px;
+  margin-top: 8px;
+  position: relative;
+  z-index: 4;
+}
+
+.app-quick-tile {
+  background: linear-gradient(180deg, #fffdf8 0%, #fff2d6 100%);
+  border-radius: 12px;
+  padding: 7px 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #3d0808;
+  font-size: 10px;
+  font-weight: 700;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
+}
+
+.app-dark-tile {
+  background: linear-gradient(180deg, #7c0d0d 0%, #4b0505 100%);
+  border: 1px solid rgba(255, 208, 70, 0.28);
+  border-radius: 12px;
+  padding: 7px 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #fde8c8;
+  font-size: 9.5px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Segmented Tabs (Main Market / Starline / Jackpot) */
+.app-seg-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: #fff8ea;
+  border-radius: 12px;
+  padding: 3px;
+  gap: 4px;
+  margin: 8px 12px 0;
+}
+
+.app-seg-tab {
+  padding: 7px 6px;
+  border-radius: 9px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #590707;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: all 0.2s ease;
+}
+
+.app-seg-tab.active {
+  background: linear-gradient(180deg, #8f1111 0%, #5c0707 100%);
+  color: #ffe484;
+  box-shadow: 0 3px 8px rgba(89, 7, 7, 0.35);
+}
+
+/* Filter Pill Row */
+.app-pill-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  padding: 2px 12px;
+  scrollbar-width: none;
+}
+
+.app-pill-row::-webkit-scrollbar {
+  display: none;
+}
+
+.app-filter-pill {
+  padding: 5px 10px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid rgba(255, 208, 70, 0.35);
+  background: rgba(58, 3, 3, 0.72);
+  color: #fde8c8;
+  transition: all 0.2s ease;
+}
+
+.app-filter-pill.active {
+  background: linear-gradient(180deg, #ffe169 0%, #f5ad16 100%);
+  color: #3d0808;
+  font-weight: 700;
+  border-color: #fff2b2;
+}
+
+/* Game Categories 2-Col Grid (matching user's screenshot) */
+.app-cat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.app-cat-card {
+  background: rgba(24, 3, 3, 0.86);
+  border: 1px solid rgba(255, 208, 70, 0.26);
+  border-radius: 14px;
+  padding: 16px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #ffffff;
+  text-align: center;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.app-cat-card:hover {
+  transform: translateY(-2px);
+  border-color: #ffd046;
+}
+
+.app-cat-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fff4d4 0%, #f7d996 100%);
+  color: #8f5000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Green Play Now Button */
+.app-play-btn {
+  background: linear-gradient(180deg, #169c2c 0%, #0f7620 100%);
+  color: #ffffff;
+  border-radius: 9999px;
+  padding: 6px 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.app-chart-btn {
+  background: #fff3da;
+  color: #590707;
+  border: 1px solid #e6c690;
+  border-radius: 9999px;
+  padding: 5px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+/* Status Pills */
+.status-pill-green {
+  background: #169c2c;
+  color: #ffffff;
+  padding: 3px 12px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-block;
+}
+
+.status-pill-red {
+  background: #fee2e2;
+  color: #b91c1c;
+  padding: 3px 12px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-block;
+}
+
+.status-pill-gold {
+  background: #fef08a;
+  color: #854d0e;
+  padding: 3px 12px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-block;
+}
+
+/* Form Inputs inside /app */
+.app-input {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid #e6c999;
+  background: #fffdf8;
+  color: #3d0808;
+  font-size: 13.5px;
+  font-family: inherit;
+  outline: none;
+}
+
+.app-input:focus {
+  border-color: #d97706;
+  box-shadow: 0 0 0 2px rgba(245, 173, 22, 0.25);
+}

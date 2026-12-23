@@ -1,0 +1,569 @@
+import React, { useState } from 'react';
+import {
+  Ticket,
+  Copy,
+  Clock,
+  CheckCircle2,
+  XCircle,
+  Hourglass,
+  ArrowDownLeft,
+  Landmark,
+  Gift,
+  Wallet,
+  CalendarDays,
+  SlidersHorizontal,
+  ArrowUpCircle,
+  ArrowDownCircle,
+} from 'lucide-react';
+import { MOCK_BIDS, MOCK_TRANSACTIONS } from '../data/mockData';
+
+interface MyBidsPageProps {
+  onToast: (msg: string) => void;
+}
+
+export const MyBidsPage: React.FC<MyBidsPageProps> = ({ onToast }) => {
+  const [tab, setTab] = useState<'All' | 'Main Market' | 'Starline' | 'Jackpot'>('All');
+  const [statusFilter, setStatusFilter] = useState<'All' | 'Win' | 'Loss' | 'Pending'>('All');
+  const [dateFilter, setDateFilter] = useState('20 Dec 2026');
+
+  const filtered = MOCK_BIDS.filter((b) => {
+    const matchTab = tab === 'All' || b.marketType === tab;
+    const matchStatus = statusFilter === 'All' || b.result === statusFilter;
+    return matchTab && matchStatus;
+  });
+
+  return (
+    <div style={{ paddingBottom: '20px' }}>
+      {/* Hero Header (Seamless continuous blend) */}
+      <div style={{ overflow: 'hidden' }}>
+        <img
+          src="/hero-mybids.jpg"
+          alt="My Bids - View your all market bids & results"
+          className="app-hero-img-seamless"
+        />
+      </div>
+
+      {/* Category Filter Pills (full width row matching image copy 9.png) */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: '0.7fr 1.3fr 1fr 1fr',
+          gap: '6px',
+          padding: '10px 12px 8px',
+        }}
+      >
+        {(['All', 'Main Market', 'Starline', 'Jackpot'] as const).map((t) => (
+          <button
+            key={t}
+            type="button"
+            className={`app-filter-pill ${tab === t ? 'active' : ''}`}
+            style={{ textAlign: 'center', padding: '6px 8px' }}
+            onClick={() => setTab(t)}
+          >
+            {t}
+          </button>
+        ))}
+      </div>
+
+      {/* Date & Status Filter Pills (left & right pill buttons matching image copy 9.png) */}
+      <div
+        style={{
+          padding: '0 12px 8px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '8px',
+        }}
+      >
+        <div
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            background: '#fffdf8',
+            borderRadius: '9999px',
+            padding: '5px 12px',
+            color: '#3d0808',
+          }}
+        >
+          <CalendarDays size={13} color="#590707" />
+          <select
+            value={dateFilter}
+            onChange={(e) => setDateFilter(e.target.value)}
+            style={{
+              border: 'none',
+              background: 'transparent',
+              fontSize: '11.5px',
+              fontWeight: 700,
+              color: '#3d0808',
+              outline: 'none',
+            }}
+          >
+            <option value="20 Dec 2026">20 Dec 2026</option>
+            <option value="19 Dec 2026">19 Dec 2026</option>
+            <option value="All Dates">All Dates</option>
+          </select>
+        </div>
+
+        <div
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            background: '#fffdf8',
+            borderRadius: '9999px',
+            padding: '5px 12px',
+            color: '#3d0808',
+          }}
+        >
+          <SlidersHorizontal size={13} color="#590707" />
+          <select
+            value={statusFilter}
+            onChange={(e) =>
+              setStatusFilter(e.target.value as 'All' | 'Win' | 'Loss' | 'Pending')
+            }
+            style={{
+              border: 'none',
+              background: 'transparent',
+              fontSize: '11.5px',
+              fontWeight: 700,
+              color: '#3d0808',
+              outline: 'none',
+            }}
+          >
+            <option value="All">All Status</option>
+            <option value="Win">Win</option>
+            <option value="Loss">Loss</option>
+            <option value="Pending">Pending</option>
+          </select>
+        </div>
+      </div>
+
+      {/* 4 Summary Boxes */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(4, 1fr)',
+          gap: '6px',
+          padding: '0 12px 8px',
+        }}
+      >
+        {[
+          { label: 'Total Bids', val: '12', bg: '#f3e8ff', color: '#6b21a8', Icon: Ticket },
+          { label: 'Win', val: '5', bg: '#dcfce7', color: '#15803d', Icon: CheckCircle2 },
+          { label: 'Loss', val: '6', bg: '#fee2e2', color: '#b91c1c', Icon: XCircle },
+          { label: 'Pending', val: '1', bg: '#fef3c7', color: '#b45309', Icon: Hourglass },
+        ].map(({ label, val, bg, color, Icon }) => (
+          <div
+            key={label}
+            style={{
+              background: bg,
+              color: '#1e1b18',
+              borderRadius: '11px',
+              padding: '6px 4px',
+              textAlign: 'center',
+            }}
+          >
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '3px',
+                fontSize: '9.5px',
+                fontWeight: 700,
+                color,
+              }}
+            >
+              <Icon size={11} />
+              <span>{label}</span>
+            </div>
+            <div style={{ fontSize: '17px', fontWeight: 900, lineHeight: 1.1 }}>{val}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Bid Cards */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '7px', padding: '0 12px' }}>
+        {filtered.map((b) => {
+          const stripeColor =
+            b.result === 'Win'
+              ? '#169c2c'
+              : b.result === 'Loss'
+                ? '#dc2626'
+                : '#d97706';
+
+          return (
+            <div
+              key={b.id}
+              className="app-cream-card"
+              style={{
+                padding: '9px 11px',
+                borderLeft: `4px solid ${stripeColor}`,
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '3px' }}>
+                <div style={{ fontWeight: 800, fontSize: '14.5px' }}>{b.marketName}</div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(b.bidNo);
+                    onToast(`Copied ${b.bidNo}`);
+                  }}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                    fontSize: '10.5px',
+                    color: '#7b604d',
+                  }}
+                >
+                  <span>Bid No. {b.bidNo}</span>
+                  <Copy size={11} />
+                </button>
+              </div>
+
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '1.25fr repeat(4, 1fr)',
+                  alignItems: 'center',
+                  gap: '6px',
+                  fontSize: '11px',
+                }}
+              >
+                <div style={{ borderRight: '1px solid #f0dec0', paddingRight: '6px' }}>
+                  <div style={{ fontWeight: 700, color: '#590707', marginBottom: '2px' }}>{b.category}</div>
+                  <div
+                    style={{
+                      fontSize: '9.5px',
+                      color: '#590707',
+                      fontWeight: 700,
+                      background: '#ffefd1',
+                      padding: '1px 6px',
+                      borderRadius: '9999px',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '3px',
+                      marginBottom: '2px',
+                    }}
+                  >
+                    <Clock size={9} /> {b.time}
+                  </div>
+                  <div style={{ fontSize: '9.5px', color: '#7b604d' }}>{b.date}</div>
+                </div>
+
+                <div style={{ textAlign: 'center' }}>
+                  <div style={{ fontSize: '9.5px', color: '#7b604d' }}>Bid Number</div>
+                  <div style={{ fontWeight: 800, fontSize: '14px', color: '#8f1111' }}>{b.bidNumber}</div>
+                </div>
+
+                <div style={{ textAlign: 'center' }}>
+                  <div style={{ fontSize: '9.5px', color: '#7b604d' }}>Amount</div>
+                  <div style={{ fontWeight: 800, fontSize: '13px' }}>{b.amount}</div>
+                </div>
+
+                <div style={{ textAlign: 'center' }}>
+                  <div style={{ fontSize: '9.5px', color: '#7b604d' }}>Result</div>
+                  <span
+                    className={
+                      b.result === 'Win'
+                        ? 'status-pill-green'
+                        : b.result === 'Loss'
+                          ? 'status-pill-red'
+                          : 'status-pill-gold'
+                    }
+                    style={{ fontSize: '10px', padding: '2px 8px' }}
+                  >
+                    {b.result}
+                  </span>
+                </div>
+
+                <div style={{ textAlign: 'center' }}>
+                  <div style={{ fontSize: '9.5px', color: '#7b604d' }}>Payout</div>
+                  <div
+                    style={{
+                      fontWeight: 800,
+                      fontSize: '13px',
+                      color: b.result === 'Win' ? '#15803d' : '#3d0808',
+                    }}
+                  >
+                    {b.payout}
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+interface PassbookPageProps {
+  walletBalance: string;
+}
+
+export const PassbookPage: React.FC<PassbookPageProps> = ({ walletBalance }) => {
+  const [cat, setCat] = useState<'All Transactions' | 'Deposits' | 'Withdrawals' | 'Game Bets' | 'Rewards'>(
+    'All Transactions'
+  );
+
+  const filtered = MOCK_TRANSACTIONS.filter(
+    (tx) => cat === 'All Transactions' || tx.category === cat
+  );
+
+  return (
+    <div style={{ paddingBottom: '20px' }}>
+      {/* Hero Header (Seamless continuous blend) */}
+      <div style={{ overflow: 'hidden' }}>
+        <img
+          src="/hero-passbook.jpg"
+          alt="Passbook - All your transactions in one place"
+          className="app-hero-img-seamless"
+        />
+      </div>
+
+      {/* Summary Card (matching image copy 10.png) */}
+      <div style={{ padding: '0 12px', marginTop: '8px', position: 'relative', zIndex: 5 }}>
+        <div
+          className="app-cream-card"
+          style={{
+            padding: '9px 10px',
+            display: 'grid',
+            gridTemplateColumns: '1.05fr 1fr 1fr',
+            gap: '6px',
+            alignItems: 'center',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+            <div
+              style={{
+                width: '32px',
+                height: '32px',
+                borderRadius: '9px',
+                background: '#ffd046',
+                color: '#590707',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <Wallet size={16} />
+            </div>
+            <div>
+              <div style={{ fontSize: '9.5px', color: '#7b604d' }}>Wallet Balance</div>
+              <div style={{ fontSize: '14.5px', fontWeight: 900 }}>{walletBalance}</div>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '5px', borderLeft: '1px solid #e6cca0', paddingLeft: '7px' }}>
+            <ArrowUpCircle size={18} color="#169c2c" style={{ flexShrink: 0 }} />
+            <div>
+              <div style={{ fontSize: '9px', color: '#7b604d' }}>Total Deposits</div>
+              <div style={{ fontSize: '13.5px', fontWeight: 800, color: '#15803d' }}>₹5,000</div>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '5px', borderLeft: '1px solid #e6cca0', paddingLeft: '7px' }}>
+            <ArrowDownCircle size={18} color="#dc2626" style={{ flexShrink: 0 }} />
+            <div>
+              <div style={{ fontSize: '9px', color: '#7b604d' }}>Total Withdrawals</div>
+              <div style={{ fontSize: '13.5px', fontWeight: 800, color: '#b91c1c' }}>₹4,500</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Filter Tabs (all 5 visible cleanly without clipping) */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '4px',
+          padding: '9px 12px 7px',
+        }}
+      >
+        {(['All Transactions', 'Deposits', 'Withdrawals', 'Game Bets', 'Rewards'] as const).map(
+          (t) => (
+            <button
+              key={t}
+              type="button"
+              className={`app-filter-pill ${cat === t ? 'active' : ''}`}
+              style={{ padding: '4px 6px', fontSize: '9.5px', flexShrink: 0 }}
+              onClick={() => setCat(t)}
+            >
+              {t}
+            </button>
+          )
+        )}
+      </div>
+
+      {/* Date Range & Market Filter Row (matching image copy 10.png) */}
+      <div
+        style={{
+          padding: '0 12px 8px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '8px',
+        }}
+      >
+        <div
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '5px',
+            background: '#fffdf8',
+            borderRadius: '9999px',
+            padding: '5px 10px',
+            color: '#3d0808',
+          }}
+        >
+          <CalendarDays size={12} color="#590707" />
+          <select
+            style={{
+              border: 'none',
+              background: 'transparent',
+              fontSize: '10.5px',
+              fontWeight: 700,
+              color: '#3d0808',
+              outline: 'none',
+            }}
+          >
+            <option>20 Dec 2026 - 27 Dec 2026</option>
+            <option>Last 30 Days</option>
+          </select>
+        </div>
+
+        <div
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '5px',
+            background: '#fffdf8',
+            borderRadius: '9999px',
+            padding: '5px 10px',
+            color: '#3d0808',
+          }}
+        >
+          <SlidersHorizontal size={12} color="#590707" />
+          <select
+            style={{
+              border: 'none',
+              background: 'transparent',
+              fontSize: '10.5px',
+              fontWeight: 700,
+              color: '#3d0808',
+              outline: 'none',
+            }}
+          >
+            <option>All Markets</option>
+            <option>Kalyan</option>
+            <option>Rajdhani Day</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Transaction Cards */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', padding: '0 12px' }}>
+        {filtered.map((tx) => {
+          const Icon =
+            tx.category === 'Deposits'
+              ? ArrowDownLeft
+              : tx.category === 'Withdrawals'
+                ? Landmark
+                : tx.category === 'Rewards'
+                  ? Gift
+                  : Ticket;
+
+          return (
+            <div
+              key={tx.id}
+              className="app-cream-card"
+              style={{
+                padding: '7px 10px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '8px',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '9px', minWidth: 0, flex: 1 }}>
+                <div
+                  style={{
+                    width: '34px',
+                    height: '34px',
+                    borderRadius: '9px',
+                    background:
+                      tx.category === 'Deposits'
+                        ? '#dcfce7'
+                        : tx.category === 'Withdrawals'
+                          ? '#fee2e2'
+                          : tx.category === 'Rewards'
+                            ? '#fef3c7'
+                            : '#f3e8ff',
+                    color:
+                      tx.category === 'Deposits'
+                        ? '#15803d'
+                        : tx.category === 'Withdrawals'
+                          ? '#b91c1c'
+                          : tx.category === 'Rewards'
+                            ? '#d97706'
+                            : '#7c3aed',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
+                  <Icon size={17} />
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontWeight: 800, fontSize: '13px', lineHeight: 1.2 }}>{tx.title}</div>
+                  <div style={{ fontSize: '10.5px', color: '#523b2c' }}>{tx.subtitle}</div>
+                  <div style={{ fontSize: '9.5px', color: '#7b604d', display: 'flex', alignItems: 'center', gap: '3px' }}>
+                    <CalendarDays size={9} /> {tx.dateTime}
+                  </div>
+                </div>
+              </div>
+
+              <div
+                style={{
+                  textAlign: 'right',
+                  flexShrink: 0,
+                  borderLeft: '1px solid #f0dec0',
+                  paddingLeft: '10px',
+                }}
+              >
+                <div
+                  style={{
+                    fontWeight: 900,
+                    fontSize: '13.5px',
+                    color: tx.isCredit ? '#15803d' : '#b91c1c',
+                    marginBottom: '2px',
+                  }}
+                >
+                  {tx.amount}
+                </div>
+                <span
+                  className={
+                    tx.status === 'Loss' || tx.status === 'Rejected'
+                      ? 'status-pill-red'
+                      : tx.status === 'Pending'
+                        ? 'status-pill-gold'
+                        : 'status-pill-green'
+                  }
+                  style={{ fontSize: '9.5px', padding: '1px 8px' }}
+                >
+                  {tx.status}
+                </span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};

@@ -8,8 +8,16 @@ import { HomePage } from './pages/HomePage';
 import { DownloadPage } from './pages/DownloadPage';
 import { AboutPage } from './pages/AboutPage';
 import { OffersPage } from './pages/OffersPage';
+import { SlvApp } from './app/SlvApp';
 
 export function App() {
+  const isAppRoute =
+    typeof window !== 'undefined' &&
+    window.location.pathname.toLowerCase().startsWith('/app');
+
+  if (isAppRoute) {
+    return <SlvApp />;
+  }
   const [currentPage, setCurrentPage] = useState<PageRoute>('home');
   const [language, setLanguage] = useState<LanguageCode>('English');
   const [drawerOpen, setDrawerOpen] = useState(false);
