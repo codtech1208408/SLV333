@@ -11,11 +11,20 @@ import {
   Gift,
   Wallet,
   CalendarDays,
+  ChevronDown,
   SlidersHorizontal,
   ArrowUpCircle,
   ArrowDownCircle,
 } from 'lucide-react';
 import { MOCK_BIDS, MOCK_TRANSACTIONS } from '../data/mockData';
+
+const formatBidDate = (isoDate: string): string => {
+  if (!isoDate) return 'All Dates';
+  const [y, m, d] = isoDate.split('-').map(Number);
+  if (!y || !m || !d) return isoDate;
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return `${String(d).padStart(2, '0')} ${months[m - 1] ?? ''} ${y}`;
+};
 
 interface MyBidsPageProps {
   onToast: (msg: string) => void;
@@ -24,7 +33,7 @@ interface MyBidsPageProps {
 export const MyBidsPage: React.FC<MyBidsPageProps> = ({ onToast }) => {
   const [tab, setTab] = useState<'All' | 'Main Market' | 'Starline' | 'Jackpot'>('All');
   const [statusFilter, setStatusFilter] = useState<'All' | 'Win' | 'Loss' | 'Pending'>('All');
-  const [dateFilter, setDateFilter] = useState('20 Dec 2026');
+  const [dateFilter, setDateFilter] = useState('2026-12-20');
 
   const filtered = MOCK_BIDS.filter((b) => {
     const matchTab = tab === 'All' || b.marketType === tab;
@@ -75,8 +84,9 @@ export const MyBidsPage: React.FC<MyBidsPageProps> = ({ onToast }) => {
           gap: '8px',
         }}
       >
-        <div
+        <label
           style={{
+            position: 'relative',
             display: 'inline-flex',
             alignItems: 'center',
             gap: '6px',
@@ -84,26 +94,43 @@ export const MyBidsPage: React.FC<MyBidsPageProps> = ({ onToast }) => {
             borderRadius: '9999px',
             padding: '5px 12px',
             color: '#3d0808',
+            cursor: 'pointer',
           }}
         >
           <CalendarDays size={13} color="#590707" />
-          <select
+          <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#3d0808', whiteSpace: 'nowrap' }}>
+            {formatBidDate(dateFilter)}
+          </span>
+          <ChevronDown size={13} color="#3d0808" strokeWidth={2.5} />
+          <input
+            type="date"
             value={dateFilter}
-            onChange={(e) => setDateFilter(e.target.value)}
-            style={{
-              border: 'none',
-              background: 'transparent',
-              fontSize: '11.5px',
-              fontWeight: 700,
-              color: '#3d0808',
-              outline: 'none',
+            aria-label="Select bid date"
+            onClick={(e) => {
+              try {
+                (e.currentTarget as HTMLInputElement).showPicker?.();
+              } catch {
+                // Fallback to native focus/click on browsers without showPicker
+              }
             }}
-          >
-            <option value="20 Dec 2026">20 Dec 2026</option>
-            <option value="19 Dec 2026">19 Dec 2026</option>
-            <option value="All Dates">All Dates</option>
-          </select>
-        </div>
+            onChange={(e) => {
+              const val = e.target.value;
+              setDateFilter(val);
+              if (val) {
+                onToast(`Showing bids for ${formatBidDate(val)}`);
+              }
+            }}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              opacity: 0,
+              cursor: 'pointer',
+              border: 'none',
+            }}
+          />
+        </label>
 
         <div
           style={{
