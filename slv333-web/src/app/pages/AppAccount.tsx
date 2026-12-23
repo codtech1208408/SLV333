@@ -13,7 +13,7 @@ import {
   Copy,
   Gift,
   Wallet,
-  Crown,
+  Phone,
   CheckCircle2,
   ArrowLeft,
 } from 'lucide-react';
@@ -231,31 +231,122 @@ export const AppAccountPage: React.FC<AppAccountPageProps> = ({
             </div>
             <div>
               <div style={{ fontWeight: 800, fontSize: '13.5px' }}>{userName}</div>
-              <div style={{ fontSize: '11px', color: '#523b2c', marginBottom: '2px' }}>
-                {userPhone}
-              </div>
-              <span
-                className="status-pill-green"
-                style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '9.5px', padding: '1px 8px' }}
+              <div
+                style={{
+                  fontSize: '11px',
+                  color: '#523b2c',
+                  marginBottom: '3px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                }}
               >
-                Verified Account <CheckCircle2 size={10} />
-              </span>
+                <Phone size={11} color="#7f1d1d" strokeWidth={2.3} />
+                <span>{userPhone}</span>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                <ShieldCheck size={14} color="#dc2626" fill="#fed7aa" strokeWidth={2.2} />
+                <span
+                  className="status-pill-green"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '9.5px', padding: '1px 8px' }}
+                >
+                  Verified Account <CheckCircle2 size={10} />
+                </span>
+              </div>
             </div>
           </div>
 
-          <div style={{ textAlign: 'center' }}>
-            <Crown size={20} color="#d97706" fill="#ffd046" style={{ margin: '0 auto 2px' }} />
-            <span
-              className="gold-gradient"
-              style={{
-                fontSize: '9.5px',
-                fontWeight: 800,
-                padding: '2px 9px',
-                borderRadius: '9999px',
-              }}
+          <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <svg
+              width="66"
+              height="58"
+              viewBox="0 0 116 98"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-label="Member"
             >
-              Member
-            </span>
+              <defs>
+                <linearGradient id="slvMemberGold" x1="0" y1="0" x2="116" y2="98" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#FFF099" />
+                  <stop offset="45%" stopColor="#F5B81D" />
+                  <stop offset="100%" stopColor="#C97E04" />
+                </linearGradient>
+                <linearGradient id="slvMemberRibbon" x1="58" y1="50" x2="58" y2="80" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#FFE87C" />
+                  <stop offset="55%" stopColor="#F8B91A" />
+                  <stop offset="100%" stopColor="#DC8E07" />
+                </linearGradient>
+                <radialGradient id="slvMemberMaroon" cx="50%" cy="40%" r="55%">
+                  <stop offset="0%" stopColor="#850B0B" />
+                  <stop offset="100%" stopColor="#4A0404" />
+                </radialGradient>
+                <filter id="slvMemberShadow" x="-10%" y="-10%" width="120%" height="125%">
+                  <feDropShadow dx="0" dy="2" stdDeviation="2" floodColor="#3b0800" floodOpacity="0.32" />
+                </filter>
+              </defs>
+
+              {/* Scalloped outer gold seal */}
+              <g filter="url(#slvMemberShadow)">
+                <path
+                  d="M58 6 L63 10 L69 8 L73 13 L80 12 L82 18 L89 20 L89 26 L95 30 L93 36 L97 42 L94 48 L96 55 L91 60 L91 67 L85 70 L83 77 L76 78 L72 84 L65 83 L58 88 L51 83 L44 84 L40 78 L33 77 L31 70 L25 67 L25 60 L20 55 L22 48 L19 42 L23 36 L21 30 L27 26 L27 20 L34 18 L36 12 L43 13 L47 8 L53 10 Z"
+                  fill="url(#slvMemberGold)"
+                  stroke="#B57203"
+                  strokeWidth="1.2"
+                />
+                <circle cx="58" cy="47" r="34" fill="url(#slvMemberGold)" stroke="#A86600" strokeWidth="1.2" />
+                <circle cx="58" cy="47" r="30.5" fill="url(#slvMemberMaroon)" stroke="#FFD86B" strokeWidth="1.4" />
+              </g>
+
+              {/* Golden Crown */}
+              <g filter="url(#slvMemberShadow)">
+                <path
+                  d="M42 45 L39 30 L50 38 L58 25 L66 38 L77 30 L74 45 Z"
+                  fill="url(#slvMemberGold)"
+                  stroke="#9C5D00"
+                  strokeWidth="1"
+                  strokeLinejoin="round"
+                />
+                <rect x="42" y="45" width="32" height="4" rx="1.5" fill="url(#slvMemberGold)" stroke="#9C5D00" strokeWidth="0.9" />
+                <circle cx="38.5" cy="28.5" r="2.4" fill="#FFE87C" stroke="#9C5D00" strokeWidth="0.8" />
+                <circle cx="58" cy="23.5" r="2.8" fill="#FFE87C" stroke="#9C5D00" strokeWidth="0.8" />
+                <circle cx="77.5" cy="28.5" r="2.4" fill="#FFE87C" stroke="#9C5D00" strokeWidth="0.8" />
+              </g>
+
+              {/* Swallowtail Ribbon Ends */}
+              <polygon points="8,56 26,56 26,79 8,79 14,67.5" fill="#E69B0B" stroke="#9C5D00" strokeWidth="1" strokeLinejoin="round" />
+              <polygon points="108,56 90,56 90,79 108,79 102,67.5" fill="#E69B0B" stroke="#9C5D00" strokeWidth="1" strokeLinejoin="round" />
+              <polygon points="21,74 26,79 26,74" fill="#7A4500" />
+              <polygon points="95,74 90,79 90,74" fill="#7A4500" />
+
+              {/* Center Ribbon Banner */}
+              <g filter="url(#slvMemberShadow)">
+                <rect
+                  x="20"
+                  y="50"
+                  width="76"
+                  height="25"
+                  rx="4"
+                  fill="url(#slvMemberRibbon)"
+                  stroke="#B36E02"
+                  strokeWidth="1.2"
+                />
+                <line x1="23" y1="53" x2="93" y2="53" stroke="#FFF4B8" strokeWidth="1" strokeLinecap="round" opacity="0.7" />
+              </g>
+
+              {/* Member Label */}
+              <text
+                x="58"
+                y="67.5"
+                textAnchor="middle"
+                fill="#2E0804"
+                fontSize="14.5"
+                fontWeight="800"
+                fontFamily="system-ui, -apple-system, sans-serif"
+                letterSpacing="0.2"
+              >
+                Member
+              </text>
+            </svg>
           </div>
         </div>
       </div>

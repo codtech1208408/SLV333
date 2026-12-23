@@ -37,8 +37,8 @@ const MarketThumb: React.FC<{ marketId: string }> = ({ marketId }) => {
   return (
     <div
       style={{
-        width: '72px',
-        height: '58px',
+        width: '66px',
+        height: '56px',
         borderRadius: '10px',
         flexShrink: 0,
         position: 'relative',
@@ -181,7 +181,7 @@ export const AppHome: React.FC<AppHomeProps> = ({
             <div
               key={market.id}
               className="app-cream-card"
-              style={{ padding: '7px 9px', display: 'flex', alignItems: 'center', gap: '9px' }}
+              style={{ padding: '7px 9px', display: 'flex', alignItems: 'center', gap: '8px', overflow: 'hidden' }}
             >
               <MarketThumb marketId={market.id} />
 
@@ -191,28 +191,28 @@ export const AppHome: React.FC<AppHomeProps> = ({
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    gap: '6px',
+                    gap: '4px',
                   }}
                 >
-                  <div style={{ fontWeight: 800, fontSize: '14.5px', color: '#3d0808', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  <div style={{ fontWeight: 800, fontSize: '13.5px', color: '#3d0808', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {market.name}
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '5px', flexShrink: 0 }}>
-                    <span style={{ fontWeight: 900, fontSize: '13px', color: '#b91c1c', whiteSpace: 'nowrap' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0 }}>
+                    <span style={{ fontWeight: 900, fontSize: '12.5px', color: '#b91c1c', whiteSpace: 'nowrap' }}>
                       {market.latestResult}
                     </span>
                     <button
                       type="button"
                       className="app-chart-btn"
-                      style={{ padding: '3px 8px', fontSize: '10.5px' }}
+                      style={{ padding: '3px 7px', fontSize: '10px' }}
                       onClick={() => onNavigate('charts')}
                     >
-                      <TrendingUp size={11} /> {t.chart}
+                      <TrendingUp size={10} /> {t.chart}
                     </button>
                   </div>
                 </div>
 
-                <div style={{ fontSize: '10.5px', color: '#7b604d', marginBottom: '4px' }}>
+                <div style={{ fontSize: '10.5px', color: '#7b604d', marginBottom: '3px' }}>
                   {market.categoriesLabel}
                 </div>
 
@@ -221,20 +221,20 @@ export const AppHome: React.FC<AppHomeProps> = ({
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    gap: '4px',
+                    gap: '6px',
                   }}
                 >
-                  <div style={{ fontSize: '9.5px', color: '#15803d', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '5px', whiteSpace: 'nowrap' }}>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
+                  <div style={{ fontSize: '9.5px', color: '#15803d', fontWeight: 600, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '1px 6px', minWidth: 0, flex: 1, lineHeight: 1.25 }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '2px', whiteSpace: 'nowrap' }}>
                       <Clock size={10} /> Open: {market.openTime}
                     </span>
-                    <span style={{ color: '#b91c1c' }}>Close: {market.closeTime}</span>
+                    <span style={{ color: '#b91c1c', whiteSpace: 'nowrap' }}>Close: {market.closeTime}</span>
                   </div>
 
                   <button
                     type="button"
                     className="app-play-btn"
-                    style={{ padding: '4px 11px', fontSize: '11px', flexShrink: 0 }}
+                    style={{ padding: '4px 9px', fontSize: '10.5px', flexShrink: 0, whiteSpace: 'nowrap' }}
                     onClick={() => onSelectMarket(market)}
                   >
                     <Play size={10} fill="#fff" /> {t.playNow}
