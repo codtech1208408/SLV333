@@ -39,7 +39,7 @@ export const SlvApp: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<GameCategoryItem | null>(null);
   const [userName, setUserName] = useState('Sathyanarayana N');
   const [userPhone, setUserPhone] = useState('+91 8519821491');
-  const [walletBalance, setWalletBalance] = useState('₹0.00');
+  const [walletBalance, setWalletBalance] = useState('₹1,000.00');
   const [referralCode, setReferralCode] = useState('P695726');
   const [toast, setToast] = useState<string | null>(null);
 
