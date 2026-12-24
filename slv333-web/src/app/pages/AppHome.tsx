@@ -22,6 +22,7 @@ import { ALL_MARKETS, APP_TRANSLATIONS, JACKPOT_SLOTS, STARLINE_SLOTS } from '..
 
 interface AppHomeProps {
   language: AppLanguage;
+  markets?: MarketItem[];
   onNavigate: (route: AppRoute) => void;
   onSelectMarket: (market: MarketItem) => void;
 }
@@ -64,6 +65,7 @@ const MarketThumb: React.FC<{ marketId: string }> = ({ marketId }) => {
 
 export const AppHome: React.FC<AppHomeProps> = ({
   language,
+  markets = ALL_MARKETS,
   onNavigate,
   onSelectMarket,
 }) => {
@@ -71,7 +73,7 @@ export const AppHome: React.FC<AppHomeProps> = ({
   const [activeTab, setActiveTab] = useState<'Main Market' | 'Starline' | 'Jackpot'>('Main Market');
 
   const featuredIds = ['kalyan', 'milan-day', 'rajdhani-day'];
-  const mainMarkets = ALL_MARKETS.filter((m) => featuredIds.includes(m.id));
+  const mainMarkets = markets.filter((m) => featuredIds.includes(m.id));
 
   return (
     <div style={{ paddingBottom: '8px' }}>

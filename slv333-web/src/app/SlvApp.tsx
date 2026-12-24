@@ -3,6 +3,7 @@ import './styles/app.css';
 import type { AppLanguage, AppRoute, GameCategoryItem, MarketItem } from './types';
 import { ALL_MARKETS } from './data/mockData';
 import { CategoryPlayView } from './components/CategoryPlayView';
+import { fetchLiveMarketsApi, fetchMeApi, getAuthToken, setAuthToken } from './services/api';
 import { AppHeader } from './components/AppHeader';
 import { AppBottomNav } from './components/AppBottomNav';
 import { AppDrawer } from './components/AppDrawer';
@@ -33,14 +34,47 @@ export const SlvApp: React.FC = () => {
   const [route, setRoute] = useState<AppRoute>('home');
   const [language, setLanguage] = useState<AppLanguage>('English');
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [markets, setMarkets] = useState<MarketItem[]>(ALL_MARKETS);
   const [selectedMarket, setSelectedMarket] = useState<MarketItem>(ALL_MARKETS[0]);
   const [activeCategory, setActiveCategory] = useState<GameCategoryItem | null>(null);
   const [userName, setUserName] = useState('Sathyanarayana N');
   const [userPhone, setUserPhone] = useState('+91 8519821491');
+  const [walletBalance, setWalletBalance] = useState('₹0.00');
+  const [referralCode, setReferralCode] = useState('P695726');
   const [toast, setToast] = useState<string | null>(null);
 
-  const walletBalance = '₹0.00';
-  const referralCode = 'P695726';
+  useEffect(() => {
+    fetchLiveMarketsApi()
+      .then((live) => {
+        if (!live.length) return;
+        setMarkets((prev) => {
+          const map = new Map(prev.map((m) => [m.name.toLowerCase(), m]));
+          live.forEach((lm) => {
+            const existing = map.get(lm.name.toLowerCase());
+            map.set(lm.name.toLowerCase(), existing ? { ...existing, ...lm } : lm);
+          });
+          return Array.from(map.values());
+        });
+      })
+      .catch(() => {
+        // Keep static fallback markets if backend is unreachable
+      });
+
+    if (getAuthToken()) {
+      fetchMeApi()
+        .then((u) => {
+          if (u.fullName) setUserName(u.fullName);
+          if (u.phone) setUserPhone(u.phone);
+          if (typeof u.walletBalance === 'number') {
+            setWalletBalance(`₹${u.walletBalance.toFixed(2)}`);
+          }
+          if (u.referralCode) setReferralCode(u.referralCode);
+        })
+        .catch(() => {
+          setAuthToken(null);
+        });
+    }
+  }, []);
 
   useEffect(() => {
     if (stage !== 'splash') return;
@@ -123,6 +157,7 @@ export const SlvApp: React.FC = () => {
           {route === 'home' && (
             <AppHome
               language={language}
+              markets={markets}
               onNavigate={navigate}
               onSelectMarket={(m) => {
                 setSelectedMarket(m);
@@ -133,6 +168,7 @@ export const SlvApp: React.FC = () => {
 
           {route === 'markets' && (
             <AllMarketsPage
+              markets={markets}
               onNavigate={navigate}
               onSelectMarket={(m) => {
                 setSelectedMarket(m);

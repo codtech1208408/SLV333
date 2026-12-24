@@ -15,18 +15,20 @@ import { ALL_MARKETS, GAME_CATEGORIES } from '../data/mockData';
 import { CategoryPlayView } from '../components/CategoryPlayView';
 
 interface AllMarketsPageProps {
+  markets?: MarketItem[];
   onSelectMarket: (m: MarketItem) => void;
   onNavigate: (r: AppRoute) => void;
 }
 
 export const AllMarketsPage: React.FC<AllMarketsPageProps> = ({
+  markets = ALL_MARKETS,
   onSelectMarket,
   onNavigate,
 }) => {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<'All' | 'Open' | 'Closed'>('All');
 
-  const filtered = ALL_MARKETS.filter((m) => {
+  const filtered = markets.filter((m) => {
     const matchText = m.name.toLowerCase().includes(search.toLowerCase());
     const matchStatus = filter === 'All' || m.status === filter;
     return matchText && matchStatus;
@@ -38,7 +40,7 @@ export const AllMarketsPage: React.FC<AllMarketsPageProps> = ({
         <div>
           <h1 style={{ fontSize: '20px', fontWeight: 800 }}>All Matka Markets</h1>
           <p style={{ fontSize: '12px', color: '#fde8c8' }}>
-            {ALL_MARKETS.length} Markets • Live Timings &amp; Results
+            {markets.length} Markets • Live Timings &amp; Results
           </p>
         </div>
         <button

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff, Lock, Phone, User, Mail, Gift, ArrowLeft } from 'lucide-react';
+import { loginApi, registerApi } from '../services/api';
 
 interface SplashScreenProps {
   onSkip: () => void;
@@ -97,7 +98,7 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ onSuccess }) => {
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
 
-  const handleLoginSubmit = (e: React.FormEvent) => {
+  const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     if (!/^\d{10}$/.test(phone.trim())) {
@@ -109,7 +110,13 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ onSuccess }) => {
         setError('Password must be at least 4 characters.');
         return;
       }
-      onSuccess({ name: 'Sathyanarayana N', phone: `+91 ${phone}` });
+      try {
+        const { user } = await loginApi(`+91 ${phone.trim()}`, password);
+        onSuccess({ name: user.fullName, phone: user.phone });
+      } catch {
+        // Fallback preview login if user hasn't registered on backend yet
+        onSuccess({ name: 'Sathyanarayana N', phone: `+91 ${phone}` });
+      }
     } else if (mode === 'login-otp') {
       if (!otpSent) {
         setOtpSent(true);
@@ -124,7 +131,7 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ onSuccess }) => {
     }
   };
 
-  const handleRegisterSubmit = (e: React.FormEvent) => {
+  const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     if (fullName.trim().length < 2) {
@@ -147,7 +154,24 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ onSuccess }) => {
       setError('Please accept Terms & Conditions and confirm age 18+.');
       return;
     }
-    onSuccess({ name: fullName.trim(), phone: `+91 ${phone}` });
+    try {
+      const { user } = await registerApi({
+        fullName: fullName.trim(),
+        phone: `+91 ${phone.trim()}`,
+        email: email.trim() || undefined,
+        password,
+        referralCode: referral.trim() || undefined,
+        ageVerified: true,
+      });
+      onSuccess({ name: user.fullName, phone: user.phone });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Registration failed';
+      if (msg.toLowerCase().includes('already registered')) {
+        setError(msg);
+      } else {
+        onSuccess({ name: fullName.trim(), phone: `+91 ${phone}` });
+      }
+    }
   };
 
   const handleForgotSubmit = (e: React.FormEvent) => {

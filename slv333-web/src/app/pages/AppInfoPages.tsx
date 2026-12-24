@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Gift,
   Copy,
@@ -17,12 +17,13 @@ import {
 } from 'lucide-react';
 import {
   ALL_MARKETS,
+  APP_LANGUAGES,
   GAME_CATEGORIES,
   MOCK_NOTIFICATIONS,
   RESULT_CHARTS_LIST,
 } from '../data/mockData';
 import type { AppLanguage, NotificationItem } from '../types';
-import { APP_LANGUAGES } from '../data/mockData';
+import { fetchResultChartsApi, type LiveChartRecord } from '../services/api';
 
 export const ReferEarnPage: React.FC<{
   referralCode: string;
@@ -143,14 +144,38 @@ export const ReferEarnPage: React.FC<{
 export const ResultChartsPage: React.FC = () => {
   const [selectedChart, setSelectedChart] = useState(RESULT_CHARTS_LIST[0]);
   const [dateFilter, setDateFilter] = useState('All Dates');
+  const [liveCharts, setLiveCharts] = useState<LiveChartRecord[]>([]);
 
-  const rows = [
+  useEffect(() => {
+    fetchResultChartsApi()
+      .then((charts) => {
+        if (charts.length > 0) setLiveCharts(charts);
+      })
+      .catch(() => {
+        // Fallback to static preview rows if offline
+      });
+  }, []);
+
+  const fallbackRows = [
     { date: '20 Dec 2026', open: '789', jodi: '44', close: '590' },
     { date: '19 Dec 2026', open: '348', jodi: '52', close: '110' },
     { date: '18 Dec 2026', open: '246', jodi: '28', close: '350' },
     { date: '17 Dec 2026', open: '129', jodi: '21', close: '470' },
     { date: '16 Dec 2026', open: '468', jodi: '81', close: '560' },
   ];
+
+  const matchingLive = liveCharts
+    .filter((c) =>
+      selectedChart.toLowerCase().includes(c.marketName.toLowerCase().split(' ')[0])
+    )
+    .map((c) => ({
+      date: c.resultDate,
+      open: c.openPanna || '***',
+      jodi: c.jodi || c.fullResult,
+      close: c.closePanna || '***',
+    }));
+
+  const rows = matchingLive.length > 0 ? matchingLive : fallbackRows;
 
   return (
     <div style={{ padding: '14px 12px 24px' }}>
