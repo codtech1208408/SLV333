@@ -8,7 +8,7 @@ import type {
   MarketItem,
   TransactionItem,
 } from './types';
-import { ALL_MARKETS, MOCK_BIDS, MOCK_TRANSACTIONS } from './data/mockData';
+import { ALL_MARKETS } from './data/mockData';
 import { CategoryPlayView } from './components/CategoryPlayView';
 import {
   fetchLiveMarketsApi,
@@ -62,18 +62,18 @@ export const SlvApp: React.FC = () => {
   });
   const [bids, setBids] = useState<BidItem[]>(() => {
     try {
-      const saved = localStorage.getItem('slv333_demo_bids');
-      return saved ? (JSON.parse(saved) as BidItem[]) : MOCK_BIDS;
+      const saved = localStorage.getItem('slv333_bids_v2');
+      return saved ? (JSON.parse(saved) as BidItem[]) : [];
     } catch {
-      return MOCK_BIDS;
+      return [];
     }
   });
   const [transactions, setTransactions] = useState<TransactionItem[]>(() => {
     try {
-      const saved = localStorage.getItem('slv333_demo_txs');
-      return saved ? (JSON.parse(saved) as TransactionItem[]) : MOCK_TRANSACTIONS;
+      const saved = localStorage.getItem('slv333_txs_v2');
+      return saved ? (JSON.parse(saved) as TransactionItem[]) : [];
     } catch {
-      return MOCK_TRANSACTIONS;
+      return [];
     }
   });
   const [referralCode, setReferralCode] = useState('P695726');
@@ -87,8 +87,8 @@ export const SlvApp: React.FC = () => {
   useEffect(() => {
     try {
       localStorage.setItem('slv333_demo_wallet', String(walletAmount));
-      localStorage.setItem('slv333_demo_bids', JSON.stringify(bids));
-      localStorage.setItem('slv333_demo_txs', JSON.stringify(transactions));
+      localStorage.setItem('slv333_bids_v2', JSON.stringify(bids));
+      localStorage.setItem('slv333_txs_v2', JSON.stringify(transactions));
     } catch {
       // ignore storage quota errors
     }

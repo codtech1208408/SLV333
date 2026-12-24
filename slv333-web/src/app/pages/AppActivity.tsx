@@ -16,7 +16,7 @@ import {
   ArrowUpCircle,
   ArrowDownCircle,
 } from 'lucide-react';
-import { MOCK_BIDS, MOCK_TRANSACTIONS } from '../data/mockData';
+import { MOCK_BIDS } from '../data/mockData';
 import type { BidItem, TransactionItem } from '../types';
 
 const formatBidDate = (isoDate: string): string => {
@@ -261,6 +261,11 @@ export const MyBidsPage: React.FC<MyBidsPageProps> = ({
 
       {/* Bid Cards */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '7px', padding: '0 12px' }}>
+        {filtered.length === 0 && (
+          <div className="app-cream-card" style={{ padding: '18px 14px', textAlign: 'center', fontSize: '12.5px', color: '#7b604d' }}>
+            No bids submitted yet. Open any market &amp; game category to place your first bid!
+          </div>
+        )}
         {filtered.map((b) => {
           const stripeColor =
             b.result === 'Win'
@@ -383,7 +388,7 @@ interface PassbookPageProps {
 
 export const PassbookPage: React.FC<PassbookPageProps> = ({
   walletBalance,
-  transactions = MOCK_TRANSACTIONS,
+  transactions = [],
 }) => {
   const [cat, setCat] = useState<'All Transactions' | 'Deposits' | 'Withdrawals' | 'Game Bets' | 'Rewards'>(
     'All Transactions'
@@ -392,6 +397,14 @@ export const PassbookPage: React.FC<PassbookPageProps> = ({
   const filtered = transactions.filter(
     (tx) => cat === 'All Transactions' || tx.category === cat
   );
+
+  const sumByCat = (targetCat: TransactionItem['category']) =>
+    transactions
+      .filter((tx) => tx.category === targetCat)
+      .reduce((acc, tx) => acc + (Number(tx.amount.replace(/\D/g, '')) || 0), 0);
+
+  const totalDeposits = sumByCat('Deposits');
+  const totalWithdrawals = sumByCat('Withdrawals');
 
   return (
     <div style={{ paddingBottom: '20px' }}>
@@ -442,7 +455,9 @@ export const PassbookPage: React.FC<PassbookPageProps> = ({
             <ArrowUpCircle size={18} color="#169c2c" style={{ flexShrink: 0 }} />
             <div>
               <div style={{ fontSize: '9px', color: '#7b604d' }}>Total Deposits</div>
-              <div style={{ fontSize: '13.5px', fontWeight: 800, color: '#15803d' }}>₹5,000</div>
+              <div style={{ fontSize: '13.5px', fontWeight: 800, color: '#15803d' }}>
+                ₹{totalDeposits.toLocaleString('en-IN')}
+              </div>
             </div>
           </div>
 
@@ -450,7 +465,9 @@ export const PassbookPage: React.FC<PassbookPageProps> = ({
             <ArrowDownCircle size={18} color="#dc2626" style={{ flexShrink: 0 }} />
             <div>
               <div style={{ fontSize: '9px', color: '#7b604d' }}>Total Withdrawals</div>
-              <div style={{ fontSize: '13.5px', fontWeight: 800, color: '#b91c1c' }}>₹4,500</div>
+              <div style={{ fontSize: '13.5px', fontWeight: 800, color: '#b91c1c' }}>
+                ₹{totalWithdrawals.toLocaleString('en-IN')}
+              </div>
             </div>
           </div>
         </div>

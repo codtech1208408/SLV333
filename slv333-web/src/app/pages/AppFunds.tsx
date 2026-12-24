@@ -17,7 +17,6 @@ import {
   ArrowDownCircle,
   Gamepad2,
 } from 'lucide-react';
-import { MOCK_TRANSACTIONS } from '../data/mockData';
 import type { AppRoute, TransactionItem } from '../types';
 
 interface AppFundsPageProps {
@@ -33,12 +32,20 @@ type FundsSubView = 'overview' | 'add' | 'withdraw' | 'bank';
 
 export const AppFundsPage: React.FC<AppFundsPageProps> = ({
   walletBalance,
-  transactions = MOCK_TRANSACTIONS,
+  transactions = [],
   onAddFunds,
   onWithdrawFunds,
   onNavigate,
   onToast,
 }) => {
+  const sumByCat = (targetCat: TransactionItem['category']) =>
+    transactions
+      .filter((tx) => tx.category === targetCat)
+      .reduce((acc, tx) => acc + (Number(tx.amount.replace(/\D/g, '')) || 0), 0);
+
+  const totalDeposits = sumByCat('Deposits');
+  const totalWithdrawals = sumByCat('Withdrawals');
+  const totalGameBets = sumByCat('Game Bets');
   const [subView, setSubView] = useState<FundsSubView>('overview');
   const [amount, setAmount] = useState('500');
   const [bankHolder, setBankHolder] = useState('Sathyanarayana N');
@@ -377,21 +384,27 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
             <ArrowUpCircle size={20} color="#169c2c" style={{ flexShrink: 0 }} />
             <div>
               <div style={{ fontSize: '9px', color: '#7b604d' }}>Total Deposits</div>
-              <div style={{ fontSize: '12.5px', fontWeight: 800, color: '#15803d' }}>₹5,000</div>
+              <div style={{ fontSize: '12.5px', fontWeight: 800, color: '#15803d' }}>
+                ₹{totalDeposits.toLocaleString('en-IN')}
+              </div>
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '5px', borderLeft: '1px solid #e6cca0', paddingLeft: '6px' }}>
             <ArrowDownCircle size={20} color="#dc2626" style={{ flexShrink: 0 }} />
             <div>
               <div style={{ fontSize: '9px', color: '#7b604d' }}>Total Withdrawals</div>
-              <div style={{ fontSize: '12.5px', fontWeight: 800, color: '#b91c1c' }}>₹4,500</div>
+              <div style={{ fontSize: '12.5px', fontWeight: 800, color: '#b91c1c' }}>
+                ₹{totalWithdrawals.toLocaleString('en-IN')}
+              </div>
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '5px', borderLeft: '1px solid #e6cca0', paddingLeft: '6px' }}>
             <Gamepad2 size={20} color="#7c3aed" style={{ flexShrink: 0 }} />
             <div>
               <div style={{ fontSize: '9px', color: '#7b604d' }}>Total Game Bets</div>
-              <div style={{ fontSize: '12.5px', fontWeight: 800, color: '#6b21a8' }}>₹1,200</div>
+              <div style={{ fontSize: '12.5px', fontWeight: 800, color: '#6b21a8' }}>
+                ₹{totalGameBets.toLocaleString('en-IN')}
+              </div>
             </div>
           </div>
         </div>
@@ -462,6 +475,11 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', padding: '0 12px' }}>
+        {transactions.length === 0 && (
+          <div className="app-cream-card" style={{ padding: '14px', textAlign: 'center', fontSize: '12px', color: '#7b604d' }}>
+            No transactions yet. Add demo points or place a bid to see activity here.
+          </div>
+        )}
         {transactions.slice(0, 4).map((tx) => {
           const Icon =
             tx.category === 'Deposits'
