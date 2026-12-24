@@ -107,6 +107,9 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ onSuccess }) => {
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
+  const [showConfirmPass, setShowConfirmPass] = useState(false);
+  const [showResetPass, setShowResetPass] = useState(false);
+  const [showResetConfirmPass, setShowResetConfirmPass] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
   const [otp, setOtp] = useState('');
 
@@ -685,20 +688,44 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ onSuccess }) => {
                     <CheckCircle2 size={14} /> Email Verified — Set your password
                   </div>
 
-                  <input
-                    className="app-input"
-                    type="password"
-                    placeholder="Password * (min 6 chars)"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                  />
-                  <input
-                    className="app-input"
-                    type="password"
-                    placeholder="Confirm Password *"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                  />
+                  <div style={{ position: 'relative' }}>
+                    <Lock size={15} style={{ position: 'absolute', left: '12px', top: '13px', color: '#8f6b4e' }} />
+                    <input
+                      className="app-input"
+                      style={{ paddingLeft: '36px', paddingRight: '40px' }}
+                      type={showPass ? 'text' : 'password'}
+                      placeholder="Password * (min 6 chars)"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPass((p) => !p)}
+                      aria-label="Toggle password visibility"
+                      style={{ position: 'absolute', right: '12px', top: '12px', color: '#8f6b4e' }}
+                    >
+                      {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
+                  <div style={{ position: 'relative' }}>
+                    <Lock size={15} style={{ position: 'absolute', left: '12px', top: '13px', color: '#8f6b4e' }} />
+                    <input
+                      className="app-input"
+                      style={{ paddingLeft: '36px', paddingRight: '40px' }}
+                      type={showConfirmPass ? 'text' : 'password'}
+                      placeholder="Confirm Password *"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPass((p) => !p)}
+                      aria-label="Toggle confirm password visibility"
+                      style={{ position: 'absolute', right: '12px', top: '12px', color: '#8f6b4e' }}
+                    >
+                      {showConfirmPass ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
                   <div style={{ position: 'relative' }}>
                     <Gift size={15} style={{ position: 'absolute', left: '12px', top: '13px', color: '#8f6b4e' }} />
                     <input
@@ -808,20 +835,44 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ onSuccess }) => {
                   >
                     <CheckCircle2 size={14} /> OTP Verified — Set New Password
                   </div>
-                  <input
-                    className="app-input"
-                    type="password"
-                    placeholder="Enter New Password (min 6 chars)"
-                    value={newResetPassword}
-                    onChange={(e) => setNewResetPassword(e.target.value)}
-                  />
-                  <input
-                    className="app-input"
-                    type="password"
-                    placeholder="Confirm New Password"
-                    value={confirmResetPassword}
-                    onChange={(e) => setConfirmResetPassword(e.target.value)}
-                  />
+                  <div style={{ position: 'relative' }}>
+                    <Lock size={15} style={{ position: 'absolute', left: '12px', top: '13px', color: '#8f6b4e' }} />
+                    <input
+                      className="app-input"
+                      style={{ paddingLeft: '36px', paddingRight: '40px' }}
+                      type={showResetPass ? 'text' : 'password'}
+                      placeholder="Enter New Password (min 6 chars)"
+                      value={newResetPassword}
+                      onChange={(e) => setNewResetPassword(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowResetPass((p) => !p)}
+                      aria-label="Toggle new password visibility"
+                      style={{ position: 'absolute', right: '12px', top: '12px', color: '#8f6b4e' }}
+                    >
+                      {showResetPass ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
+                  <div style={{ position: 'relative' }}>
+                    <Lock size={15} style={{ position: 'absolute', left: '12px', top: '13px', color: '#8f6b4e' }} />
+                    <input
+                      className="app-input"
+                      style={{ paddingLeft: '36px', paddingRight: '40px' }}
+                      type={showResetConfirmPass ? 'text' : 'password'}
+                      placeholder="Confirm New Password"
+                      value={confirmResetPassword}
+                      onChange={(e) => setConfirmResetPassword(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowResetConfirmPass((p) => !p)}
+                      aria-label="Toggle confirm new password visibility"
+                      style={{ position: 'absolute', right: '12px', top: '12px', color: '#8f6b4e' }}
+                    >
+                      {showResetConfirmPass ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
+                  </div>
                 </>
               )}
 
