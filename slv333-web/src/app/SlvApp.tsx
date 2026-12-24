@@ -54,7 +54,7 @@ export const SlvApp: React.FC = () => {
   const [userPhone, setUserPhone] = useState('+91 8519821491');
   const [walletAmount, setWalletAmount] = useState<number>(() => {
     try {
-      const saved = localStorage.getItem('slv333_demo_wallet');
+      const saved = localStorage.getItem('slv333_wallet_v2');
       return saved !== null ? Number(saved) : 1000;
     } catch {
       return 1000;
@@ -86,7 +86,7 @@ export const SlvApp: React.FC = () => {
 
   useEffect(() => {
     try {
-      localStorage.setItem('slv333_demo_wallet', String(walletAmount));
+      localStorage.setItem('slv333_wallet_v2', String(walletAmount));
       localStorage.setItem('slv333_bids_v2', JSON.stringify(bids));
       localStorage.setItem('slv333_txs_v2', JSON.stringify(transactions));
     } catch {

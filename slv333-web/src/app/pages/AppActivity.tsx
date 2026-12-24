@@ -566,6 +566,11 @@ export const PassbookPage: React.FC<PassbookPageProps> = ({
 
       {/* Transaction Cards */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', padding: '0 12px' }}>
+        {filtered.length === 0 && (
+          <div className="app-cream-card" style={{ padding: '16px 14px', textAlign: 'center', fontSize: '12px', color: '#7b604d' }}>
+            No transactions yet. Submit a bid or add demo points in Funds to see your transactions here.
+          </div>
+        )}
         {filtered.map((tx) => {
           const Icon =
             tx.category === 'Deposits'
