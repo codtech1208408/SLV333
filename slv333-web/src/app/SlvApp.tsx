@@ -363,9 +363,30 @@ export const SlvApp: React.FC = () => {
     }
   }, []);
 
+  const getPostSplashStage = (): 'auth' | 'app' => {
+    try {
+      return localStorage.getItem('slv333_logged_out') === '1' && !getAuthToken()
+        ? 'auth'
+        : 'app';
+    } catch {
+      return 'app';
+    }
+  };
+
+  const handleLogout = () => {
+    setAuthToken(null);
+    try {
+      localStorage.setItem('slv333_logged_out', '1');
+    } catch {
+      // ignore storage errors
+    }
+    setStage('auth');
+    setToast('Signed out');
+  };
+
   useEffect(() => {
     if (stage !== 'splash') return;
-    const t = window.setTimeout(() => setStage('app'), 1600);
+    const t = window.setTimeout(() => setStage(getPostSplashStage()), 1600);
     return () => window.clearTimeout(t);
   }, [stage]);
 
@@ -383,13 +404,18 @@ export const SlvApp: React.FC = () => {
   };
 
   if (stage === 'splash') {
-    return <SplashScreen onSkip={() => setStage('app')} />;
+    return <SplashScreen onSkip={() => setStage(getPostSplashStage())} />;
   }
 
   if (stage === 'auth') {
     return (
       <AuthScreens
         onSuccess={(u) => {
+          try {
+            localStorage.removeItem('slv333_logged_out');
+          } catch {
+            // ignore storage errors
+          }
           setUserName(u.name);
           setUserPhone(u.phone);
           setStage('app');
@@ -427,10 +453,7 @@ export const SlvApp: React.FC = () => {
             setLanguage(l);
             setToast(`Language switched to ${l}`);
           }}
-          onLogout={() => {
-            setStage('auth');
-            setToast('Signed out');
-          }}
+          onLogout={handleLogout}
           onToast={(m) => setToast(m)}
         />
 
@@ -576,10 +599,7 @@ export const SlvApp: React.FC = () => {
               }}
               onUpdateProfile={(name) => setUserName(name)}
               onNavigate={navigate}
-              onLogout={() => {
-                setStage('auth');
-                setToast('Signed out');
-              }}
+              onLogout={handleLogout}
               onToast={(m) => setToast(m)}
             />
           )}
