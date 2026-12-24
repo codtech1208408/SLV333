@@ -97,12 +97,12 @@ interface AuthScreensProps {
   onSuccess: (user: { name: string; phone: string }) => void;
 }
 
-type AuthMode = 'login-password' | 'login-otp' | 'register' | 'forgot';
+type AuthMode = 'login-password' | 'register' | 'forgot';
 
 export const AuthScreens: React.FC<AuthScreensProps> = ({ onSuccess }) => {
   const [mode, setMode] = useState<AuthMode>('login-password');
 
-  // Login state (supports Email or Mobile Number)
+  // Login state (Email + Password)
   const [identifier, setIdentifier] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
@@ -110,8 +110,6 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ onSuccess }) => {
   const [showConfirmPass, setShowConfirmPass] = useState(false);
   const [showResetPass, setShowResetPass] = useState(false);
   const [showResetConfirmPass, setShowResetConfirmPass] = useState(false);
-  const [otpSent, setOtpSent] = useState(false);
-  const [otp, setOtp] = useState('');
 
   // Registration state (Email OTP gated)
   const [fullName, setFullName] = useState('');
@@ -147,40 +145,23 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ onSuccess }) => {
     setError('');
     setInfo('');
 
-    if (mode === 'login-password') {
-      const cleanId = identifier.trim();
-      if (!cleanId) {
-        setError('Please enter your Email Address or Mobile Number.');
-        return;
-      }
-      if (password.length < 4) {
-        setError('Password must be at least 4 characters.');
-        return;
-      }
-      setBusy(true);
-      try {
-        const { user } = await loginApi(cleanId, password);
-        onSuccess({ name: user.fullName, phone: user.phone });
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Invalid email/mobile or password.');
-      } finally {
-        setBusy(false);
-      }
-    } else if (mode === 'login-otp') {
-      if (!/^\d{10}$/.test(phone.trim())) {
-        setError('Please enter a valid 10-digit mobile number.');
-        return;
-      }
-      if (!otpSent) {
-        setOtpSent(true);
-        setInfo('Demo OTP 1234 sent to +91 ' + phone);
-        return;
-      }
-      if (otp.trim().length < 4) {
-        setError('Please enter the 4-digit OTP (use 1234 for preview).');
-        return;
-      }
-      onSuccess({ name: 'Sathyanarayana N', phone: `+91 ${phone}` });
+    const cleanEmail = identifier.trim();
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      setError('Please enter a valid Email Address.');
+      return;
+    }
+    if (password.length < 4) {
+      setError('Password must be at least 4 characters.');
+      return;
+    }
+    setBusy(true);
+    try {
+      const { user } = await loginApi(cleanEmail, password);
+      onSuccess({ name: user.fullName, phone: user.phone });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Invalid email or password.');
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -374,53 +355,11 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ onSuccess }) => {
               ? 'Verify your email to set a password & register'
               : mode === 'forgot'
                 ? 'Verify email OTP to set a new password'
-                : 'Sign in with Email, Mobile, OTP or Password'}
+                : 'Sign in with your Email & Password'}
           </p>
         </div>
 
         <div className="app-cream-card" style={{ padding: '18px' }}>
-          {(mode === 'login-password' || mode === 'login-otp') && (
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: '1fr 1fr',
-                gap: '6px',
-                background: '#f2e0be',
-                padding: '4px',
-                borderRadius: '12px',
-                marginBottom: '14px',
-              }}
-            >
-              <button
-                type="button"
-                onClick={() => switchMode('login-password')}
-                style={{
-                  padding: '8px',
-                  borderRadius: '9px',
-                  fontWeight: 700,
-                  fontSize: '12.5px',
-                  background: mode === 'login-password' ? '#750b0b' : 'transparent',
-                  color: mode === 'login-password' ? '#ffd046' : '#523b2c',
-                }}
-              >
-                Email / Password
-              </button>
-              <button
-                type="button"
-                onClick={() => switchMode('login-otp')}
-                style={{
-                  padding: '8px',
-                  borderRadius: '9px',
-                  fontWeight: 700,
-                  fontSize: '12.5px',
-                  background: mode === 'login-otp' ? '#750b0b' : 'transparent',
-                  color: mode === 'login-otp' ? '#ffd046' : '#523b2c',
-                }}
-              >
-                OTP Login
-              </button>
-            </div>
-          )}
 
           {error && (
             <div
@@ -454,88 +393,48 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ onSuccess }) => {
             </div>
           )}
 
-          {(mode === 'login-password' || mode === 'login-otp') && (
+          {mode === 'login-password' && (
             <form onSubmit={handleLoginSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              {mode === 'login-password' ? (
-                <>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '4px' }}>
-                      Email Address or Mobile Number
-                    </label>
-                    <div style={{ position: 'relative' }}>
-                      <Mail size={16} style={{ position: 'absolute', left: '12px', top: '13px', color: '#8f6b4e' }} />
-                      <input
-                        className="app-input"
-                        style={{ paddingLeft: '36px' }}
-                        type="text"
-                        placeholder="Enter email or 10-digit mobile"
-                        value={identifier}
-                        onChange={(e) => setIdentifier(e.target.value)}
-                      />
-                    </div>
-                  </div>
+              <div>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '4px' }}>
+                  Email Address
+                </label>
+                <div style={{ position: 'relative' }}>
+                  <Mail size={16} style={{ position: 'absolute', left: '12px', top: '13px', color: '#8f6b4e' }} />
+                  <input
+                    className="app-input"
+                    style={{ paddingLeft: '36px' }}
+                    type="email"
+                    placeholder="Enter your email address"
+                    value={identifier}
+                    onChange={(e) => setIdentifier(e.target.value)}
+                  />
+                </div>
+              </div>
 
-                  <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '4px' }}>
-                      Password
-                    </label>
-                    <div style={{ position: 'relative' }}>
-                      <Lock size={16} style={{ position: 'absolute', left: '12px', top: '13px', color: '#8f6b4e' }} />
-                      <input
-                        className="app-input"
-                        style={{ paddingLeft: '36px', paddingRight: '40px' }}
-                        type={showPass ? 'text' : 'password'}
-                        placeholder="Enter password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPass((p) => !p)}
-                        style={{ position: 'absolute', right: '12px', top: '12px', color: '#8f6b4e' }}
-                      >
-                        {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
-                      </button>
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '4px' }}>
-                      Mobile Number
-                    </label>
-                    <div style={{ position: 'relative' }}>
-                      <Phone size={16} style={{ position: 'absolute', left: '12px', top: '13px', color: '#8f6b4e' }} />
-                      <input
-                        className="app-input"
-                        style={{ paddingLeft: '36px' }}
-                        type="tel"
-                        maxLength={10}
-                        placeholder="10-digit mobile number"
-                        value={phone}
-                        onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
-                      />
-                    </div>
-                  </div>
-
-                  {otpSent && (
-                    <div>
-                      <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '4px' }}>
-                        Enter 4-Digit OTP
-                      </label>
-                      <input
-                        className="app-input"
-                        type="text"
-                        maxLength={6}
-                        placeholder="Enter OTP (1234)"
-                        value={otp}
-                        onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
-                      />
-                    </div>
-                  )}
-                </>
-              )}
+              <div>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '4px' }}>
+                  Password
+                </label>
+                <div style={{ position: 'relative' }}>
+                  <Lock size={16} style={{ position: 'absolute', left: '12px', top: '13px', color: '#8f6b4e' }} />
+                  <input
+                    className="app-input"
+                    style={{ paddingLeft: '36px', paddingRight: '40px' }}
+                    type={showPass ? 'text' : 'password'}
+                    placeholder="Enter password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPass((p) => !p)}
+                    style={{ position: 'absolute', right: '12px', top: '12px', color: '#8f6b4e' }}
+                  >
+                    {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
+              </div>
 
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px' }}>
                 <button
@@ -568,11 +467,7 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ onSuccess }) => {
                   opacity: busy ? 0.7 : 1,
                 }}
               >
-                {busy
-                  ? 'Please wait...'
-                  : mode === 'login-otp' && !otpSent
-                    ? 'Send OTP'
-                    : 'Sign In'}
+                {busy ? 'Please wait...' : 'Sign In'}
               </button>
 
               <button
