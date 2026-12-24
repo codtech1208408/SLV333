@@ -85,12 +85,10 @@ export async function registerApi(payload: {
   referralCode?: string;
   ageVerified: boolean;
 }): Promise<{ token: string; user: ApiUser }> {
-  const data = await apiRequest<{ token: string; user: ApiUser }>('/api/auth/register', {
+  return apiRequest<{ token: string; user: ApiUser }>('/api/auth/register', {
     method: 'POST',
     body: JSON.stringify(payload),
   });
-  setAuthToken(data.token);
-  return data;
 }
 
 export async function fetchMeApi(): Promise<ApiUser> {

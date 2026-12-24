@@ -254,15 +254,27 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ onSuccess }) => {
     }
     setBusy(true);
     try {
-      const { user } = await registerApi({
+      const registeredEmail = email.trim().toLowerCase();
+      await registerApi({
         fullName: fullName.trim(),
         phone: `+91 ${phone.trim()}`,
-        email: email.trim().toLowerCase(),
+        email: registeredEmail,
         password,
         referralCode: referral.trim() || undefined,
         ageVerified: true,
       });
-      onSuccess({ name: user.fullName, phone: user.phone });
+      setIdentifier(registeredEmail);
+      setPassword('');
+      setConfirmPassword('');
+      setFullName('');
+      setPhone('');
+      setEmail('');
+      setRegOtp('');
+      setRegOtpSent(false);
+      setRegEmailVerified(false);
+      setReferral('');
+      setMode('login-password');
+      setInfo('Account registered successfully! Please sign in with your credentials.');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Registration failed.');
     } finally {
