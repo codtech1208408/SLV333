@@ -4,6 +4,7 @@ const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const User = require('../models/User');
 const { protect, getJwtSecret } = require('../middleware/auth');
+const { sendPasswordResetOtpEmail } = require('../config/mailer');
 
 const router = express.Router();
 
@@ -111,6 +112,82 @@ router.get('/me', protect, async (req, res, next) => {
       return res.status(404).json({ error: 'User not found.' });
     }
     return res.json({ user });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/admin/forgot-password', async (req, res, next) => {
+  try {
+    const rawEmail = String(req.body.email || '').trim().toLowerCase();
+    if (!rawEmail) {
+      return res.status(400).json({ error: 'Admin email is required.' });
+    }
+
+    const admin = await User.findOne({ email: rawEmail, role: 'admin' }).select(
+      '+resetPasswordOtpHash +resetPasswordOtpExpires'
+    );
+    if (!admin) {
+      return res.status(404).json({ error: 'No admin account found with this email.' });
+    }
+
+    const otp = String(crypto.randomInt(100000, 999999));
+    admin.resetPasswordOtpHash = crypto.createHash('sha256').update(otp).digest('hex');
+    admin.resetPasswordOtpExpires = new Date(Date.now() + 10 * 60 * 1000);
+    await admin.save();
+
+    await sendPasswordResetOtpEmail({
+      to: admin.email,
+      otp,
+      fullName: admin.fullName,
+    });
+
+    return res.json({
+      ok: true,
+      message: `Password reset OTP sent to ${admin.email}`,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/admin/reset-password', async (req, res, next) => {
+  try {
+    const rawEmail = String(req.body.email || '').trim().toLowerCase();
+    const otp = String(req.body.otp || '').trim();
+    const newPassword = String(req.body.newPassword || '');
+
+    if (!rawEmail || !otp || newPassword.length < 6) {
+      return res.status(400).json({
+        error: 'email, 6-digit otp, and newPassword (min 6 chars) are required.',
+      });
+    }
+
+    const admin = await User.findOne({ email: rawEmail, role: 'admin' }).select(
+      '+passwordHash +resetPasswordOtpHash +resetPasswordOtpExpires'
+    );
+    if (!admin || !admin.resetPasswordOtpHash || !admin.resetPasswordOtpExpires) {
+      return res.status(400).json({ error: 'No active password reset request found.' });
+    }
+
+    if (admin.resetPasswordOtpExpires.getTime() < Date.now()) {
+      return res.status(400).json({ error: 'OTP has expired. Please request a new one.' });
+    }
+
+    const incomingHash = crypto.createHash('sha256').update(otp).digest('hex');
+    if (incomingHash !== admin.resetPasswordOtpHash) {
+      return res.status(400).json({ error: 'Invalid OTP.' });
+    }
+
+    admin.passwordHash = await bcrypt.hash(newPassword, 10);
+    admin.resetPasswordOtpHash = null;
+    admin.resetPasswordOtpExpires = null;
+    await admin.save();
+
+    return res.json({
+      ok: true,
+      message: 'Admin password reset successful. You can now sign in.',
+    });
   } catch (err) {
     return next(err);
   }

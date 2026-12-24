@@ -234,3 +234,21 @@ export async function updateProfileApi(payload: {
     body: JSON.stringify(payload),
   });
 }
+
+export async function adminForgotPasswordApi(email: string): Promise<{ ok: boolean; message: string }> {
+  return apiRequest('/api/auth/admin/forgot-password', {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  });
+}
+
+export async function adminResetPasswordApi(payload: {
+  email: string;
+  otp: string;
+  newPassword: string;
+}): Promise<{ ok: boolean; message: string }> {
+  return apiRequest('/api/auth/admin/reset-password', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}

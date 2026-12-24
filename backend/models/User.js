@@ -18,6 +18,8 @@ const userSchema = new mongoose.Schema(
     phone: { type: String, required: true, unique: true, trim: true, index: true },
     email: { type: String, trim: true, lowercase: true, sparse: true, unique: true },
     passwordHash: { type: String, required: true, select: false },
+    resetPasswordOtpHash: { type: String, select: false, default: null },
+    resetPasswordOtpExpires: { type: Date, select: false, default: null },
     dob: { type: Date },
     role: { type: String, enum: ['user', 'admin'], default: 'user', index: true },
     isVerified: { type: Boolean, default: false },

@@ -1,6 +1,11 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff, Lock, Phone, User, Mail, Gift, ArrowLeft } from 'lucide-react';
-import { loginApi, registerApi } from '../services/api';
+import {
+  adminForgotPasswordApi,
+  adminResetPasswordApi,
+  loginApi,
+  registerApi,
+} from '../services/api';
 
 interface SplashScreenProps {
   onSkip: () => void;
@@ -92,6 +97,10 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ onSuccess }) => {
   const [referral, setReferral] = useState('');
   const [otpSent, setOtpSent] = useState(false);
   const [otp, setOtp] = useState('');
+  const [resetEmail, setResetEmail] = useState('');
+  const [resetOtpSent, setResetOtpSent] = useState(false);
+  const [resetOtp, setResetOtp] = useState('');
+  const [newResetPassword, setNewResetPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
   const [acceptTerms, setAcceptTerms] = useState(true);
   const [ageVerified, setAgeVerified] = useState(true);
@@ -174,14 +183,42 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ onSuccess }) => {
     }
   };
 
-  const handleForgotSubmit = (e: React.FormEvent) => {
+  const handleForgotSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    if (!/^\d{10}$/.test(phone.trim())) {
-      setError('Enter your registered 10-digit mobile number.');
+    setInfo('');
+    if (!resetEmail.trim() || !resetEmail.includes('@')) {
+      setError('Enter your registered admin email address.');
       return;
     }
-    setInfo(`Password reset OTP sent to +91 ${phone} (Preview).`);
+    try {
+      if (!resetOtpSent) {
+        const res = await adminForgotPasswordApi(resetEmail.trim());
+        setResetOtpSent(true);
+        setInfo(res.message || `OTP sent to ${resetEmail.trim()}`);
+      } else {
+        if (resetOtp.trim().length < 6) {
+          setError('Enter the 6-digit OTP sent to your email.');
+          return;
+        }
+        if (newResetPassword.length < 6) {
+          setError('New password must be at least 6 characters.');
+          return;
+        }
+        const res = await adminResetPasswordApi({
+          email: resetEmail.trim(),
+          otp: resetOtp.trim(),
+          newPassword: newResetPassword,
+        });
+        setInfo(res.message || 'Password reset successful.');
+        setResetOtpSent(false);
+        setResetOtp('');
+        setNewResetPassword('');
+        setMode('login-password');
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to process password reset.');
+    }
   };
 
   return (
@@ -545,12 +582,32 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ onSuccess }) => {
               </button>
               <input
                 className="app-input"
-                type="tel"
-                maxLength={10}
-                placeholder="Enter registered mobile number"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
+                type="email"
+                placeholder="Enter Admin Email (e.g. Slv333tred@gmail.com)"
+                value={resetEmail}
+                onChange={(e) => setResetEmail(e.target.value)}
+                disabled={resetOtpSent}
               />
+              {resetOtpSent && (
+                <>
+                  <input
+                    className="app-input"
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    placeholder="Enter 6-digit Email OTP"
+                    value={resetOtp}
+                    onChange={(e) => setResetOtp(e.target.value.replace(/\D/g, ''))}
+                  />
+                  <input
+                    className="app-input"
+                    type="password"
+                    placeholder="Enter New Password (min 6 chars)"
+                    value={newResetPassword}
+                    onChange={(e) => setNewResetPassword(e.target.value)}
+                  />
+                </>
+              )}
               <button
                 type="submit"
                 className="gold-gradient"
@@ -562,7 +619,7 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ onSuccess }) => {
                   fontSize: '14px',
                 }}
               >
-                Send Reset OTP
+                {resetOtpSent ? 'Verify OTP & Reset Password' : 'Send Reset OTP'}
               </button>
             </form>
           )}
