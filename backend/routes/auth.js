@@ -3,8 +3,9 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const User = require('../models/User');
+const EmailOtp = require('../models/EmailOtp');
 const { protect, getJwtSecret } = require('../middleware/auth');
-const { sendPasswordResetOtpEmail } = require('../config/mailer');
+const { sendOtpEmail } = require('../config/mailer');
 
 const router = express.Router();
 
@@ -18,19 +19,112 @@ function signToken(user) {
   });
 }
 
+function normalizePhoneCandidates(raw) {
+  const digits = String(raw || '').replace(/\D/g, '');
+  const last10 = digits.slice(-10);
+  if (!last10) return [String(raw || '').trim()];
+  return Array.from(
+    new Set([String(raw || '').trim(), last10, `+91 ${last10}`, `+91${last10}`])
+  );
+}
+
+router.post('/send-register-otp', async (req, res, next) => {
+  try {
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const fullName = String(req.body.fullName || '').trim();
+    if (!email || !email.includes('@')) {
+      return res.status(400).json({ error: 'Valid email address is required.' });
+    }
+
+    const existingEmail = await User.findOne({ email });
+    if (existingEmail) {
+      return res.status(409).json({ error: 'This email address is already registered.' });
+    }
+
+    const otp = String(crypto.randomInt(100000, 999999));
+    const otpHash = crypto.createHash('sha256').update(otp).digest('hex');
+
+    await EmailOtp.findOneAndUpdate(
+      { email, purpose: 'register' },
+      {
+        email,
+        purpose: 'register',
+        otpHash,
+        verified: false,
+        expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+      },
+      { upsert: true, new: true }
+    );
+
+    await sendOtpEmail({ to: email, otp, fullName, purpose: 'register' });
+
+    return res.json({
+      ok: true,
+      message: `Verification OTP sent to ${email}`,
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/verify-register-otp', async (req, res, next) => {
+  try {
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const otp = String(req.body.otp || '').trim();
+    if (!email || !otp) {
+      return res.status(400).json({ error: 'Email and 6-digit OTP are required.' });
+    }
+
+    const record = await EmailOtp.findOne({ email, purpose: 'register' });
+    if (!record || record.expiresAt.getTime() < Date.now()) {
+      return res.status(400).json({ error: 'OTP expired or not found. Please resend OTP.' });
+    }
+
+    const incomingHash = crypto.createHash('sha256').update(otp).digest('hex');
+    if (incomingHash !== record.otpHash) {
+      return res.status(400).json({ error: 'Invalid OTP.' });
+    }
+
+    record.verified = true;
+    await record.save();
+
+    return res.json({
+      ok: true,
+      verified: true,
+      message: 'Email verified successfully.',
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
 router.post('/register', async (req, res, next) => {
   try {
     const { fullName, phone, email, password, referralCode, ageVerified, language } = req.body;
-    if (!fullName || !phone || !password) {
-      return res.status(400).json({ error: 'fullName, phone, and password are required.' });
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const cleanPhone = String(phone || '').trim();
+
+    if (!fullName || !cleanPhone || !cleanEmail || !password) {
+      return res.status(400).json({ error: 'Full name, mobile, email, and password are required.' });
     }
     if (!ageVerified) {
       return res.status(400).json({ error: 'Age verification (18+) is required.' });
     }
 
-    const existing = await User.findOne({ phone: phone.trim() });
+    const otpRecord = await EmailOtp.findOne({
+      email: cleanEmail,
+      purpose: 'register',
+      verified: true,
+    });
+    if (!otpRecord || otpRecord.expiresAt.getTime() < Date.now()) {
+      return res.status(400).json({ error: 'Please verify your email OTP before setting a password.' });
+    }
+
+    const existing = await User.findOne({
+      $or: [{ phone: { $in: normalizePhoneCandidates(cleanPhone) } }, { email: cleanEmail }],
+    });
     if (existing) {
-      return res.status(409).json({ error: 'Mobile number is already registered.' });
+      return res.status(409).json({ error: 'Mobile number or email is already registered.' });
     }
 
     let referredBy = null;
@@ -42,14 +136,17 @@ router.post('/register', async (req, res, next) => {
     const passwordHash = await bcrypt.hash(password, 10);
     const user = await User.create({
       fullName: fullName.trim(),
-      phone: phone.trim(),
-      email: email ? email.trim().toLowerCase() : undefined,
+      phone: cleanPhone,
+      email: cleanEmail,
       passwordHash,
+      isVerified: true,
       ageVerified: true,
       language: language || 'English',
       referralCode: generateReferralCode(),
       referredBy,
     });
+
+    await EmailOtp.deleteOne({ _id: otpRecord._id });
 
     const token = signToken(user);
     return res.status(201).json({
@@ -71,12 +168,20 @@ router.post('/register', async (req, res, next) => {
 
 router.post('/login', async (req, res, next) => {
   try {
-    const { phone, password } = req.body;
-    if (!phone || !password) {
-      return res.status(400).json({ error: 'phone and password are required.' });
+    const rawIdentifier = String(
+      req.body.identifier || req.body.email || req.body.phone || ''
+    ).trim();
+    const password = String(req.body.password || '');
+
+    if (!rawIdentifier || !password) {
+      return res.status(400).json({ error: 'Email/mobile and password are required.' });
     }
 
-    const user = await User.findOne({ phone: phone.trim() }).select('+passwordHash');
+    const query = rawIdentifier.includes('@')
+      ? { email: rawIdentifier.toLowerCase() }
+      : { phone: { $in: normalizePhoneCandidates(rawIdentifier) } };
+
+    const user = await User.findOne(query).select('+passwordHash');
     if (!user) {
       return res.status(401).json({ error: 'Invalid credentials.' });
     }
@@ -117,80 +222,135 @@ router.get('/me', protect, async (req, res, next) => {
   }
 });
 
-router.post('/admin/forgot-password', async (req, res, next) => {
+async function handleForgotPassword(roleFilter, req, res, next) {
   try {
     const rawEmail = String(req.body.email || '').trim().toLowerCase();
-    if (!rawEmail) {
-      return res.status(400).json({ error: 'Admin email is required.' });
+    if (!rawEmail || !rawEmail.includes('@')) {
+      return res.status(400).json({ error: 'Valid email address is required.' });
     }
 
-    const admin = await User.findOne({ email: rawEmail, role: 'admin' }).select(
-      '+resetPasswordOtpHash +resetPasswordOtpExpires'
-    );
-    if (!admin) {
-      return res.status(404).json({ error: 'No admin account found with this email.' });
+    const filter = roleFilter ? { email: rawEmail, role: roleFilter } : { email: rawEmail };
+    const user = await User.findOne(filter);
+    if (!user) {
+      return res.status(404).json({ error: 'No account found with this email address.' });
     }
 
     const otp = String(crypto.randomInt(100000, 999999));
-    admin.resetPasswordOtpHash = crypto.createHash('sha256').update(otp).digest('hex');
-    admin.resetPasswordOtpExpires = new Date(Date.now() + 10 * 60 * 1000);
-    await admin.save();
+    const otpHash = crypto.createHash('sha256').update(otp).digest('hex');
 
-    await sendPasswordResetOtpEmail({
-      to: admin.email,
+    await EmailOtp.findOneAndUpdate(
+      { email: rawEmail, purpose: 'reset' },
+      {
+        email: rawEmail,
+        purpose: 'reset',
+        otpHash,
+        verified: false,
+        expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+      },
+      { upsert: true, new: true }
+    );
+
+    await sendOtpEmail({
+      to: user.email,
       otp,
-      fullName: admin.fullName,
+      fullName: user.fullName,
+      purpose: 'reset',
     });
 
     return res.json({
       ok: true,
-      message: `Password reset OTP sent to ${admin.email}`,
+      message: `Password reset OTP sent to ${user.email}`,
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+router.post('/forgot-password', (req, res, next) => handleForgotPassword(null, req, res, next));
+router.post('/admin/forgot-password', (req, res, next) =>
+  handleForgotPassword('admin', req, res, next)
+);
+
+router.post('/verify-reset-otp', async (req, res, next) => {
+  try {
+    const rawEmail = String(req.body.email || '').trim().toLowerCase();
+    const otp = String(req.body.otp || '').trim();
+    if (!rawEmail || !otp) {
+      return res.status(400).json({ error: 'Email and 6-digit OTP are required.' });
+    }
+
+    const record = await EmailOtp.findOne({ email: rawEmail, purpose: 'reset' });
+    if (!record || record.expiresAt.getTime() < Date.now()) {
+      return res.status(400).json({ error: 'OTP expired or not found. Please request a new one.' });
+    }
+
+    const incomingHash = crypto.createHash('sha256').update(otp).digest('hex');
+    if (incomingHash !== record.otpHash) {
+      return res.status(400).json({ error: 'Invalid OTP.' });
+    }
+
+    record.verified = true;
+    await record.save();
+
+    return res.json({
+      ok: true,
+      verified: true,
+      message: 'OTP verified. You can now set a new password.',
     });
   } catch (err) {
     return next(err);
   }
 });
 
-router.post('/admin/reset-password', async (req, res, next) => {
+async function handleResetPassword(roleFilter, req, res, next) {
   try {
     const rawEmail = String(req.body.email || '').trim().toLowerCase();
     const otp = String(req.body.otp || '').trim();
     const newPassword = String(req.body.newPassword || '');
 
-    if (!rawEmail || !otp || newPassword.length < 6) {
+    if (!rawEmail || newPassword.length < 6) {
       return res.status(400).json({
-        error: 'email, 6-digit otp, and newPassword (min 6 chars) are required.',
+        error: 'Valid email and newPassword (min 6 chars) are required.',
       });
     }
 
-    const admin = await User.findOne({ email: rawEmail, role: 'admin' }).select(
-      '+passwordHash +resetPasswordOtpHash +resetPasswordOtpExpires'
-    );
-    if (!admin || !admin.resetPasswordOtpHash || !admin.resetPasswordOtpExpires) {
-      return res.status(400).json({ error: 'No active password reset request found.' });
+    const record = await EmailOtp.findOne({ email: rawEmail, purpose: 'reset' });
+    if (!record || record.expiresAt.getTime() < Date.now()) {
+      return res.status(400).json({ error: 'OTP expired or not found. Please request a new one.' });
     }
 
-    if (admin.resetPasswordOtpExpires.getTime() < Date.now()) {
-      return res.status(400).json({ error: 'OTP has expired. Please request a new one.' });
+    if (!record.verified) {
+      if (!otp) {
+        return res.status(400).json({ error: 'Please verify your OTP before resetting password.' });
+      }
+      const incomingHash = crypto.createHash('sha256').update(otp).digest('hex');
+      if (incomingHash !== record.otpHash) {
+        return res.status(400).json({ error: 'Invalid OTP.' });
+      }
     }
 
-    const incomingHash = crypto.createHash('sha256').update(otp).digest('hex');
-    if (incomingHash !== admin.resetPasswordOtpHash) {
-      return res.status(400).json({ error: 'Invalid OTP.' });
+    const filter = roleFilter ? { email: rawEmail, role: roleFilter } : { email: rawEmail };
+    const user = await User.findOne(filter).select('+passwordHash');
+    if (!user) {
+      return res.status(404).json({ error: 'Account not found.' });
     }
 
-    admin.passwordHash = await bcrypt.hash(newPassword, 10);
-    admin.resetPasswordOtpHash = null;
-    admin.resetPasswordOtpExpires = null;
-    await admin.save();
+    user.passwordHash = await bcrypt.hash(newPassword, 10);
+    await user.save();
+    await EmailOtp.deleteOne({ _id: record._id });
 
     return res.json({
       ok: true,
-      message: 'Admin password reset successful. You can now sign in.',
+      message: 'Password reset successful. You can now sign in.',
     });
   } catch (err) {
     return next(err);
   }
-});
+}
+
+router.post('/reset-password', (req, res, next) => handleResetPassword(null, req, res, next));
+router.post('/admin/reset-password', (req, res, next) =>
+  handleResetPassword('admin', req, res, next)
+);
 
 module.exports = router;

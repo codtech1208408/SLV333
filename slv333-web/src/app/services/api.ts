@@ -54,13 +54,27 @@ export interface ApiUser {
   language?: string;
 }
 
-export async function loginApi(phone: string, password: string): Promise<{ token: string; user: ApiUser }> {
+export async function loginApi(identifier: string, password: string): Promise<{ token: string; user: ApiUser }> {
   const data = await apiRequest<{ token: string; user: ApiUser }>('/api/auth/login', {
     method: 'POST',
-    body: JSON.stringify({ phone, password }),
+    body: JSON.stringify({ identifier, password }),
   });
   setAuthToken(data.token);
   return data;
+}
+
+export async function sendRegisterOtpApi(email: string, fullName?: string): Promise<{ ok: boolean; message: string }> {
+  return apiRequest('/api/auth/send-register-otp', {
+    method: 'POST',
+    body: JSON.stringify({ email, fullName }),
+  });
+}
+
+export async function verifyRegisterOtpApi(email: string, otp: string): Promise<{ ok: boolean; verified: boolean; message: string }> {
+  return apiRequest('/api/auth/verify-register-otp', {
+    method: 'POST',
+    body: JSON.stringify({ email, otp }),
+  });
 }
 
 export async function registerApi(payload: {
@@ -235,19 +249,26 @@ export async function updateProfileApi(payload: {
   });
 }
 
-export async function adminForgotPasswordApi(email: string): Promise<{ ok: boolean; message: string }> {
-  return apiRequest('/api/auth/admin/forgot-password', {
+export async function forgotPasswordApi(email: string): Promise<{ ok: boolean; message: string }> {
+  return apiRequest('/api/auth/forgot-password', {
     method: 'POST',
     body: JSON.stringify({ email }),
   });
 }
 
-export async function adminResetPasswordApi(payload: {
+export async function verifyResetOtpApi(email: string, otp: string): Promise<{ ok: boolean; verified: boolean; message: string }> {
+  return apiRequest('/api/auth/verify-reset-otp', {
+    method: 'POST',
+    body: JSON.stringify({ email, otp }),
+  });
+}
+
+export async function resetPasswordApi(payload: {
   email: string;
-  otp: string;
+  otp?: string;
   newPassword: string;
 }): Promise<{ ok: boolean; message: string }> {
-  return apiRequest('/api/auth/admin/reset-password', {
+  return apiRequest('/api/auth/reset-password', {
     method: 'POST',
     body: JSON.stringify(payload),
   });
