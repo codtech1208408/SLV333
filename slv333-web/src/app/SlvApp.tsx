@@ -181,6 +181,7 @@ export const SlvApp: React.FC = () => {
             <MarketDetailsPage
               market={selectedMarket}
               language={language}
+              walletBalance={walletBalance}
               onLanguageChange={setLanguage}
               onBack={() => navigate('markets')}
               onNavigate={navigate}
@@ -222,6 +223,7 @@ export const SlvApp: React.FC = () => {
                   category={activeCategory}
                   market={selectedMarket}
                   language={language}
+                  walletBalance={walletBalance}
                   onLanguageChange={setLanguage}
                   onClose={() => setActiveCategory(null)}
                   onToast={(m) => setToast(m)}

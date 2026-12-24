@@ -7,6 +7,7 @@ interface CategoryPlayViewProps {
   category: GameCategoryItem;
   market: MarketItem;
   language: AppLanguage;
+  walletBalance?: string;
   onLanguageChange: (lang: AppLanguage) => void;
   onClose: () => void;
   onToast: (msg: string) => void;
@@ -131,6 +132,7 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
   category,
   market,
   language,
+  walletBalance = '₹0.00',
   onLanguageChange,
   onClose,
   onToast,
@@ -183,14 +185,14 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
       style={{
         position: 'absolute',
         inset: 0,
-        zIndex: 80,
+        zIndex: 110,
         background: 'linear-gradient(180deg, #5c0707 0%, #3d0303 60%, #2b0202 100%)',
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden',
       }}
     >
-      {/* Top Bar */}
+      {/* Top Bar (matching screenshot: Back, Market • Category, Wallet Pill + Help) */}
       <div
         style={{
           display: 'flex',
@@ -199,43 +201,45 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
           gap: '8px',
           padding: '10px 12px',
           background: '#4a0505',
-          borderBottom: '1px solid rgba(255, 208, 70, 0.25)',
+          borderBottom: '1.5px solid #ffd046',
           flexShrink: 0,
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Back"
-            style={{ color: '#ffe484', display: 'inline-flex', padding: '4px', flexShrink: 0 }}
-          >
-            <ArrowLeft size={20} />
-          </button>
-          <div style={{ fontWeight: 800, fontSize: '14.5px', color: '#ffffff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-            {category.name}
-          </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Back"
+          style={{ color: '#ffe484', display: 'inline-flex', padding: '4px', flexShrink: 0 }}
+        >
+          <ArrowLeft size={20} />
+        </button>
+
+        <div
+          style={{
+            flex: 1,
+            minWidth: 0,
+            textAlign: 'center',
+            fontWeight: 800,
+            fontSize: '13.5px',
+            color: '#ffffff',
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+          }}
+        >
+          <span style={{ color: '#ffe484', textTransform: 'uppercase' }}>{market.name}</span>
+          <span style={{ margin: '0 5px', color: '#fde8c8' }}>•</span>
+          <span>{category.name}</span>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
-          <span
-            style={{
-              fontSize: '11.5px',
-              fontWeight: 800,
-              color: '#ffe484',
-              textTransform: 'uppercase',
-              letterSpacing: '0.03em',
-            }}
-          >
-            {market.name}
-          </span>
           <button
             type="button"
             onClick={() => setShowHowToPlay(true)}
             aria-label="How to Play"
             style={{
-              width: '28px',
-              height: '28px',
+              width: '26px',
+              height: '26px',
               borderRadius: '9999px',
               border: '1px solid rgba(255, 208, 70, 0.45)',
               background: 'rgba(255, 208, 70, 0.14)',
@@ -245,8 +249,41 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
               justifyContent: 'center',
             }}
           >
-            <Info size={14} />
+            <Info size={13} />
           </button>
+
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '5px',
+              padding: '3px 9px 3px 4px',
+              borderRadius: '9999px',
+              background: '#fff3da',
+              border: '1.5px solid #ffd046',
+              color: '#3d0808',
+              fontSize: '12px',
+              fontWeight: 800,
+            }}
+          >
+            <span
+              style={{
+                width: '20px',
+                height: '20px',
+                borderRadius: '9999px',
+                background: 'linear-gradient(180deg, #ffe169 0%, #f5ad16 100%)',
+                color: '#5c0707',
+                fontSize: '11px',
+                fontWeight: 900,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              ₹
+            </span>
+            <span>{walletBalance}</span>
+          </div>
         </div>
       </div>
 
@@ -256,7 +293,7 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
           flex: 1,
           overflowY: 'auto',
           overflowX: 'hidden',
-          padding: '12px',
+          padding: '14px 12px',
           scrollbarWidth: 'none',
         }}
       >
@@ -267,21 +304,21 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: '10px',
-            marginBottom: '14px',
+            marginBottom: '16px',
           }}
         >
-          <span style={{ fontSize: '13px', fontWeight: 700, color: '#fde8c8' }}>
+          <span style={{ fontSize: '13.5px', fontWeight: 700, color: '#ffffff' }}>
             Select Session
           </span>
           <div
             style={{
               display: 'grid',
               gridTemplateColumns: '1fr 1fr',
-              background: 'rgba(0,0,0,0.28)',
-              border: '1px solid rgba(255, 208, 70, 0.3)',
+              background: 'rgba(0,0,0,0.3)',
+              border: '1px solid rgba(255, 208, 70, 0.35)',
               borderRadius: '10px',
               padding: '3px',
-              width: '180px',
+              width: '185px',
             }}
           >
             {(['OPEN', 'CLOSE'] as const).map((opt) => (
@@ -310,14 +347,14 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
         {/* Play Input Area */}
         {isSingleDigit ? (
           <div>
-            <div style={{ fontSize: '12px', fontWeight: 700, color: '#ffe484', marginBottom: '8px' }}>
-              Enter Points (0–9)
+            <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#ffe484', marginBottom: '10px' }}>
+              Enter Points
             </div>
             <div
               style={{
                 display: 'grid',
                 gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-                gap: '8px',
+                gap: '10px',
               }}
             >
               {['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
@@ -326,19 +363,20 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
                   className="app-cream-card"
                   style={{
                     display: 'flex',
-                    alignItems: 'center',
-                    padding: '4px 6px',
-                    gap: '8px',
+                    alignItems: 'stretch',
+                    height: '44px',
+                    padding: 0,
+                    overflow: 'hidden',
+                    borderRadius: '10px',
                   }}
                 >
                   <span
                     style={{
-                      width: '34px',
-                      height: '34px',
-                      borderRadius: '8px',
-                      background: '#5c0707',
-                      color: '#ffd046',
-                      fontWeight: 900,
+                      width: '44px',
+                      background: '#ffe6b3',
+                      borderRight: '1px solid #e6cca0',
+                      color: '#3d0808',
+                      fontWeight: 800,
                       fontSize: '15px',
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -351,7 +389,7 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
                   <input
                     type="text"
                     inputMode="numeric"
-                    placeholder="Points"
+                    placeholder="Enter Points"
                     value={digitPoints[d] || ''}
                     onChange={(e) =>
                       setDigitPoints((prev) => ({
@@ -364,8 +402,9 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
                       minWidth: 0,
                       border: 'none',
                       background: 'transparent',
-                      fontSize: '13.5px',
-                      fontWeight: 700,
+                      padding: '0 10px',
+                      fontSize: '13px',
+                      fontWeight: 600,
                       color: '#3d0808',
                       outline: 'none',
                     }}
@@ -413,26 +452,28 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
           flexShrink: 0,
         }}
       >
-        <div style={{ display: 'flex', gap: '18px' }}>
+        <div style={{ display: 'flex', gap: '22px' }}>
           <div>
-            <div style={{ fontSize: '14px', fontWeight: 900, color: '#ffffff' }}>{totalBids}</div>
-            <div style={{ fontSize: '10.5px', color: '#fde8c8' }}>Bids</div>
+            <div style={{ fontSize: '15px', fontWeight: 900, color: '#ffffff' }}>{totalBids}</div>
+            <div style={{ fontSize: '11px', color: '#fde8c8' }}>Bids</div>
           </div>
           <div>
-            <div style={{ fontSize: '14px', fontWeight: 900, color: '#ffd046' }}>₹{totalPoints}</div>
-            <div style={{ fontSize: '10.5px', color: '#fde8c8' }}>Points</div>
+            <div style={{ fontSize: '15px', fontWeight: 900, color: '#ffd046' }}>₹{totalPoints}</div>
+            <div style={{ fontSize: '11px', color: '#fde8c8' }}>Points</div>
           </div>
         </div>
 
         <button
           type="button"
-          className="gold-gradient"
+          className={totalBids > 0 ? 'gold-gradient' : undefined}
           onClick={handleSubmit}
           style={{
-            padding: '9px 26px',
+            padding: '10px 30px',
             borderRadius: '10px',
             fontWeight: 800,
             fontSize: '13.5px',
+            background: totalBids > 0 ? undefined : 'rgba(255, 255, 255, 0.16)',
+            color: totalBids > 0 ? '#3d0808' : 'rgba(255, 255, 255, 0.55)',
           }}
         >
           Submit

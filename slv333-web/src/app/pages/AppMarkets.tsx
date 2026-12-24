@@ -160,6 +160,7 @@ export const GameCategoriesGrid: React.FC<GameCategoriesSectionProps> = ({
 interface MarketDetailsPageProps {
   market: MarketItem;
   language: AppLanguage;
+  walletBalance?: string;
   onLanguageChange: (lang: AppLanguage) => void;
   onBack: () => void;
   onNavigate: (r: AppRoute) => void;
@@ -169,6 +170,7 @@ interface MarketDetailsPageProps {
 export const MarketDetailsPage: React.FC<MarketDetailsPageProps> = ({
   market,
   language,
+  walletBalance,
   onLanguageChange,
   onBack,
   onNavigate,
@@ -292,6 +294,7 @@ export const MarketDetailsPage: React.FC<MarketDetailsPageProps> = ({
           category={selectedCat}
           market={market}
           language={language}
+          walletBalance={walletBalance}
           onLanguageChange={onLanguageChange}
           onClose={() => setSelectedCat(null)}
           onToast={onToast}
