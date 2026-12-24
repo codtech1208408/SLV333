@@ -47,7 +47,7 @@ export const SlvApp: React.FC = () => {
   const [route, setRoute] = useState<AppRoute>('home');
   const [language, setLanguage] = useState<AppLanguage>('English');
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [markets, setMarkets] = useState<MarketItem[]>(ALL_MARKETS);
+  const [markets, setMarkets] = useState<MarketItem[]>([]);
   const [selectedMarket, setSelectedMarket] = useState<MarketItem>(ALL_MARKETS[0]);
   const [activeCategory, setActiveCategory] = useState<GameCategoryItem | null>(null);
   const [userName, setUserName] = useState('Sathyanarayana N');
@@ -333,18 +333,13 @@ export const SlvApp: React.FC = () => {
   useEffect(() => {
     fetchLiveMarketsApi()
       .then((live) => {
-        if (!live.length) return;
-        setMarkets((prev) => {
-          const map = new Map(prev.map((m) => [m.name.toLowerCase(), m]));
-          live.forEach((lm) => {
-            const existing = map.get(lm.name.toLowerCase());
-            map.set(lm.name.toLowerCase(), existing ? { ...existing, ...lm } : lm);
-          });
-          return Array.from(map.values());
-        });
+        setMarkets(live);
+        if (live.length > 0) {
+          setSelectedMarket(live[0]);
+        }
       })
       .catch(() => {
-        // Keep static fallback markets if backend is unreachable
+        // Keep empty if backend is unreachable
       });
 
     if (getAuthToken()) {
@@ -568,7 +563,7 @@ export const SlvApp: React.FC = () => {
           )}
           {route === 'charts' && <ResultChartsPage />}
           {route === 'game-rate' && <GameRateInfoPage />}
-          {route === 'timetable' && <TimeTablePage />}
+          {route === 'timetable' && <TimeTablePage markets={markets} />}
           {route === 'rules' && <NoticeBoardRulesPage />}
           {route === 'notifications' && (
             <NotificationsPage onToast={(m) => setToast(m)} />

@@ -22,7 +22,7 @@ import {
   MOCK_NOTIFICATIONS,
   RESULT_CHARTS_LIST,
 } from '../data/mockData';
-import type { AppLanguage, NotificationItem } from '../types';
+import type { AppLanguage, MarketItem, NotificationItem } from '../types';
 import { fetchResultChartsApi, type LiveChartRecord } from '../services/api';
 
 export const ReferEarnPage: React.FC<{
@@ -283,9 +283,11 @@ export const GameRateInfoPage: React.FC = () => (
   </div>
 );
 
-export const TimeTablePage: React.FC = () => {
+export const TimeTablePage: React.FC<{ markets?: MarketItem[] }> = ({
+  markets = ALL_MARKETS,
+}) => {
   const [search, setSearch] = useState('');
-  const filtered = ALL_MARKETS.filter((m) =>
+  const filtered = markets.filter((m) =>
     m.name.toLowerCase().includes(search.toLowerCase())
   );
 
