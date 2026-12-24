@@ -1,9 +1,22 @@
 import React, { useEffect, useState } from 'react';
 import './styles/app.css';
-import type { AppLanguage, AppRoute, GameCategoryItem, MarketItem } from './types';
-import { ALL_MARKETS } from './data/mockData';
+import type {
+  AppLanguage,
+  AppRoute,
+  BidItem,
+  GameCategoryItem,
+  MarketItem,
+  TransactionItem,
+} from './types';
+import { ALL_MARKETS, MOCK_BIDS, MOCK_TRANSACTIONS } from './data/mockData';
 import { CategoryPlayView } from './components/CategoryPlayView';
-import { fetchLiveMarketsApi, fetchMeApi, getAuthToken, setAuthToken } from './services/api';
+import {
+  fetchLiveMarketsApi,
+  fetchMeApi,
+  getAuthToken,
+  setAuthToken,
+  submitBidApi,
+} from './services/api';
 import { AppHeader } from './components/AppHeader';
 import { AppBottomNav } from './components/AppBottomNav';
 import { AppDrawer } from './components/AppDrawer';
@@ -39,9 +52,247 @@ export const SlvApp: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<GameCategoryItem | null>(null);
   const [userName, setUserName] = useState('Sathyanarayana N');
   const [userPhone, setUserPhone] = useState('+91 8519821491');
-  const [walletBalance, setWalletBalance] = useState('₹1,000.00');
+  const [walletAmount, setWalletAmount] = useState<number>(() => {
+    try {
+      const saved = localStorage.getItem('slv333_demo_wallet');
+      return saved !== null ? Number(saved) : 1000;
+    } catch {
+      return 1000;
+    }
+  });
+  const [bids, setBids] = useState<BidItem[]>(() => {
+    try {
+      const saved = localStorage.getItem('slv333_demo_bids');
+      return saved ? (JSON.parse(saved) as BidItem[]) : MOCK_BIDS;
+    } catch {
+      return MOCK_BIDS;
+    }
+  });
+  const [transactions, setTransactions] = useState<TransactionItem[]>(() => {
+    try {
+      const saved = localStorage.getItem('slv333_demo_txs');
+      return saved ? (JSON.parse(saved) as TransactionItem[]) : MOCK_TRANSACTIONS;
+    } catch {
+      return MOCK_TRANSACTIONS;
+    }
+  });
   const [referralCode, setReferralCode] = useState('P695726');
   const [toast, setToast] = useState<string | null>(null);
+
+  const walletBalance = `₹${walletAmount.toLocaleString('en-IN', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('slv333_demo_wallet', String(walletAmount));
+      localStorage.setItem('slv333_demo_bids', JSON.stringify(bids));
+      localStorage.setItem('slv333_demo_txs', JSON.stringify(transactions));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [walletAmount, bids, transactions]);
+
+  const handleSubmitCategoryBids = (
+    category: GameCategoryItem,
+    entries: Array<{ number: string; points: number; session: 'OPEN' | 'CLOSE' }>,
+    totalPoints: number
+  ): boolean => {
+    if (totalPoints > walletAmount) {
+      setToast(`Insufficient balance (₹${walletAmount.toFixed(0)}). Add demo points in Funds.`);
+      return false;
+    }
+
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const dateStr = now.toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
+
+    const newBids: BidItem[] = entries.map((e, idx) => ({
+      id: `demo-${Date.now()}-${idx}`,
+      bidNo: `#SLV${Math.floor(100000 + Math.random() * 900000)}`,
+      marketName: selectedMarket.name,
+      marketType: selectedMarket.type,
+      category: `${category.name} (${e.session})`,
+      time: timeStr,
+      date: dateStr,
+      bidNumber: e.number,
+      amount: `₹${e.points}`,
+      result: 'Pending',
+      payout: '-',
+    }));
+
+    const newTx: TransactionItem = {
+      id: `tx-${Date.now()}`,
+      title: `Game Bet - ${selectedMarket.name}`,
+      category: 'Game Bets',
+      subtitle: `${category.name} • ${entries.length} bid(s)`,
+      dateTime: `${dateStr}, ${timeStr}`,
+      amount: `-₹${totalPoints}`,
+      isCredit: false,
+      status: 'Success',
+    };
+
+    setWalletAmount((prev) => Math.max(0, prev - totalPoints));
+    setBids((prev) => [...newBids, ...prev]);
+    setTransactions((prev) => [newTx, ...prev]);
+
+    if (getAuthToken()) {
+      entries.forEach((e) => {
+        submitBidApi({
+          marketId: selectedMarket.id,
+          marketName: selectedMarket.name,
+          marketType: selectedMarket.type,
+          category: category.name,
+          bidNumber: e.number,
+          amount: e.points,
+        }).catch(() => {});
+      });
+    }
+
+    setToast(`Bid submitted! ₹${totalPoints} debited from Wallet.`);
+    return true;
+  };
+
+  const handleAddDemoFunds = (amount: number) => {
+    const now = new Date();
+    const dt = `${now.toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    })}, ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+    setWalletAmount((prev) => prev + amount);
+    setTransactions((prev) => [
+      {
+        id: `dep-${Date.now()}`,
+        title: 'Deposit (Demo)',
+        category: 'Deposits',
+        subtitle: `Demo UPI • Ref: DEMO${Math.floor(100000 + Math.random() * 900000)}`,
+        dateTime: dt,
+        amount: `+₹${amount}`,
+        isCredit: true,
+        status: 'Success',
+      },
+      ...prev,
+    ]);
+    setToast(`₹${amount} demo points added to Wallet!`);
+  };
+
+  const handleWithdrawDemoFunds = (amount: number): boolean => {
+    if (amount > walletAmount) {
+      setToast('Insufficient wallet balance for withdrawal.');
+      return false;
+    }
+    const now = new Date();
+    const dt = `${now.toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    })}, ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+    setWalletAmount((prev) => Math.max(0, prev - amount));
+    setTransactions((prev) => [
+      {
+        id: `wth-${Date.now()}`,
+        title: 'Withdrawal (Demo)',
+        category: 'Withdrawals',
+        subtitle: `Bank Transfer • Ref: WTH${Math.floor(100000 + Math.random() * 900000)}`,
+        dateTime: dt,
+        amount: `-₹${amount}`,
+        isCredit: false,
+        status: 'Pending',
+      },
+      ...prev,
+    ]);
+    setToast(`Withdrawal of ₹${amount} requested (Pending).`);
+    return true;
+  };
+
+  const handleCheckAndSettleResults = async () => {
+    let latestMarkets = markets;
+    try {
+      const live = await fetchLiveMarketsApi();
+      if (live.length > 0) {
+        const map = new Map(markets.map((m) => [m.name.toLowerCase(), m]));
+        live.forEach((lm) => {
+          const existing = map.get(lm.name.toLowerCase());
+          map.set(lm.name.toLowerCase(), existing ? { ...existing, ...lm } : lm);
+        });
+        latestMarkets = Array.from(map.values());
+        setMarkets(latestMarkets);
+      }
+    } catch {
+      // use currently loaded markets
+    }
+
+    let wonTotal = 0;
+    let settledCount = 0;
+
+    setBids((prev) =>
+      prev.map((b) => {
+        if (b.result !== 'Pending') return b;
+        const m = latestMarkets.find(
+          (mk) => mk.name.toLowerCase() === b.marketName.toLowerCase()
+        );
+        if (!m || !m.latestResult || m.latestResult.includes('*')) return b;
+
+        settledCount += 1;
+        const parts = m.latestResult.split('-');
+        const openPanna = parts[0] || '';
+        const jodi = parts[1] || '';
+        const closePanna = parts[2] || '';
+        const openAnk = jodi[0] || '';
+        const closeAnk = jodi[1] || '';
+        const stake = Number(b.amount.replace(/\D/g, '')) || 0;
+
+        let isWin = false;
+        let multiplier = 9.5;
+        const catLower = b.category.toLowerCase();
+        if (catLower.includes('single digit')) {
+          isWin = b.bidNumber === openAnk || b.bidNumber === closeAnk;
+          multiplier = 9.5;
+        } else if (catLower.includes('jodi') || catLower.includes('red bracket')) {
+          isWin = b.bidNumber === jodi;
+          multiplier = 95;
+        } else if (catLower.includes('panna')) {
+          isWin = b.bidNumber === openPanna || b.bidNumber === closePanna;
+          multiplier = catLower.includes('triple') ? 600 : catLower.includes('double') ? 280 : 140;
+        }
+
+        if (isWin) {
+          const payoutVal = Math.round(stake * multiplier);
+          wonTotal += payoutVal;
+          return { ...b, result: 'Win', payout: `₹${payoutVal}` };
+        }
+        return { ...b, result: 'Loss', payout: '₹0' };
+      })
+    );
+
+    if (wonTotal > 0) {
+      setWalletAmount((prev) => prev + wonTotal);
+      setTransactions((prev) => [
+        {
+          id: `win-${Date.now()}`,
+          title: 'Game Win Credit (Demo)',
+          category: 'Rewards',
+          subtitle: 'Live API Result Settlement',
+          dateTime: new Date().toLocaleString(),
+          amount: `+₹${wonTotal}`,
+          isCredit: true,
+          status: 'Win',
+        },
+        ...prev,
+      ]);
+      setToast(`Congratulations! Won ₹${wonTotal} from live results!`);
+    } else if (settledCount > 0) {
+      setToast(`Checked ${settledCount} pending bid(s) against live market results.`);
+    } else {
+      setToast('Markets synced with AWS API. Waiting for declared results.');
+    }
+  };
 
   useEffect(() => {
     fetchLiveMarketsApi()
@@ -65,8 +316,8 @@ export const SlvApp: React.FC = () => {
         .then((u) => {
           if (u.fullName) setUserName(u.fullName);
           if (u.phone) setUserPhone(u.phone);
-          if (typeof u.walletBalance === 'number') {
-            setWalletBalance(`₹${u.walletBalance.toFixed(2)}`);
+          if (typeof u.walletBalance === 'number' && u.walletBalance > 0) {
+            setWalletAmount(u.walletBalance);
           }
           if (u.referralCode) setReferralCode(u.referralCode);
         })
@@ -183,6 +434,7 @@ export const SlvApp: React.FC = () => {
               language={language}
               walletBalance={walletBalance}
               onLanguageChange={setLanguage}
+              onSubmitCategoryBids={handleSubmitCategoryBids}
               onBack={() => navigate('markets')}
               onNavigate={navigate}
               onToast={(m) => setToast(m)}
@@ -225,6 +477,9 @@ export const SlvApp: React.FC = () => {
                   language={language}
                   walletBalance={walletBalance}
                   onLanguageChange={setLanguage}
+                  onSubmitBids={(entries, totalPoints) =>
+                    handleSubmitCategoryBids(activeCategory, entries, totalPoints)
+                  }
                   onClose={() => setActiveCategory(null)}
                   onToast={(m) => setToast(m)}
                 />
@@ -234,11 +489,22 @@ export const SlvApp: React.FC = () => {
 
           {route === 'starline' && <AppStarlinePage onToast={(m) => setToast(m)} />}
           {route === 'jackpot' && <AppJackpotPage onToast={(m) => setToast(m)} />}
-          {route === 'my-bids' && <MyBidsPage onToast={(m) => setToast(m)} />}
-          {route === 'passbook' && <PassbookPage walletBalance={walletBalance} />}
+          {route === 'my-bids' && (
+            <MyBidsPage
+              bids={bids}
+              onCheckResults={handleCheckAndSettleResults}
+              onToast={(m) => setToast(m)}
+            />
+          )}
+          {route === 'passbook' && (
+            <PassbookPage walletBalance={walletBalance} transactions={transactions} />
+          )}
           {route === 'funds' && (
             <AppFundsPage
               walletBalance={walletBalance}
+              transactions={transactions}
+              onAddFunds={handleAddDemoFunds}
+              onWithdrawFunds={handleWithdrawDemoFunds}
               onNavigate={navigate}
               onToast={(m) => setToast(m)}
             />

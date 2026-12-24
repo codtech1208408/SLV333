@@ -17,6 +17,7 @@ import {
   ArrowDownCircle,
 } from 'lucide-react';
 import { MOCK_BIDS, MOCK_TRANSACTIONS } from '../data/mockData';
+import type { BidItem, TransactionItem } from '../types';
 
 const formatBidDate = (isoDate: string): string => {
   if (!isoDate) return 'All Dates';
@@ -27,19 +28,27 @@ const formatBidDate = (isoDate: string): string => {
 };
 
 interface MyBidsPageProps {
+  bids?: BidItem[];
+  onCheckResults?: () => void;
   onToast: (msg: string) => void;
 }
 
-export const MyBidsPage: React.FC<MyBidsPageProps> = ({ onToast }) => {
+export const MyBidsPage: React.FC<MyBidsPageProps> = ({
+  bids = MOCK_BIDS,
+  onCheckResults,
+  onToast,
+}) => {
   const [tab, setTab] = useState<'All' | 'Main Market' | 'Starline' | 'Jackpot'>('All');
   const [statusFilter, setStatusFilter] = useState<'All' | 'Win' | 'Loss' | 'Pending'>('All');
   const [dateFilter, setDateFilter] = useState('2026-12-20');
 
-  const filtered = MOCK_BIDS.filter((b) => {
+  const filtered = bids.filter((b) => {
     const matchTab = tab === 'All' || b.marketType === tab;
     const matchStatus = statusFilter === 'All' || b.result === statusFilter;
     return matchTab && matchStatus;
   });
+
+  const hasPending = bids.some((b) => b.result === 'Pending');
 
   return (
     <div style={{ paddingBottom: '20px' }}>
@@ -176,10 +185,10 @@ export const MyBidsPage: React.FC<MyBidsPageProps> = ({ onToast }) => {
         }}
       >
         {[
-          { label: 'Total Bids', val: '12', bg: '#f3e8ff', color: '#6b21a8', Icon: Ticket },
-          { label: 'Win', val: '5', bg: '#dcfce7', color: '#15803d', Icon: CheckCircle2 },
-          { label: 'Loss', val: '6', bg: '#fee2e2', color: '#b91c1c', Icon: XCircle },
-          { label: 'Pending', val: '1', bg: '#fef3c7', color: '#b45309', Icon: Hourglass },
+          { label: 'Total Bids', val: String(bids.length), bg: '#f3e8ff', color: '#6b21a8', Icon: Ticket },
+          { label: 'Win', val: String(bids.filter((b) => b.result === 'Win').length), bg: '#dcfce7', color: '#15803d', Icon: CheckCircle2 },
+          { label: 'Loss', val: String(bids.filter((b) => b.result === 'Loss').length), bg: '#fee2e2', color: '#b91c1c', Icon: XCircle },
+          { label: 'Pending', val: String(bids.filter((b) => b.result === 'Pending').length), bg: '#fef3c7', color: '#b45309', Icon: Hourglass },
         ].map(({ label, val, bg, color, Icon }) => (
           <div
             key={label}
@@ -208,6 +217,25 @@ export const MyBidsPage: React.FC<MyBidsPageProps> = ({ onToast }) => {
           </div>
         ))}
       </div>
+
+      {hasPending && onCheckResults && (
+        <div style={{ padding: '0 12px 8px' }}>
+          <button
+            type="button"
+            className="gold-gradient"
+            onClick={onCheckResults}
+            style={{
+              width: '100%',
+              padding: '9px 14px',
+              borderRadius: '10px',
+              fontWeight: 800,
+              fontSize: '12px',
+            }}
+          >
+            Check Live API Results &amp; Settle Pending Bids
+          </button>
+        </div>
+      )}
 
       {/* Bid Cards */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '7px', padding: '0 12px' }}>
@@ -328,14 +356,18 @@ export const MyBidsPage: React.FC<MyBidsPageProps> = ({ onToast }) => {
 
 interface PassbookPageProps {
   walletBalance: string;
+  transactions?: TransactionItem[];
 }
 
-export const PassbookPage: React.FC<PassbookPageProps> = ({ walletBalance }) => {
+export const PassbookPage: React.FC<PassbookPageProps> = ({
+  walletBalance,
+  transactions = MOCK_TRANSACTIONS,
+}) => {
   const [cat, setCat] = useState<'All Transactions' | 'Deposits' | 'Withdrawals' | 'Game Bets' | 'Rewards'>(
     'All Transactions'
   );
 
-  const filtered = MOCK_TRANSACTIONS.filter(
+  const filtered = transactions.filter(
     (tx) => cat === 'All Transactions' || tx.category === cat
   );
 

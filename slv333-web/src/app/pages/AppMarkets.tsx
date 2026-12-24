@@ -162,6 +162,11 @@ interface MarketDetailsPageProps {
   language: AppLanguage;
   walletBalance?: string;
   onLanguageChange: (lang: AppLanguage) => void;
+  onSubmitCategoryBids?: (
+    category: GameCategoryItem,
+    entries: Array<{ number: string; points: number; session: 'OPEN' | 'CLOSE' }>,
+    totalPoints: number
+  ) => boolean;
   onBack: () => void;
   onNavigate: (r: AppRoute) => void;
   onToast: (msg: string) => void;
@@ -172,6 +177,7 @@ export const MarketDetailsPage: React.FC<MarketDetailsPageProps> = ({
   language,
   walletBalance,
   onLanguageChange,
+  onSubmitCategoryBids,
   onBack,
   onNavigate,
   onToast,
@@ -296,6 +302,11 @@ export const MarketDetailsPage: React.FC<MarketDetailsPageProps> = ({
           language={language}
           walletBalance={walletBalance}
           onLanguageChange={onLanguageChange}
+          onSubmitBids={
+            onSubmitCategoryBids
+              ? (entries, totalPoints) => onSubmitCategoryBids(selectedCat, entries, totalPoints)
+              : undefined
+          }
           onClose={() => setSelectedCat(null)}
           onToast={onToast}
         />

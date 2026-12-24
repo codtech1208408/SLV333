@@ -15,6 +15,10 @@ interface CategoryPlayViewProps {
   language: AppLanguage;
   walletBalance?: string;
   onLanguageChange: (lang: AppLanguage) => void;
+  onSubmitBids?: (
+    entries: Array<{ number: string; points: number; session: 'OPEN' | 'CLOSE' }>,
+    totalPoints: number
+  ) => boolean;
   onClose: () => void;
   onToast: (msg: string) => void;
 }
@@ -159,8 +163,9 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
   category,
   market,
   language,
-  walletBalance = '₹0.00',
+  walletBalance = '₹1,000.00',
   onLanguageChange,
+  onSubmitBids,
   onClose,
   onToast,
 }) => {
@@ -320,9 +325,22 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
       onToast(isGridMode ? 'Enter points before submitting' : 'Add at least one bid before submitting');
       return;
     }
-    onToast(
-      `Submitted ${totalBids} simulation bid(s) (${totalPoints} pts) for ${category.name} on ${market.name}`
-    );
+
+    const entries: Array<{ number: string; points: number; session: 'OPEN' | 'CLOSE' }> = isGridMode
+      ? Object.entries(gridPoints)
+          .filter(([, v]) => Number(v) > 0)
+          .map(([num, v]) => ({ number: num, points: Number(v), session }))
+      : addedBids.map((b) => ({ number: b.number, points: b.points, session: b.session }));
+
+    if (onSubmitBids) {
+      const ok = onSubmitBids(entries, totalPoints);
+      if (!ok) return;
+    } else {
+      onToast(
+        `Submitted ${totalBids} simulation bid(s) (${totalPoints} pts) for ${category.name} on ${market.name}`
+      );
+    }
+
     setGridPoints({});
     setAddedBids([]);
     onClose();

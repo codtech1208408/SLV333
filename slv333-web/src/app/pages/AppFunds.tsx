@@ -18,10 +18,13 @@ import {
   Gamepad2,
 } from 'lucide-react';
 import { MOCK_TRANSACTIONS } from '../data/mockData';
-import type { AppRoute } from '../types';
+import type { AppRoute, TransactionItem } from '../types';
 
 interface AppFundsPageProps {
   walletBalance: string;
+  transactions?: TransactionItem[];
+  onAddFunds?: (amount: number) => void;
+  onWithdrawFunds?: (amount: number) => boolean;
   onNavigate: (route: AppRoute) => void;
   onToast: (msg: string) => void;
 }
@@ -30,6 +33,9 @@ type FundsSubView = 'overview' | 'add' | 'withdraw' | 'bank';
 
 export const AppFundsPage: React.FC<AppFundsPageProps> = ({
   walletBalance,
+  transactions = MOCK_TRANSACTIONS,
+  onAddFunds,
+  onWithdrawFunds,
   onNavigate,
   onToast,
 }) => {
@@ -99,9 +105,19 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
               <button
                 type="button"
                 className="gold-gradient"
-                onClick={() =>
-                  onToast(`Conditional UI Preview: Add ₹${amount} request logged`)
-                }
+                onClick={() => {
+                  const num = Number(amount);
+                  if (!num || num <= 0) {
+                    onToast('Enter a valid amount');
+                    return;
+                  }
+                  if (onAddFunds) {
+                    onAddFunds(num);
+                    setSubView('overview');
+                  } else {
+                    onToast(`Conditional UI Preview: Add ₹${amount} request logged`);
+                  }
+                }}
                 style={{
                   width: '100%',
                   padding: '12px',
@@ -109,7 +125,7 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
                   fontWeight: 800,
                 }}
               >
-                Preview Deposit Request
+                Add ₹{amount || 0} Demo Points
               </button>
             </>
           )}
@@ -151,11 +167,17 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
                 type="button"
                 className="gold-gradient"
                 onClick={() => {
-                  if (Number(amount) < 500) {
+                  const num = Number(amount);
+                  if (num < 500) {
                     onToast('Minimum withdrawal amount is ₹500.');
                     return;
                   }
-                  onToast(`Conditional UI Preview: Withdrawal ₹${amount} (Pending)`);
+                  if (onWithdrawFunds) {
+                    const ok = onWithdrawFunds(num);
+                    if (ok) setSubView('overview');
+                  } else {
+                    onToast(`Conditional UI Preview: Withdrawal ₹${amount} (Pending)`);
+                  }
                 }}
                 style={{
                   width: '100%',
@@ -440,7 +462,7 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', padding: '0 12px' }}>
-        {MOCK_TRANSACTIONS.slice(0, 4).map((tx) => {
+        {transactions.slice(0, 4).map((tx) => {
           const Icon =
             tx.category === 'Deposits'
               ? ArrowDownLeft
