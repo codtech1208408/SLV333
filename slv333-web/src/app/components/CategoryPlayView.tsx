@@ -2,6 +2,12 @@ import React, { useMemo, useState } from 'react';
 import { ArrowLeft, Info, Plus, Trash2 } from 'lucide-react';
 import type { AppLanguage, GameCategoryItem, MarketItem } from '../types';
 import { APP_LANGUAGES } from '../data/mockData';
+import {
+  generateDpMotor,
+  generateSpMotor,
+  getDoublePannasForDigit,
+  getSinglePannasForDigit,
+} from '../utils/matkaCombos';
 
 interface CategoryPlayViewProps {
   category: GameCategoryItem;
@@ -19,10 +25,10 @@ const HOW_TO_PLAY_COPY: Record<
     title: string;
     languageLabel: string;
     step1: string;
-    step2Single: string;
+    step2Grid: string;
     step2Other: string;
     step3: string;
-    exampleSingle: string;
+    exampleGrid: string;
     exampleOther: string;
     gotIt: string;
   }
@@ -31,116 +37,116 @@ const HOW_TO_PLAY_COPY: Record<
     title: 'How to Play',
     languageLabel: 'Language',
     step1: '1) Choose Open/Close at top',
-    step2Single: '2) On the box, type your points',
-    step2Other: '2) Enter your number/panna, points & tap Add',
+    step2Grid: '2) On the number box, type your points',
+    step2Other: '2) Enter points & tap digit / Add Bid',
     step3: '3) Tap Submit',
-    exampleSingle: 'Example: On 5 type ₹10 → win if ank is 5.',
-    exampleOther: 'Example: Enter valid number & ₹10 points → Add → Submit.',
+    exampleGrid: 'Example: On 5 type ₹10 → win if ank matches.',
+    exampleOther: 'Example: Enter ₹10 points → Add → tap Submit.',
     gotIt: 'Got it',
   },
   Hindi: {
     title: 'कैसे खेलें',
     languageLabel: 'भाषा',
     step1: '1) ऊपर Open/Close चुनें',
-    step2Single: '2) बॉक्स में अपने पॉइंट्स लिखें',
-    step2Other: '2) अपना नंबर/पन्ना और पॉइंट्स डालकर Add दबाएं',
+    step2Grid: '2) बॉक्स में अपने पॉइंट्स लिखें',
+    step2Other: '2) पॉइंट्स डालें और अंक / Add Bid दबाएं',
     step3: '3) Submit दबाएं',
-    exampleSingle: 'उदाहरण: 5 पर ₹10 लिखें → अंक 5 आने पर जीत।',
-    exampleOther: 'उदाहरण: सही नंबर और ₹10 पॉइंट्स दर्ज कर Submit करें।',
+    exampleGrid: 'उदाहरण: 5 पर ₹10 लिखें → अंक मिलने पर जीत।',
+    exampleOther: 'उदाहरण: ₹10 पॉइंट्स डालें → Add → Submit करें।',
     gotIt: 'समझ गया',
   },
   Odia: {
     title: 'କିପରି ଖେଳିବେ',
     languageLabel: 'ଭାଷା',
     step1: '1) ଉପରେ Open/Close ବାଛନ୍ତୁ',
-    step2Single: '2) ବକ୍ସରେ ପଏଣ୍ଟ ଲେଖନ୍ତୁ',
-    step2Other: '2) ନମ୍ବର/ପାନ୍ନା ଏବଂ ପଏଣ୍ଟ ଦେଇ Add କରନ୍ତୁ',
+    step2Grid: '2) ବକ୍ସରେ ପଏଣ୍ଟ ଲେଖନ୍ତୁ',
+    step2Other: '2) ପଏଣ୍ଟ ଦେଇ ଅଙ୍କ / Add Bid ଟ୍ୟାପ୍ କରନ୍ତୁ',
     step3: '3) Submit ଟ୍ୟାପ୍ କରନ୍ତୁ',
-    exampleSingle: 'ଉଦାହରଣ: 5 ରେ ₹10 ଲେଖନ୍ତୁ → ଅଙ୍କ 5 ହେଲେ ଜିତିବେ।',
-    exampleOther: 'ଉଦାହରଣ: ସଠିକ୍ ନମ୍ବର ଓ ₹10 ପଏଣ୍ଟ ଦେଇ Submit କରନ୍ତୁ।',
+    exampleGrid: 'ଉଦାହରଣ: 5 ରେ ₹10 ଲେଖନ୍ତୁ → ଅଙ୍କ ମିଳିଲେ ଜିତିବେ।',
+    exampleOther: 'ଉଦାହରଣ: ₹10 ପଏଣ୍ଟ ଦେଇ Add → Submit କରନ୍ତୁ।',
     gotIt: 'ବୁଝିଗଲି',
   },
   Bengali: {
     title: 'কিভাবে খেলবেন',
     languageLabel: 'ভাষা',
     step1: '1) উপরে Open/Close বেছে নিন',
-    step2Single: '2) বক্সে আপনার পয়েন্ট লিখুন',
-    step2Other: '2) নম্বর/পান্না ও পয়েন্ট লিখে Add করুন',
+    step2Grid: '2) বক্সে আপনার পয়েন্ট লিখুন',
+    step2Other: '2) পয়েন্ট দিয়ে অঙ্ক / Add Bid ট্যাপ করুন',
     step3: '3) Submit ট্যাপ করুন',
-    exampleSingle: 'উদাহরণ: 5-এ ₹10 লিখুন → অঙ্ক 5 হলে জিতবেন।',
-    exampleOther: 'উদাহরণ: সঠিক নম্বর ও ₹10 পয়েন্ট দিয়ে Submit করুন।',
+    exampleGrid: 'উদাহরণ: 5-এ ₹10 লিখুন → অঙ্ক মিললে জিতবেন।',
+    exampleOther: 'উদাহরণ: ₹10 পয়েন্ট দিয়ে Add → Submit করুন।',
     gotIt: 'বুঝেছি',
   },
   Marathi: {
     title: 'कसे खेळावे',
     languageLabel: 'भाषा',
     step1: '1) वर Open/Close निवडा',
-    step2Single: '2) बॉक्समध्ये तुमचे पॉईंट्स टाका',
-    step2Other: '2) नंबर/पन्ना व पॉईंट्स टाकून Add करा',
+    step2Grid: '2) बॉक्समध्ये तुमचे पॉईंट्स टाका',
+    step2Other: '2) पॉईंट्स टाकून अंक / Add Bid वर टॅप करा',
     step3: '3) Submit वर टॅप करा',
-    exampleSingle: 'उदाहरण: 5 वर ₹10 टाका → अंक 5 आल्यास जिंकाल.',
-    exampleOther: 'उदाहरण: योग्य नंबर व ₹10 पॉईंट्स भरून Submit करा.',
+    exampleGrid: 'उदाहरण: 5 वर ₹10 टाका → अंक जुळल्यास जिंकाल.',
+    exampleOther: 'उदाहरण: ₹10 पॉईंट्स भरून Add → Submit करा.',
     gotIt: 'समजले',
   },
   Telugu: {
     title: 'ఎలా ఆడాలి',
     languageLabel: 'భాష',
     step1: '1) పైన Open/Close ఎంచుకోండి',
-    step2Single: '2) బాక్స్‌లో మీ పాయింట్లు టైప్ చేయండి',
-    step2Other: '2) నంబర్/పన్నా మరియు పాయింట్లు ఇచ్చి Add నొక్కండి',
+    step2Grid: '2) బాక్స్‌లో మీ పాయింట్లు టైప్ చేయండి',
+    step2Other: '2) పాయింట్లు వేసి అంకె / Add Bid నొక్కండి',
     step3: '3) Submit నొక్కండి',
-    exampleSingle: 'ఉదాహరణ: 5 పై ₹10 వేస్తే → అంక్ 5 వస్తే గెలుపు.',
-    exampleOther: 'ఉదాహరణ: సరైన నంబర్ & ₹10 పాయింట్లు ఇచ్చి Submit చేయండి.',
+    exampleGrid: 'ఉदाహరణ: 5 పై ₹10 వేస్తే → అంక్ వస్తే గెలుపు.',
+    exampleOther: 'ఉదాహరణ: ₹10 పాయింట్లు ఇచ్చి Add → Submit చేయండి.',
     gotIt: 'అర్థమైంది',
   },
   Tamil: {
     title: 'எப்படி விளையாடுவது',
     languageLabel: 'மொழி',
     step1: '1) மேலே Open/Close தேர்வு செய்யவும்',
-    step2Single: '2) பெட்டியில் புள்ளிகளை உள்ளிடவும்',
-    step2Other: '2) எண்/பன்னா மற்றும் புள்ளிகளை சேர்த்து Add செய்யவும்',
+    step2Grid: '2) பெட்டியில் புள்ளிகளை உள்ளிடவும்',
+    step2Other: '2) புள்ளிகளை உள்ளிட்டு எண் / Add Bid அழுத்தவும்',
     step3: '3) Submit அழுத்தவும்',
-    exampleSingle: 'உதாரணம்: 5-ல் ₹10 → எண் 5 வந்தால் வெற்றி.',
-    exampleOther: 'உதாரணம்: சரியான எண் & ₹10 உள்ளிட்டு Submit செய்யவும்.',
+    exampleGrid: 'உதாரணம்: 5-ல் ₹10 → எண் வந்தால் வெற்றி.',
+    exampleOther: 'உதாரணம்: ₹10 உள்ளிட்டு Add → Submit செய்யவும்.',
     gotIt: 'புரிந்தது',
   },
   Malayalam: {
     title: 'എങ്ങനെ കളിക്കാം',
     languageLabel: 'ഭാഷ',
     step1: '1) മുകളിൽ Open/Close തിരഞ്ഞെടുക്കുക',
-    step2Single: '2) ബോക്സിൽ പോയിന്റുകൾ ടൈപ്പ് ചെയ്യുക',
-    step2Other: '2) നമ്പറും പോയിന്റുകളും നൽകി Add ചെയ്യുക',
+    step2Grid: '2) ബോക്സിൽ പോയിന്റുകൾ ടൈപ്പ് ചെയ്യുക',
+    step2Other: '2) പോയിന്റുകൾ നൽകി അക്കം / Add Bid അമർത്തുക',
     step3: '3) Submit അമർത്തുക',
-    exampleSingle: 'ഉദாரணம்: 5-ൽ ₹10 → അങ്ക് 5 ആയാൽ വിജയം.',
-    exampleOther: 'ഉദாரணம்: ശരിയായ നമ്പറും ₹10-ഉം നൽകി Submit ചെയ്യുക.',
+    exampleGrid: 'ഉദാഹരണം: 5-ൽ ₹10 → അങ്ക് വന്നാൽ വിജയം.',
+    exampleOther: 'ഉദാഹരണം: ₹10 നൽകി Add → Submit ചെയ്യുക.',
     gotIt: 'മനസ്സിലായി',
   },
   Gujarati: {
     title: 'કેવી રીતે રમવું',
     languageLabel: 'ભાષા',
     step1: '1) ઉપર Open/Close પસંદ કરો',
-    step2Single: '2) બોક્સમાં તમારા પોઈન્ટ્સ લખો',
-    step2Other: '2) નંબર/પન્ના અને પોઈન્ટ્સ નાખી Add કરો',
+    step2Grid: '2) બોક્સમાં તમારા પોઈન્ટ્સ લખો',
+    step2Other: '2) પોઈન્ટ્સ નાખી અંક / Add Bid દબાવો',
     step3: '3) Submit દબાવો',
-    exampleSingle: 'ઉદાહરણ: 5 પર ₹10 લખો → અંક 5 આવે તો જીત.',
-    exampleOther: 'ઉદાહરણ: સાચો નંબર અને ₹10 દાખલ કરી Submit કરો.',
+    exampleGrid: 'ઉદાહરણ: 5 પર ₹10 લખો → અંક આવે તો જીત.',
+    exampleOther: 'ઉદાહરણ: ₹10 નાખી Add → Submit કરો.',
     gotIt: 'સમજાઈ ગયું',
   },
 };
 
 const SINGLE_DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+const BULK_TAP_DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
 const TRIPLE_PANNAS = ['000', '111', '222', '333', '444', '555', '666', '777', '888', '999'];
 const RED_BRACKETS = [
   '00', '11', '22', '33', '44', '55', '66', '77', '88', '99',
   '05', '16', '27', '38', '49', '50', '61', '72', '83', '94',
 ];
 
-function getGridItems(catId: string): string[] | null {
-  if (catId === 'single-digit' || catId === 'single-digit-bulk') return SINGLE_DIGITS;
-  if (catId === 'triple-panna' || catId === 'triple-panna-bulk') return TRIPLE_PANNAS;
-  if (catId === 'red-bracket') return RED_BRACKETS;
-  return null;
-}
+const JODI_GROUPS = Array.from({ length: 10 }, (_, groupIdx) => ({
+  groupIdx,
+  label: `${groupIdx}0 - ${groupIdx}9`,
+  items: Array.from({ length: 10 }, (__, i) => `${groupIdx}${i}`),
+}));
 
 interface AddedBid {
   id: string;
@@ -160,25 +166,48 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
 }) => {
   const [session, setSession] = useState<'OPEN' | 'CLOSE'>('OPEN');
   const [showHowToPlay, setShowHowToPlay] = useState(true);
+  const [selectedDigit, setSelectedDigit] = useState<number>(0);
   const [gridPoints, setGridPoints] = useState<Record<string, string>>({});
 
-  // Structured builder state for non-grid categories
   const [primaryInput, setPrimaryInput] = useState('');
   const [secondaryInput, setSecondaryInput] = useState('');
   const [pointsInput, setPointsInput] = useState('');
   const [addedBids, setAddedBids] = useState<AddedBid[]>([]);
 
-  const gridItems = getGridItems(category.id);
-  const isGridMode = gridItems !== null;
-  const isSangam = category.id === 'half-sangam' || category.id === 'full-sangam';
-  const showSessionSelector =
-    category.id !== 'jodi-digit' &&
-    category.id !== 'jodi-digit-bulk' &&
-    category.id !== 'jodi-1-100' &&
-    category.id !== 'red-bracket' &&
-    category.id !== 'full-sangam';
+  const catId = category.id;
+  const isSingleDigit = catId === 'single-digit';
+  const isSingleDigitBulk = catId === 'single-digit-bulk';
+  const isJodiGrid = catId === 'jodi-digit' || catId === 'jodi-1-100';
+  const isJodiBulk = catId === 'jodi-digit-bulk';
+  const isSinglePanna = catId === 'single-panna';
+  const isDoublePanna = catId === 'double-panna';
+  const isSinglePannaBulk = catId === 'single-panna-bulk';
+  const isDoublePannaBulk = catId === 'double-panna-bulk';
+  const isTriplePanna = catId === 'triple-panna' || catId === 'triple-panna-bulk';
+  const isRedBracket = catId === 'red-bracket';
+  const isSpMotor = catId === 'sp-motor';
+  const isDpMotor = catId === 'dp-motor';
+  const isHalfSangam = catId === 'half-sangam';
+  const isFullSangam = catId === 'full-sangam';
+
+  const isGridMode =
+    isSingleDigit ||
+    isJodiGrid ||
+    isSinglePanna ||
+    isDoublePanna ||
+    isTriplePanna ||
+    isRedBracket;
+
+  const isOpenOnlySession = isJodiGrid || isJodiBulk;
+  const showSessionRow = !isFullSangam && !isRedBracket;
 
   const copy = HOW_TO_PLAY_COPY[language] || HOW_TO_PLAY_COPY.English;
+
+  const pannaItems = useMemo(() => {
+    if (isSinglePanna) return getSinglePannasForDigit(selectedDigit);
+    if (isDoublePanna) return getDoublePannasForDigit(selectedDigit);
+    return [];
+  }, [isSinglePanna, isDoublePanna, selectedDigit]);
 
   const { totalBids, totalPoints } = useMemo(() => {
     if (isGridMode) {
@@ -199,79 +228,91 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
     );
   }, [isGridMode, gridPoints, addedBids]);
 
-  const inputMeta = useMemo(() => {
-    if (category.id === 'jodi-digit' || category.id === 'jodi-digit-bulk' || category.id === 'jodi-1-100') {
-      return {
-        label1: 'Jodi (00–99)',
-        placeholder1: 'Enter 2-digit Jodi',
-        maxLen1: 2,
-      };
-    }
-    if (category.id === 'sp-motor' || category.id === 'dp-motor') {
-      return {
-        label1: 'Motor Digits (4–9 digits)',
-        placeholder1: 'e.g. 12345',
-        maxLen1: 9,
-      };
-    }
-    if (category.id === 'half-sangam') {
-      return {
-        label1: session === 'OPEN' ? 'Open Ank (0–9)' : 'Close Ank (0–9)',
-        placeholder1: '1 digit',
-        maxLen1: 1,
-        label2: session === 'OPEN' ? 'Close Panna (3 digits)' : 'Open Panna (3 digits)',
-        placeholder2: 'e.g. 246',
-        maxLen2: 3,
-      };
-    }
-    if (category.id === 'full-sangam') {
-      return {
-        label1: 'Open Panna (3 digits)',
-        placeholder1: 'e.g. 128',
-        maxLen1: 3,
-        label2: 'Close Panna (3 digits)',
-        placeholder2: 'e.g. 459',
-        maxLen2: 3,
-      };
-    }
-    return {
-      label1: `${category.name} (3 digits)`,
-      placeholder1: 'e.g. 128',
-      maxLen1: 3,
-    };
-  }, [category.id, category.name, session]);
+  const appendBidList = (items: Array<{ number: string; points: number }>) => {
+    const newEntries: AddedBid[] = items.map((item, idx) => ({
+      id: `${Date.now()}-${idx}-${Math.random()}`,
+      number: item.number,
+      points: item.points,
+      session,
+    }));
+    setAddedBids((prev) => [...newEntries, ...prev]);
+  };
 
-  const handleAddBid = () => {
+  const handleTapBulkDigit = (digitStr: string) => {
     const pts = Number(pointsInput);
-    if (!primaryInput.trim()) {
-      onToast(`Enter ${inputMeta.label1}`);
-      return;
-    }
-    if (isSangam && !secondaryInput.trim()) {
-      onToast(`Enter ${inputMeta.label2}`);
-      return;
-    }
     if (!pts || pts <= 0) {
-      onToast('Enter valid points');
+      onToast('Enter Points first');
       return;
     }
 
-    const formattedNumber = isSangam
-      ? `${primaryInput.trim()}-${secondaryInput.trim()}`
-      : primaryInput.trim();
+    if (isSingleDigitBulk) {
+      appendBidList([{ number: digitStr, points: pts }]);
+      return;
+    }
 
-    setAddedBids((prev) => [
-      {
-        id: `${Date.now()}-${Math.random()}`,
-        number: formattedNumber,
-        points: pts,
-        session,
-      },
-      ...prev,
-    ]);
-    setPrimaryInput('');
-    setSecondaryInput('');
-    setPointsInput('');
+    const ank = Number(digitStr);
+    const combos = isSinglePannaBulk
+      ? getSinglePannasForDigit(ank)
+      : getDoublePannasForDigit(ank);
+    appendBidList(combos.map((c) => ({ number: c, points: pts })));
+    onToast(`Added ${combos.length} ${isSinglePannaBulk ? 'Single' : 'Double'} Pannas for Ank ${digitStr}`);
+  };
+
+  const handleAddJodiOrSangam = () => {
+    const pts = Number(pointsInput);
+    if (!pts || pts <= 0) {
+      onToast('Enter valid Points');
+      return;
+    }
+
+    if (isJodiBulk) {
+      if (!/^\d{2}$/.test(primaryInput.trim())) {
+        onToast('Enter a 2-digit Jodi (00–99)');
+        return;
+      }
+      appendBidList([{ number: primaryInput.trim(), points: pts }]);
+      setPrimaryInput('');
+      return;
+    }
+
+    if (isFullSangam) {
+      if (!/^\d{3}$/.test(primaryInput.trim()) || !/^\d{3}$/.test(secondaryInput.trim())) {
+        onToast('Enter valid 3-digit Open & Close Pannas');
+        return;
+      }
+      appendBidList([{ number: `${primaryInput.trim()}-${secondaryInput.trim()}`, points: pts }]);
+      setPrimaryInput('');
+      setSecondaryInput('');
+      return;
+    }
+
+    if (isHalfSangam) {
+      if (!/^\d{1}$/.test(primaryInput.trim()) || !/^\d{3}$/.test(secondaryInput.trim())) {
+        onToast('Enter 1-digit Ank & 3-digit Panna');
+        return;
+      }
+      appendBidList([{ number: `${primaryInput.trim()}-${secondaryInput.trim()}`, points: pts }]);
+      setPrimaryInput('');
+      setSecondaryInput('');
+    }
+  };
+
+  const handleGenerateMotor = () => {
+    const pts = Number(pointsInput);
+    if (!pts || pts <= 0) {
+      onToast('Enter valid Points');
+      return;
+    }
+    const combos = isSpMotor
+      ? generateSpMotor(primaryInput)
+      : generateDpMotor(primaryInput);
+
+    if (combos.length === 0) {
+      onToast(`Enter at least ${isSpMotor ? 3 : 2} unique digits`);
+      return;
+    }
+    appendBidList(combos.map((c) => ({ number: c, points: pts })));
+    onToast(`Generated ${combos.length} ${isSpMotor ? 'SP' : 'DP'} Motor combinations`);
   };
 
   const handleSubmit = () => {
@@ -286,6 +327,71 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
     setAddedBids([]);
     onClose();
   };
+
+  const renderPointGrid = (items: string[], labelWidth = '48px') => (
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+        gap: '10px',
+      }}
+    >
+      {items.map((d) => (
+        <div
+          key={d}
+          className="app-cream-card"
+          style={{
+            display: 'flex',
+            alignItems: 'stretch',
+            height: '44px',
+            padding: 0,
+            overflow: 'hidden',
+            borderRadius: '10px',
+          }}
+        >
+          <span
+            style={{
+              width: labelWidth,
+              background: '#ffe6b3',
+              borderRight: '1px solid #e6cca0',
+              color: '#3d0808',
+              fontWeight: 800,
+              fontSize: d.length > 2 ? '13.5px' : '15px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+            }}
+          >
+            {d}
+          </span>
+          <input
+            type="text"
+            inputMode="numeric"
+            placeholder="Enter Points"
+            value={gridPoints[d] || ''}
+            onChange={(e) =>
+              setGridPoints((prev) => ({
+                ...prev,
+                [d]: e.target.value.replace(/\D/g, ''),
+              }))
+            }
+            style={{
+              width: '100%',
+              minWidth: 0,
+              border: 'none',
+              background: 'transparent',
+              padding: '0 10px',
+              fontSize: '13px',
+              fontWeight: 600,
+              color: '#3d0808',
+              outline: 'none',
+            }}
+          />
+        </div>
+      ))}
+    </div>
+  );
 
   return (
     <div
@@ -327,7 +433,7 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
             minWidth: 0,
             textAlign: 'center',
             fontWeight: 800,
-            fontSize: '13.5px',
+            fontSize: '13px',
             color: '#ffffff',
             whiteSpace: 'nowrap',
             overflow: 'hidden',
@@ -404,174 +510,221 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
           scrollbarWidth: 'none',
         }}
       >
-        {/* Select Session Toggle (when applicable) */}
-        {showSessionSelector && (
+        {/* Select Session Row */}
+        {showSessionRow && (
           <div
             style={{
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               gap: '10px',
-              marginBottom: '16px',
+              marginBottom: '14px',
             }}
           >
             <span style={{ fontSize: '13.5px', fontWeight: 700, color: '#ffffff' }}>
               Select Session
             </span>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: '1fr 1fr',
-                background: 'rgba(0,0,0,0.3)',
-                border: '1px solid rgba(255, 208, 70, 0.35)',
-                borderRadius: '10px',
-                padding: '3px',
-                width: '185px',
-              }}
-            >
-              {(['OPEN', 'CLOSE'] as const).map((opt) => (
-                <button
-                  key={opt}
-                  type="button"
-                  onClick={() => setSession(opt)}
-                  style={{
-                    padding: '6px 0',
-                    borderRadius: '7px',
-                    fontSize: '12px',
-                    fontWeight: 800,
-                    background:
-                      session === opt
-                        ? 'linear-gradient(180deg, #ffe169 0%, #f5ad16 100%)'
-                        : 'transparent',
-                    color: session === opt ? '#3d0808' : '#fde8c8',
-                  }}
-                >
-                  {opt}
-                </button>
+            {isOpenOnlySession ? (
+              <div
+                style={{
+                  width: '185px',
+                  padding: '7px 0',
+                  borderRadius: '10px',
+                  textAlign: 'center',
+                  fontSize: '12px',
+                  fontWeight: 800,
+                  background: 'linear-gradient(180deg, #ffe169 0%, #f5ad16 100%)',
+                  color: '#3d0808',
+                }}
+              >
+                OPEN
+              </div>
+            ) : (
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 1fr',
+                  background: 'rgba(0,0,0,0.3)',
+                  border: '1px solid rgba(255, 208, 70, 0.35)',
+                  borderRadius: '10px',
+                  padding: '3px',
+                  width: '185px',
+                }}
+              >
+                {(['OPEN', 'CLOSE'] as const).map((opt) => (
+                  <button
+                    key={opt}
+                    type="button"
+                    onClick={() => setSession(opt)}
+                    style={{
+                      padding: '6px 0',
+                      borderRadius: '7px',
+                      fontSize: '12px',
+                      fontWeight: 800,
+                      background:
+                        session === opt
+                          ? 'linear-gradient(180deg, #ffe169 0%, #f5ad16 100%)'
+                          : 'transparent',
+                      color: session === opt ? '#3d0808' : '#fde8c8',
+                    }}
+                  >
+                    {opt}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* 1. Single Digit (0-9 Grid) */}
+        {isSingleDigit && (
+          <div>
+            <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#ffe484', marginBottom: '10px' }}>
+              Enter Points
+            </div>
+            {renderPointGrid(SINGLE_DIGITS, '44px')}
+          </div>
+        )}
+
+        {/* 2. Triple Panna / Red Bracket Grids */}
+        {isTriplePanna && (
+          <div>
+            <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#ffe484', marginBottom: '10px' }}>
+              Enter Points
+            </div>
+            {renderPointGrid(TRIPLE_PANNAS, '52px')}
+          </div>
+        )}
+
+        {isRedBracket && (
+          <div>
+            <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#ffe484', marginBottom: '10px' }}>
+              Enter Points
+            </div>
+            {renderPointGrid(RED_BRACKETS, '46px')}
+          </div>
+        )}
+
+        {/* 3. Jodi / Jodi 1-100 Grouped 00-99 Grid */}
+        {isJodiGrid && (
+          <div>
+            <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#ffe484', marginBottom: '10px' }}>
+              Enter Points
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              {JODI_GROUPS.map((g) => (
+                <div key={g.groupIdx}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+                    <span
+                      style={{
+                        width: '26px',
+                        height: '26px',
+                        borderRadius: '6px',
+                        background: '#ffe6b3',
+                        color: '#3d0808',
+                        fontWeight: 800,
+                        fontSize: '12.5px',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      {g.groupIdx}
+                    </span>
+                    <span style={{ fontSize: '12px', fontWeight: 700, color: '#fde8c8' }}>
+                      {g.label}
+                    </span>
+                  </div>
+                  {renderPointGrid(g.items, '44px')}
+                </div>
               ))}
             </div>
           </div>
         )}
 
-        {/* Grid Categories (Single Digit, Triple Panna, Red Bracket) */}
-        {isGridMode && gridItems ? (
+        {/* 4. Single Panna / Double Panna (Select Digit 0-9 -> Panna Grid) */}
+        {(isSinglePanna || isDoublePanna) && (
           <div>
-            <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#ffe484', marginBottom: '10px' }}>
-              Enter Points
+            <div style={{ fontSize: '13px', fontWeight: 700, color: '#ffe484', marginBottom: '8px' }}>
+              Select Digit
             </div>
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-                gap: '10px',
+                gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
+                gap: '8px',
+                marginBottom: '14px',
               }}
             >
-              {gridItems.map((d) => (
-                <div
-                  key={d}
-                  className="app-cream-card"
-                  style={{
-                    display: 'flex',
-                    alignItems: 'stretch',
-                    height: '44px',
-                    padding: 0,
-                    overflow: 'hidden',
-                    borderRadius: '10px',
-                  }}
-                >
-                  <span
+              {SINGLE_DIGITS.map((d) => {
+                const digitNum = Number(d);
+                const active = selectedDigit === digitNum;
+                return (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => setSelectedDigit(digitNum)}
                     style={{
-                      width: '48px',
-                      background: '#ffe6b3',
-                      borderRight: '1px solid #e6cca0',
-                      color: '#3d0808',
+                      height: '40px',
+                      borderRadius: '9px',
                       fontWeight: 800,
-                      fontSize: d.length > 2 ? '13.5px' : '15px',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0,
+                      fontSize: '15px',
+                      border: active ? '1.5px solid #ffd046' : '1px solid rgba(255,208,70,0.35)',
+                      background: active ? '#ffe6b3' : '#fffdf8',
+                      color: '#3d0808',
                     }}
                   >
                     {d}
-                  </span>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    placeholder="Enter Points"
-                    value={gridPoints[d] || ''}
-                    onChange={(e) =>
-                      setGridPoints((prev) => ({
-                        ...prev,
-                        [d]: e.target.value.replace(/\D/g, ''),
-                      }))
-                    }
-                    style={{
-                      width: '100%',
-                      minWidth: 0,
-                      border: 'none',
-                      background: 'transparent',
-                      padding: '0 10px',
-                      fontSize: '13px',
-                      fontWeight: 600,
-                      color: '#3d0808',
-                      outline: 'none',
-                    }}
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
-        ) : (
-          /* Structured Bid Builder for Jodi, Panna, Motor, & Sangam Categories */
-          <div>
-            <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#ffe484', marginBottom: '10px' }}>
-              Enter Bid Details ({category.rate})
+                  </button>
+                );
+              })}
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '14px' }}>
-              {/* Primary Number Card */}
-              <div
-                className="app-cream-card"
-                style={{
-                  display: 'flex',
-                  alignItems: 'stretch',
-                  height: '46px',
-                  padding: 0,
-                  overflow: 'hidden',
-                  borderRadius: '10px',
-                }}
-              >
-                <span
-                  style={{
-                    minWidth: '126px',
-                    padding: '0 10px',
-                    background: '#ffe6b3',
-                    borderRight: '1px solid #e6cca0',
-                    color: '#3d0808',
-                    fontWeight: 800,
-                    fontSize: '11.5px',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                  }}
-                >
-                  {inputMeta.label1}
-                </span>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                marginBottom: '8px',
+              }}
+            >
+              <span style={{ fontSize: '13px', fontWeight: 700, color: '#ffe484' }}>
+                Enter Points
+              </span>
+              <span style={{ fontSize: '12px', fontWeight: 700, color: '#fde8c8' }}>
+                Pana - {selectedDigit}
+              </span>
+            </div>
+            {renderPointGrid(pannaItems, '52px')}
+          </div>
+        )}
+
+        {/* 5. Single Digit Bulk / Single Panna Bulk / Double Panna Bulk */}
+        {(isSingleDigitBulk || isSinglePannaBulk || isDoublePannaBulk) && (
+          <div>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '10px',
+                marginBottom: '14px',
+              }}
+            >
+              <span style={{ fontSize: '13.5px', fontWeight: 700, color: '#ffffff' }}>
+                Enter Points
+              </span>
+              <div className="app-cream-card" style={{ width: '185px', height: '42px', padding: '0 12px', display: 'flex', alignItems: 'center', borderRadius: '10px' }}>
                 <input
                   type="text"
                   inputMode="numeric"
-                  maxLength={inputMeta.maxLen1}
-                  placeholder={inputMeta.placeholder1}
-                  value={primaryInput}
-                  onChange={(e) => setPrimaryInput(e.target.value.replace(/\D/g, ''))}
+                  placeholder="Enter Points"
+                  value={pointsInput}
+                  onChange={(e) => setPointsInput(e.target.value.replace(/\D/g, ''))}
                   style={{
                     width: '100%',
-                    minWidth: 0,
                     border: 'none',
                     background: 'transparent',
-                    padding: '0 12px',
                     fontSize: '13.5px',
                     fontWeight: 700,
                     color: '#3d0808',
@@ -579,50 +732,122 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
                   }}
                 />
               </div>
+            </div>
 
-              {/* Secondary Number Card (for Half Sangam / Full Sangam) */}
-              {isSangam && (
-                <div
-                  className="app-cream-card"
-                  style={{
-                    display: 'flex',
-                    alignItems: 'stretch',
-                    height: '46px',
-                    padding: 0,
-                    overflow: 'hidden',
-                    borderRadius: '10px',
-                  }}
-                >
-                  <span
+            <div style={{ fontSize: '13px', fontWeight: 700, color: '#ffe484', marginBottom: '8px' }}>
+              Select Digit
+            </div>
+
+            {isSingleDigitBulk ? (
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                  gap: '10px',
+                  marginBottom: '14px',
+                }}
+              >
+                {BULK_TAP_DIGITS.map((d, idx) => (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => handleTapBulkDigit(d)}
+                    className="app-cream-card"
                     style={{
-                      minWidth: '126px',
-                      padding: '0 10px',
-                      background: '#ffe6b3',
-                      borderRight: '1px solid #e6cca0',
-                      color: '#3d0808',
+                      height: '44px',
+                      borderRadius: '10px',
                       fontWeight: 800,
-                      fontSize: '11.5px',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0,
+                      fontSize: '16px',
+                      color: '#3d0808',
+                      gridColumn: idx === 9 ? '2 / 3' : undefined,
                     }}
                   >
-                    {inputMeta.label2}
-                  </span>
+                    {d}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
+                  gap: '8px',
+                  marginBottom: '14px',
+                }}
+              >
+                {SINGLE_DIGITS.map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => handleTapBulkDigit(d)}
+                    className="app-cream-card"
+                    style={{
+                      height: '42px',
+                      borderRadius: '9px',
+                      fontWeight: 800,
+                      fontSize: '15px',
+                      color: '#3d0808',
+                    }}
+                  >
+                    {d}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* 6. Jodi Bulk / Half Sangam / Full Sangam */}
+        {(isJodiBulk || isHalfSangam || isFullSangam) && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '14px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+              <span style={{ fontSize: '13px', fontWeight: 700, color: '#ffffff' }}>
+                {isJodiBulk
+                  ? 'Digit'
+                  : isFullSangam
+                    ? 'Open Panna'
+                    : session === 'OPEN'
+                      ? 'Open Ank'
+                      : 'Close Ank'}
+              </span>
+              <div className="app-cream-card" style={{ width: '185px', height: '42px', padding: '0 12px', display: 'flex', alignItems: 'center', borderRadius: '10px' }}>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={isJodiBulk ? 2 : isFullSangam ? 3 : 1}
+                  placeholder={isJodiBulk ? '00' : isFullSangam ? 'Enter Open Panna' : 'Enter Ank (0-9)'}
+                  value={primaryInput}
+                  onChange={(e) => setPrimaryInput(e.target.value.replace(/\D/g, ''))}
+                  style={{
+                    width: '100%',
+                    border: 'none',
+                    background: 'transparent',
+                    fontSize: '13.5px',
+                    fontWeight: 700,
+                    color: '#3d0808',
+                    outline: 'none',
+                  }}
+                />
+              </div>
+            </div>
+
+            {(isHalfSangam || isFullSangam) && (
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+                <span style={{ fontSize: '13px', fontWeight: 700, color: '#ffffff' }}>
+                  {isFullSangam ? 'Close Panna' : session === 'OPEN' ? 'Close Panna' : 'Open Panna'}
+                </span>
+                <div className="app-cream-card" style={{ width: '185px', height: '42px', padding: '0 12px', display: 'flex', alignItems: 'center', borderRadius: '10px' }}>
                   <input
                     type="text"
                     inputMode="numeric"
-                    maxLength={inputMeta.maxLen2}
-                    placeholder={inputMeta.placeholder2}
+                    maxLength={3}
+                    placeholder="Enter Panna (3 digits)"
                     value={secondaryInput}
                     onChange={(e) => setSecondaryInput(e.target.value.replace(/\D/g, ''))}
                     style={{
                       width: '100%',
-                      minWidth: 0,
                       border: 'none',
                       background: 'transparent',
-                      padding: '0 12px',
                       fontSize: '13.5px',
                       fontWeight: 700,
                       color: '#3d0808',
@@ -630,84 +855,135 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
                     }}
                   />
                 </div>
-              )}
+              </div>
+            )}
 
-              {/* Points Card + Add Button */}
-              <div style={{ display: 'flex', gap: '8px', alignItems: 'stretch' }}>
-                <div
-                  className="app-cream-card"
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+              <span style={{ fontSize: '13px', fontWeight: 700, color: '#ffffff' }}>
+                Enter Points
+              </span>
+              <div className="app-cream-card" style={{ width: '185px', height: '42px', padding: '0 12px', display: 'flex', alignItems: 'center', borderRadius: '10px' }}>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="Enter Points"
+                  value={pointsInput}
+                  onChange={(e) => setPointsInput(e.target.value.replace(/\D/g, ''))}
                   style={{
-                    flex: 1,
-                    display: 'flex',
-                    alignItems: 'stretch',
-                    height: '46px',
-                    padding: 0,
-                    overflow: 'hidden',
-                    borderRadius: '10px',
+                    width: '100%',
+                    border: 'none',
+                    background: 'transparent',
+                    fontSize: '13.5px',
+                    fontWeight: 700,
+                    color: '#3d0808',
+                    outline: 'none',
                   }}
-                >
-                  <span
-                    style={{
-                      width: '74px',
-                      background: '#ffe6b3',
-                      borderRight: '1px solid #e6cca0',
-                      color: '#3d0808',
-                      fontWeight: 800,
-                      fontSize: '12px',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0,
-                    }}
-                  >
-                    Points
-                  </span>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    placeholder="Enter Points"
-                    value={pointsInput}
-                    onChange={(e) => setPointsInput(e.target.value.replace(/\D/g, ''))}
-                    style={{
-                      width: '100%',
-                      minWidth: 0,
-                      border: 'none',
-                      background: 'transparent',
-                      padding: '0 12px',
-                      fontSize: '13.5px',
-                      fontWeight: 700,
-                      color: '#3d0808',
-                      outline: 'none',
-                    }}
-                  />
-                </div>
-
-                <button
-                  type="button"
-                  className="gold-gradient"
-                  onClick={handleAddBid}
-                  style={{
-                    padding: '0 16px',
-                    borderRadius: '10px',
-                    fontWeight: 800,
-                    fontSize: '13px',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                    flexShrink: 0,
-                  }}
-                >
-                  <Plus size={15} /> Add
-                </button>
+                />
               </div>
             </div>
 
-            {/* Added Bids List */}
-            {addedBids.length > 0 && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <div style={{ fontSize: '12px', fontWeight: 700, color: '#fde8c8' }}>
-                  Added Bids ({addedBids.length})
-                </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+              <button
+                type="button"
+                className="gold-gradient"
+                onClick={handleAddJodiOrSangam}
+                style={{
+                  padding: '10px 24px',
+                  borderRadius: '10px',
+                  fontWeight: 800,
+                  fontSize: '13px',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                }}
+              >
+                <Plus size={15} /> Add Bid
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* 7. SP Motor / DP Motor */}
+        {(isSpMotor || isDpMotor) && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '14px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+              <span style={{ fontSize: '13px', fontWeight: 700, color: '#ffffff' }}>
+                Number
+              </span>
+              <div className="app-cream-card" style={{ width: '185px', height: '42px', padding: '0 12px', display: 'flex', alignItems: 'center', borderRadius: '10px' }}>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={9}
+                  placeholder="e.g. 12345"
+                  value={primaryInput}
+                  onChange={(e) => setPrimaryInput(e.target.value.replace(/\D/g, ''))}
+                  style={{
+                    width: '100%',
+                    border: 'none',
+                    background: 'transparent',
+                    fontSize: '13.5px',
+                    fontWeight: 700,
+                    color: '#3d0808',
+                    outline: 'none',
+                  }}
+                />
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+              <span style={{ fontSize: '13px', fontWeight: 700, color: '#ffffff' }}>
+                Enter Points
+              </span>
+              <div className="app-cream-card" style={{ width: '185px', height: '42px', padding: '0 12px', display: 'flex', alignItems: 'center', borderRadius: '10px' }}>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="Enter Points"
+                  value={pointsInput}
+                  onChange={(e) => setPointsInput(e.target.value.replace(/\D/g, ''))}
+                  style={{
+                    width: '100%',
+                    border: 'none',
+                    background: 'transparent',
+                    fontSize: '13.5px',
+                    fontWeight: 700,
+                    color: '#3d0808',
+                    outline: 'none',
+                  }}
+                />
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className="gold-gradient"
+              onClick={handleGenerateMotor}
+              style={{
+                width: '100%',
+                padding: '11px',
+                borderRadius: '10px',
+                fontWeight: 800,
+                fontSize: '13.5px',
+              }}
+            >
+              Generate {isSpMotor ? 'SP Motor' : 'DP Motor'}
+            </button>
+          </div>
+        )}
+
+        {/* Shared Bid List for non-grid categories */}
+        {!isGridMode && (
+          <div>
+            <div style={{ fontSize: '13px', fontWeight: 700, color: '#ffe484', marginBottom: '8px' }}>
+              Bid List {addedBids.length > 0 ? `(${addedBids.length})` : ''}
+            </div>
+            {addedBids.length === 0 ? (
+              <div style={{ fontSize: '12px', color: 'rgba(253, 232, 200, 0.7)', padding: '6px 0' }}>
+                No bids added yet.
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '7px' }}>
                 {addedBids.map((b) => (
                   <div
                     key={b.id}
@@ -733,8 +1009,8 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
                       >
                         {b.number}
                       </span>
-                      <span style={{ fontSize: '12px', fontWeight: 700, color: '#7b604d' }}>
-                        {showSessionSelector ? b.session : category.name}
+                      <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#7b604d' }}>
+                        {showSessionRow ? b.session : category.name}
                       </span>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -787,7 +1063,7 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
           className={totalBids > 0 ? 'gold-gradient' : undefined}
           onClick={handleSubmit}
           style={{
-            padding: '10px 30px',
+            padding: '10px 26px',
             borderRadius: '10px',
             fontWeight: 800,
             fontSize: '13.5px',
@@ -795,7 +1071,7 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
             color: totalBids > 0 ? '#3d0808' : 'rgba(255, 255, 255, 0.55)',
           }}
         >
-          Submit
+          {isSpMotor || isDpMotor ? 'Submit Bids' : 'Submit'}
         </button>
       </div>
 
@@ -914,8 +1190,8 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
                 marginBottom: '12px',
               }}
             >
-              {showSessionSelector && <div>{copy.step1}</div>}
-              <div>{isGridMode ? copy.step2Single : copy.step2Other}</div>
+              {showSessionRow && <div>{copy.step1}</div>}
+              <div>{isGridMode ? copy.step2Grid : copy.step2Other}</div>
               <div>{copy.step3}</div>
             </div>
 
@@ -930,7 +1206,7 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
                 marginBottom: '14px',
               }}
             >
-              {isGridMode ? copy.exampleSingle : copy.exampleOther}
+              {isGridMode ? copy.exampleGrid : copy.exampleOther}
             </div>
 
             <button
