@@ -30,12 +30,14 @@ const formatBidDate = (isoDate: string): string => {
 interface MyBidsPageProps {
   bids?: BidItem[];
   onCheckResults?: () => void;
+  onSimulateDemoResult?: () => void;
   onToast: (msg: string) => void;
 }
 
 export const MyBidsPage: React.FC<MyBidsPageProps> = ({
   bids = MOCK_BIDS,
   onCheckResults,
+  onSimulateDemoResult,
   onToast,
 }) => {
   const [tab, setTab] = useState<'All' | 'Main Market' | 'Starline' | 'Jackpot'>('All');
@@ -218,22 +220,42 @@ export const MyBidsPage: React.FC<MyBidsPageProps> = ({
         ))}
       </div>
 
-      {hasPending && onCheckResults && (
-        <div style={{ padding: '0 12px 8px' }}>
-          <button
-            type="button"
-            className="gold-gradient"
-            onClick={onCheckResults}
-            style={{
-              width: '100%',
-              padding: '9px 14px',
-              borderRadius: '10px',
-              fontWeight: 800,
-              fontSize: '12px',
-            }}
-          >
-            Check Live API Results &amp; Settle Pending Bids
-          </button>
+      {hasPending && (onCheckResults || onSimulateDemoResult) && (
+        <div style={{ padding: '0 12px 8px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+          {onCheckResults && (
+            <button
+              type="button"
+              className="gold-gradient"
+              onClick={onCheckResults}
+              style={{
+                width: '100%',
+                padding: '9px 14px',
+                borderRadius: '10px',
+                fontWeight: 800,
+                fontSize: '12px',
+              }}
+            >
+              Check Live API Results &amp; Settle Pending Bids
+            </button>
+          )}
+          {onSimulateDemoResult && (
+            <button
+              type="button"
+              onClick={onSimulateDemoResult}
+              style={{
+                width: '100%',
+                padding: '8px 14px',
+                borderRadius: '10px',
+                fontWeight: 700,
+                fontSize: '11.5px',
+                background: 'rgba(255, 243, 218, 0.14)',
+                border: '1px solid rgba(255, 208, 70, 0.45)',
+                color: '#ffe484',
+              }}
+            >
+              Demo: Simulate Winning Result Now
+            </button>
+          )}
         </div>
       )}
 

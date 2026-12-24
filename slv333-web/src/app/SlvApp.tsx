@@ -155,6 +155,7 @@ export const SlvApp: React.FC = () => {
     }
 
     setToast(`Bid submitted! ₹${totalPoints} debited from Wallet.`);
+    navigate('my-bids');
     return true;
   };
 
@@ -211,6 +212,78 @@ export const SlvApp: React.FC = () => {
     return true;
   };
 
+  const settlePendingAgainstMarkets = (
+    latestMarkets: MarketItem[],
+    sourceLabel: string
+  ) => {
+    let wonTotal = 0;
+    let settledCount = 0;
+
+    const nextBids: BidItem[] = bids.map((b) => {
+      if (b.result !== 'Pending') return b;
+      const m = latestMarkets.find(
+        (mk) => mk.name.toLowerCase() === b.marketName.toLowerCase()
+      );
+      if (!m || !m.latestResult || m.latestResult.includes('*')) return b;
+
+      settledCount += 1;
+      const parts = m.latestResult.split('-');
+      const openPanna = parts[0] || '';
+      const jodi = parts[1] || (parts[0]?.length === 2 ? parts[0] : '');
+      const closePanna = parts[2] || '';
+      const openAnk = jodi[0] || '';
+      const closeAnk = jodi[1] || '';
+      const stake = Number(b.amount.replace(/\D/g, '')) || 0;
+
+      let isWin = false;
+      let multiplier = 9.5;
+      const catLower = b.category.toLowerCase();
+      if (catLower.includes('single digit')) {
+        isWin = b.bidNumber === openAnk || b.bidNumber === closeAnk;
+        multiplier = 9.5;
+      } else if (catLower.includes('jodi') || catLower.includes('red bracket')) {
+        isWin = b.bidNumber === jodi;
+        multiplier = 95;
+      } else if (catLower.includes('panna')) {
+        isWin = b.bidNumber === openPanna || b.bidNumber === closePanna;
+        multiplier = catLower.includes('triple') ? 600 : catLower.includes('double') ? 280 : 140;
+      }
+
+      if (isWin) {
+        const payoutVal = Math.round(stake * multiplier);
+        wonTotal += payoutVal;
+        return { ...b, result: 'Win', payout: `₹${payoutVal}` };
+      }
+      return { ...b, result: 'Loss', payout: '₹0' };
+    });
+
+    if (settledCount > 0) {
+      setBids(nextBids);
+    }
+
+    if (wonTotal > 0) {
+      setWalletAmount((prev) => prev + wonTotal);
+      setTransactions((prev) => [
+        {
+          id: `win-${Date.now()}`,
+          title: 'Game Win Credit (Demo)',
+          category: 'Rewards',
+          subtitle: sourceLabel,
+          dateTime: new Date().toLocaleString(),
+          amount: `+₹${wonTotal}`,
+          isCredit: true,
+          status: 'Win',
+        },
+        ...prev,
+      ]);
+      setToast(`Congratulations! Won ₹${wonTotal} (${sourceLabel})!`);
+    } else if (settledCount > 0) {
+      setToast(`Settled ${settledCount} pending bid(s) (${sourceLabel}).`);
+    } else {
+      setToast('Markets synced with AWS API. Waiting for declared results.');
+    }
+  };
+
   const handleCheckAndSettleResults = async () => {
     let latestMarkets = markets;
     try {
@@ -227,71 +300,34 @@ export const SlvApp: React.FC = () => {
     } catch {
       // use currently loaded markets
     }
+    settlePendingAgainstMarkets(latestMarkets, 'Live API Result');
+  };
 
-    let wonTotal = 0;
-    let settledCount = 0;
-
-    setBids((prev) =>
-      prev.map((b) => {
-        if (b.result !== 'Pending') return b;
-        const m = latestMarkets.find(
-          (mk) => mk.name.toLowerCase() === b.marketName.toLowerCase()
-        );
-        if (!m || !m.latestResult || m.latestResult.includes('*')) return b;
-
-        settledCount += 1;
-        const parts = m.latestResult.split('-');
-        const openPanna = parts[0] || '';
-        const jodi = parts[1] || '';
-        const closePanna = parts[2] || '';
-        const openAnk = jodi[0] || '';
-        const closeAnk = jodi[1] || '';
-        const stake = Number(b.amount.replace(/\D/g, '')) || 0;
-
-        let isWin = false;
-        let multiplier = 9.5;
-        const catLower = b.category.toLowerCase();
-        if (catLower.includes('single digit')) {
-          isWin = b.bidNumber === openAnk || b.bidNumber === closeAnk;
-          multiplier = 9.5;
-        } else if (catLower.includes('jodi') || catLower.includes('red bracket')) {
-          isWin = b.bidNumber === jodi;
-          multiplier = 95;
-        } else if (catLower.includes('panna')) {
-          isWin = b.bidNumber === openPanna || b.bidNumber === closePanna;
-          multiplier = catLower.includes('triple') ? 600 : catLower.includes('double') ? 280 : 140;
-        }
-
-        if (isWin) {
-          const payoutVal = Math.round(stake * multiplier);
-          wonTotal += payoutVal;
-          return { ...b, result: 'Win', payout: `₹${payoutVal}` };
-        }
-        return { ...b, result: 'Loss', payout: '₹0' };
-      })
-    );
-
-    if (wonTotal > 0) {
-      setWalletAmount((prev) => prev + wonTotal);
-      setTransactions((prev) => [
-        {
-          id: `win-${Date.now()}`,
-          title: 'Game Win Credit (Demo)',
-          category: 'Rewards',
-          subtitle: 'Live API Result Settlement',
-          dateTime: new Date().toLocaleString(),
-          amount: `+₹${wonTotal}`,
-          isCredit: true,
-          status: 'Win',
-        },
-        ...prev,
-      ]);
-      setToast(`Congratulations! Won ₹${wonTotal} from live results!`);
-    } else if (settledCount > 0) {
-      setToast(`Checked ${settledCount} pending bid(s) against live market results.`);
-    } else {
-      setToast('Markets synced with AWS API. Waiting for declared results.');
+  const handleSimulateDemoResult = () => {
+    const firstPending = bids.find((b) => b.result === 'Pending');
+    if (!firstPending) {
+      setToast('No pending bids to settle.');
+      return;
     }
+
+    const digit = firstPending.bidNumber.slice(0, 1) || '5';
+    const demoResult =
+      firstPending.bidNumber.length === 3
+        ? `${firstPending.bidNumber}-${digit}4-590`
+        : firstPending.bidNumber.length === 2
+          ? `249-${firstPending.bidNumber}-590`
+          : `249-${digit}2-110`;
+
+    const updatedMarkets = markets.map((m) =>
+      m.name.toLowerCase() === firstPending.marketName.toLowerCase()
+        ? { ...m, previousResult: m.latestResult, latestResult: demoResult }
+        : m
+    );
+    setMarkets(updatedMarkets);
+    settlePendingAgainstMarkets(
+      updatedMarkets,
+      `Demo Result ${firstPending.marketName}: ${demoResult}`
+    );
   };
 
   useEffect(() => {
@@ -493,6 +529,7 @@ export const SlvApp: React.FC = () => {
             <MyBidsPage
               bids={bids}
               onCheckResults={handleCheckAndSettleResults}
+              onSimulateDemoResult={handleSimulateDemoResult}
               onToast={(m) => setToast(m)}
             />
           )}
