@@ -21,13 +21,27 @@ function extractResultPayload(body = {}) {
     body.resultDate || body.result_date || body.date || new Date().toISOString().slice(0, 10)
   ).trim();
 
-  const openPanna = String(body.openPanna || body.open_panna || body.open || '').trim();
-  const jodi = String(body.jodi || body.jodiDigit || body.digit || '').trim();
-  const closePanna = String(body.closePanna || body.close_panna || body.close || '').trim();
+  const openPanna = String(
+    body.apiOpenPana || body.openPanna || body.open_panna || body.open || ''
+  ).trim();
+  const closePanna = String(
+    body.apiClosePana || body.closePanna || body.close_panna || body.close || ''
+  ).trim();
+  const openDigit = String(body.apiOpenDigit || body.openDigit || '').trim();
+  const closeDigit = String(body.apiCloseDigit || body.closeDigit || '').trim();
+
+  let jodi = String(body.jodi || body.jodiDigit || body.digit || '').trim();
+  if (!jodi && (openDigit || closeDigit)) {
+    jodi = `${openDigit || '*'}${closeDigit || '*'}`;
+  }
 
   let fullResult = String(body.fullResult || body.result || body.declaredResult || '').trim();
-  if (!fullResult && (openPanna || jodi || closePanna)) {
-    fullResult = `${openPanna || '***'}-${jodi || '**'}-${closePanna || '***'}`;
+  if (!fullResult) {
+    if (openPanna || closePanna) {
+      fullResult = `${openPanna || '***'}-${jodi || '**'}-${closePanna || '***'}`;
+    } else if (jodi) {
+      fullResult = jodi;
+    }
   }
 
   return { marketName, resultDate, openPanna, jodi, closePanna, fullResult };
