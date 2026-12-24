@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import './styles/app.css';
-import type { AppLanguage, AppRoute, MarketItem } from './types';
+import type { AppLanguage, AppRoute, GameCategoryItem, MarketItem } from './types';
 import { ALL_MARKETS } from './data/mockData';
+import { CategoryPlayView } from './components/CategoryPlayView';
 import { AppHeader } from './components/AppHeader';
 import { AppBottomNav } from './components/AppBottomNav';
 import { AppDrawer } from './components/AppDrawer';
@@ -33,6 +34,7 @@ export const SlvApp: React.FC = () => {
   const [language, setLanguage] = useState<AppLanguage>('English');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedMarket, setSelectedMarket] = useState<MarketItem>(ALL_MARKETS[0]);
+  const [activeCategory, setActiveCategory] = useState<GameCategoryItem | null>(null);
   const [userName, setUserName] = useState('Sathyanarayana N');
   const [userPhone, setUserPhone] = useState('+91 8519821491');
   const [toast, setToast] = useState<string | null>(null);
@@ -142,6 +144,8 @@ export const SlvApp: React.FC = () => {
           {route === 'market-details' && (
             <MarketDetailsPage
               market={selectedMarket}
+              language={language}
+              onLanguageChange={setLanguage}
               onBack={() => navigate('markets')}
               onNavigate={navigate}
               onToast={(m) => setToast(m)}
@@ -174,9 +178,19 @@ export const SlvApp: React.FC = () => {
               <GameCategoriesGrid
                 onSelectCategory={(c) => {
                   setSelectedMarket(ALL_MARKETS[0]);
-                  setToast(`${c.name}: ${c.description}`);
+                  setActiveCategory(c);
                 }}
               />
+              {activeCategory && (
+                <CategoryPlayView
+                  category={activeCategory}
+                  market={selectedMarket}
+                  language={language}
+                  onLanguageChange={setLanguage}
+                  onClose={() => setActiveCategory(null)}
+                  onToast={(m) => setToast(m)}
+                />
+              )}
             </div>
           )}
 

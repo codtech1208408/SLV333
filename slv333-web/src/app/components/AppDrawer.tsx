@@ -21,6 +21,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import type { AppLanguage, AppRoute } from '../types';
+import { APP_LANGUAGES } from '../data/mockData';
 
 interface AppDrawerProps {
   open: boolean;
@@ -381,9 +382,11 @@ export const AppDrawer: React.FC<AppDrawerProps> = ({
                   color: '#3d0808',
                 }}
               >
-                <option value="English">English</option>
-                <option value="Hindi">Hindi</option>
-                <option value="Telugu">Telugu</option>
+                {APP_LANGUAGES.map((l) => (
+                  <option key={l.code} value={l.code}>
+                    {l.code}
+                  </option>
+                ))}
               </select>
             </div>
 

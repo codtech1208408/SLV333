@@ -10,8 +10,9 @@ import {
   Bell,
   Info,
 } from 'lucide-react';
-import type { AppRoute, GameCategoryItem, MarketItem } from '../types';
+import type { AppLanguage, AppRoute, GameCategoryItem, MarketItem } from '../types';
 import { ALL_MARKETS, GAME_CATEGORIES } from '../data/mockData';
+import { CategoryPlayView } from '../components/CategoryPlayView';
 
 interface AllMarketsPageProps {
   onSelectMarket: (m: MarketItem) => void;
@@ -156,6 +157,8 @@ export const GameCategoriesGrid: React.FC<GameCategoriesSectionProps> = ({
 
 interface MarketDetailsPageProps {
   market: MarketItem;
+  language: AppLanguage;
+  onLanguageChange: (lang: AppLanguage) => void;
   onBack: () => void;
   onNavigate: (r: AppRoute) => void;
   onToast: (msg: string) => void;
@@ -163,14 +166,14 @@ interface MarketDetailsPageProps {
 
 export const MarketDetailsPage: React.FC<MarketDetailsPageProps> = ({
   market,
+  language,
+  onLanguageChange,
   onBack,
   onNavigate,
   onToast,
 }) => {
   const [notifyOn, setNotifyOn] = useState(true);
   const [selectedCat, setSelectedCat] = useState<GameCategoryItem | null>(null);
-  const [simDigit, setSimDigit] = useState('');
-  const [simPoints, setSimPoints] = useState('100');
 
   return (
     <div style={{ padding: '14px 12px 24px' }}>
@@ -281,82 +284,16 @@ export const MarketDetailsPage: React.FC<MarketDetailsPageProps> = ({
         </ul>
       </div>
 
-      {/* Free-Play Simulation Modal */}
+      {/* Category Play & How to Play Overlay */}
       {selectedCat && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 110,
-            background: 'rgba(15, 2, 2, 0.78)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '16px',
-          }}
-          onClick={() => setSelectedCat(null)}
-        >
-          <div
-            className="app-cream-card"
-            style={{ width: '100%', maxWidth: '380px', padding: '18px' }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h3 style={{ fontSize: '17px', fontWeight: 800, marginBottom: '4px' }}>
-              {selectedCat.name} — {market.name}
-            </h3>
-            <p style={{ fontSize: '12px', color: '#7b604d', marginBottom: '12px' }}>
-              {selectedCat.description} (Rate: {selectedCat.rate} • Free-Play Simulation)
-            </p>
-            <input
-              className="app-input"
-              placeholder="Enter Digit / Panna (e.g. 4 or 128)"
-              value={simDigit}
-              onChange={(e) => setSimDigit(e.target.value)}
-              style={{ marginBottom: '10px' }}
-            />
-            <input
-              className="app-input"
-              placeholder="Simulation Points"
-              value={simPoints}
-              onChange={(e) => setSimPoints(e.target.value.replace(/\D/g, ''))}
-              style={{ marginBottom: '14px' }}
-            />
-            <div style={{ display: 'flex', gap: '8px' }}>
-              <button
-                type="button"
-                onClick={() => setSelectedCat(null)}
-                style={{
-                  flex: 1,
-                  padding: '10px',
-                  borderRadius: '9999px',
-                  border: '1px solid #d6b680',
-                  fontWeight: 700,
-                }}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="gold-gradient"
-                onClick={() => {
-                  onToast(
-                    `Simulated ${selectedCat.name} (${simDigit || 'Demo'}) on ${market.name}`
-                  );
-                  setSelectedCat(null);
-                  setSimDigit('');
-                }}
-                style={{
-                  flex: 1,
-                  padding: '10px',
-                  borderRadius: '9999px',
-                  fontWeight: 800,
-                }}
-              >
-                Simulate Play
-              </button>
-            </div>
-          </div>
-        </div>
+        <CategoryPlayView
+          category={selectedCat}
+          market={market}
+          language={language}
+          onLanguageChange={onLanguageChange}
+          onClose={() => setSelectedCat(null)}
+          onToast={onToast}
+        />
       )}
     </div>
   );

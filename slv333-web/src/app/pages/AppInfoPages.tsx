@@ -22,6 +22,7 @@ import {
   RESULT_CHARTS_LIST,
 } from '../data/mockData';
 import type { AppLanguage, NotificationItem } from '../types';
+import { APP_LANGUAGES } from '../data/mockData';
 
 export const ReferEarnPage: React.FC<{
   referralCode: string;
@@ -453,9 +454,11 @@ export const CustomerSupportPage: React.FC<{
             fontWeight: 700,
           }}
         >
-          <option value="English">English</option>
-          <option value="Hindi">Hindi</option>
-          <option value="Telugu">Telugu</option>
+          {APP_LANGUAGES.map((l) => (
+            <option key={l.code} value={l.code}>
+              {l.code}
+            </option>
+          ))}
         </select>
       </div>
 

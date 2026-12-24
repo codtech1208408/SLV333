@@ -1,4 +1,13 @@
-export type AppLanguage = 'English' | 'Hindi' | 'Telugu';
+export type AppLanguage =
+  | 'English'
+  | 'Hindi'
+  | 'Odia'
+  | 'Bengali'
+  | 'Marathi'
+  | 'Telugu'
+  | 'Tamil'
+  | 'Malayalam'
+  | 'Gujarati';
 
 export type AppRoute =
   | 'home'

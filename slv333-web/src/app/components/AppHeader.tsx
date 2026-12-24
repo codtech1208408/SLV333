@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Menu, Headphones, Globe, ChevronDown, Wallet } from 'lucide-react';
 import type { AppLanguage, AppRoute } from '../types';
+import { APP_LANGUAGES } from '../data/mockData';
 
 interface AppHeaderProps {
   onOpenDrawer: () => void;
@@ -9,8 +10,6 @@ interface AppHeaderProps {
   onLanguageChange: (lang: AppLanguage) => void;
   walletBalance: string;
 }
-
-const APP_LANGS: AppLanguage[] = ['English', 'Hindi', 'Telugu'];
 
 export const AppHeader: React.FC<AppHeaderProps> = ({
   onOpenDrawer,
@@ -100,17 +99,19 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                 background: '#fffdf8',
                 borderRadius: '12px',
                 padding: '4px',
-                minWidth: '115px',
+                minWidth: '150px',
+                maxHeight: '260px',
+                overflowY: 'auto',
                 boxShadow: '0 10px 24px rgba(0,0,0,0.4)',
                 zIndex: 90,
               }}
             >
-              {APP_LANGS.map((l) => (
+              {APP_LANGUAGES.map((l) => (
                 <button
-                  key={l}
+                  key={l.code}
                   type="button"
                   onClick={() => {
-                    onLanguageChange(l);
+                    onLanguageChange(l.code);
                     setLangOpen(false);
                   }}
                   style={{
@@ -118,16 +119,16 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                     textAlign: 'left',
                     padding: '7px 10px',
                     borderRadius: '8px',
-                    fontSize: '12.5px',
-                    fontWeight: language === l ? 700 : 500,
+                    fontSize: '12px',
+                    fontWeight: language === l.code ? 700 : 500,
                     color: '#3d0808',
                     background:
-                      language === l
+                      language === l.code
                         ? 'linear-gradient(180deg, #ffe169, #f5ad16)'
                         : 'transparent',
                   }}
                 >
-                  {l}
+                  {l.label}
                 </button>
               ))}
             </div>
