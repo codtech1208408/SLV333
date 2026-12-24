@@ -364,13 +364,7 @@ export const SlvApp: React.FC = () => {
   }, []);
 
   const getPostSplashStage = (): 'auth' | 'app' => {
-    try {
-      return localStorage.getItem('slv333_logged_out') === '1' && !getAuthToken()
-        ? 'auth'
-        : 'app';
-    } catch {
-      return 'app';
-    }
+    return getAuthToken() ? 'app' : 'auth';
   };
 
   const handleLogout = () => {
