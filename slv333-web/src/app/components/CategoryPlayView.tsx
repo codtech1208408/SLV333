@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, Info } from 'lucide-react';
+import { ArrowLeft, Info, Plus, Trash2 } from 'lucide-react';
 import type { AppLanguage, GameCategoryItem, MarketItem } from '../types';
 import { APP_LANGUAGES } from '../data/mockData';
 
@@ -31,19 +31,19 @@ const HOW_TO_PLAY_COPY: Record<
     title: 'How to Play',
     languageLabel: 'Language',
     step1: '1) Choose Open/Close at top',
-    step2Single: '2) On the digit box (0-9), type your points',
-    step2Other: '2) Enter your digit/panna and type your points',
+    step2Single: '2) On the box, type your points',
+    step2Other: '2) Enter your number/panna, points & tap Add',
     step3: '3) Tap Submit',
     exampleSingle: 'Example: On 5 type ₹10 → win if ank is 5.',
-    exampleOther: 'Example: Enter valid number & ₹10 points → tap Submit.',
+    exampleOther: 'Example: Enter valid number & ₹10 points → Add → Submit.',
     gotIt: 'Got it',
   },
   Hindi: {
     title: 'कैसे खेलें',
     languageLabel: 'भाषा',
     step1: '1) ऊपर Open/Close चुनें',
-    step2Single: '2) अंक बॉक्स (0-9) में अपने पॉइंट्स लिखें',
-    step2Other: '2) अपना नंबर/पन्ना और पॉइंट्स दर्ज करें',
+    step2Single: '2) बॉक्स में अपने पॉइंट्स लिखें',
+    step2Other: '2) अपना नंबर/पन्ना और पॉइंट्स डालकर Add दबाएं',
     step3: '3) Submit दबाएं',
     exampleSingle: 'उदाहरण: 5 पर ₹10 लिखें → अंक 5 आने पर जीत।',
     exampleOther: 'उदाहरण: सही नंबर और ₹10 पॉइंट्स दर्ज कर Submit करें।',
@@ -53,8 +53,8 @@ const HOW_TO_PLAY_COPY: Record<
     title: 'କିପରି ଖେଳିବେ',
     languageLabel: 'ଭାଷା',
     step1: '1) ଉପରେ Open/Close ବାଛନ୍ତୁ',
-    step2Single: '2) ଅଙ୍କ ବକ୍ସ (0-9) ରେ ପଏଣ୍ଟ ଲେଖନ୍ତୁ',
-    step2Other: '2) ଆପଣଙ୍କ ନମ୍ବର/ପାନ୍ନା ଏବଂ ପଏଣ୍ଟ ଲେଖନ୍ତୁ',
+    step2Single: '2) ବକ୍ସରେ ପଏଣ୍ଟ ଲେଖନ୍ତୁ',
+    step2Other: '2) ନମ୍ବର/ପାନ୍ନା ଏବଂ ପଏଣ୍ଟ ଦେଇ Add କରନ୍ତୁ',
     step3: '3) Submit ଟ୍ୟାପ୍ କରନ୍ତୁ',
     exampleSingle: 'ଉଦାହରଣ: 5 ରେ ₹10 ଲେଖନ୍ତୁ → ଅଙ୍କ 5 ହେଲେ ଜିତିବେ।',
     exampleOther: 'ଉଦାହରଣ: ସଠିକ୍ ନମ୍ବର ଓ ₹10 ପଏଣ୍ଟ ଦେଇ Submit କରନ୍ତୁ।',
@@ -64,8 +64,8 @@ const HOW_TO_PLAY_COPY: Record<
     title: 'কিভাবে খেলবেন',
     languageLabel: 'ভাষা',
     step1: '1) উপরে Open/Close বেছে নিন',
-    step2Single: '2) সংখ্যা বক্সে (0-9) আপনার পয়েন্ট লিখুন',
-    step2Other: '2) আপনার নম্বর/পান্না ও পয়েন্ট লিখুন',
+    step2Single: '2) বক্সে আপনার পয়েন্ট লিখুন',
+    step2Other: '2) নম্বর/পান্না ও পয়েন্ট লিখে Add করুন',
     step3: '3) Submit ট্যাপ করুন',
     exampleSingle: 'উদাহরণ: 5-এ ₹10 লিখুন → অঙ্ক 5 হলে জিতবেন।',
     exampleOther: 'উদাহরণ: সঠিক নম্বর ও ₹10 পয়েন্ট দিয়ে Submit করুন।',
@@ -75,8 +75,8 @@ const HOW_TO_PLAY_COPY: Record<
     title: 'कसे खेळावे',
     languageLabel: 'भाषा',
     step1: '1) वर Open/Close निवडा',
-    step2Single: '2) अंक बॉक्स (0-9) मध्ये तुमचे पॉईंट्स टाका',
-    step2Other: '2) तुमचा नंबर/पन्ना आणि पॉईंट्स टाका',
+    step2Single: '2) बॉक्समध्ये तुमचे पॉईंट्स टाका',
+    step2Other: '2) नंबर/पन्ना व पॉईंट्स टाकून Add करा',
     step3: '3) Submit वर टॅप करा',
     exampleSingle: 'उदाहरण: 5 वर ₹10 टाका → अंक 5 आल्यास जिंकाल.',
     exampleOther: 'उदाहरण: योग्य नंबर व ₹10 पॉईंट्स भरून Submit करा.',
@@ -86,8 +86,8 @@ const HOW_TO_PLAY_COPY: Record<
     title: 'ఎలా ఆడాలి',
     languageLabel: 'భాష',
     step1: '1) పైన Open/Close ఎంచుకోండి',
-    step2Single: '2) అంకె బాక్స్ (0-9) లో మీ పాయింట్లు టైప్ చేయండి',
-    step2Other: '2) మీ నంబర్/పన్నా మరియు పాయింట్లు నమోదు చేయండి',
+    step2Single: '2) బాక్స్‌లో మీ పాయింట్లు టైప్ చేయండి',
+    step2Other: '2) నంబర్/పన్నా మరియు పాయింట్లు ఇచ్చి Add నొక్కండి',
     step3: '3) Submit నొక్కండి',
     exampleSingle: 'ఉదాహరణ: 5 పై ₹10 వేస్తే → అంక్ 5 వస్తే గెలుపు.',
     exampleOther: 'ఉదాహరణ: సరైన నంబర్ & ₹10 పాయింట్లు ఇచ్చి Submit చేయండి.',
@@ -97,8 +97,8 @@ const HOW_TO_PLAY_COPY: Record<
     title: 'எப்படி விளையாடுவது',
     languageLabel: 'மொழி',
     step1: '1) மேலே Open/Close தேர்வு செய்யவும்',
-    step2Single: '2) எண் பெட்டியில் (0-9) புள்ளிகளை உள்ளிடவும்',
-    step2Other: '2) உங்கள் எண்/பன்னா மற்றும் புள்ளிகளை உள்ளிடவும்',
+    step2Single: '2) பெட்டியில் புள்ளிகளை உள்ளிடவும்',
+    step2Other: '2) எண்/பன்னா மற்றும் புள்ளிகளை சேர்த்து Add செய்யவும்',
     step3: '3) Submit அழுத்தவும்',
     exampleSingle: 'உதாரணம்: 5-ல் ₹10 → எண் 5 வந்தால் வெற்றி.',
     exampleOther: 'உதாரணம்: சரியான எண் & ₹10 உள்ளிட்டு Submit செய்யவும்.',
@@ -108,25 +108,46 @@ const HOW_TO_PLAY_COPY: Record<
     title: 'എങ്ങനെ കളിക്കാം',
     languageLabel: 'ഭാഷ',
     step1: '1) മുകളിൽ Open/Close തിരഞ്ഞെടുക്കുക',
-    step2Single: '2) അക്ക ബോക്സിൽ (0-9) പോയിന്റുകൾ ടൈപ്പ് ചെയ്യുക',
-    step2Other: '2) നമ്പറും പോയിന്റുകളും നൽകുക',
+    step2Single: '2) ബോക്സിൽ പോയിന്റുകൾ ടൈപ്പ് ചെയ്യുക',
+    step2Other: '2) നമ്പറും പോയിന്റുകളും നൽകി Add ചെയ്യുക',
     step3: '3) Submit അമർത്തുക',
-    exampleSingle: 'ഉദാഹരണം: 5-ൽ ₹10 → അങ്ക് 5 ആയാൽ വിജയം.',
-    exampleOther: 'ഉദാഹരണം: ശരിയായ നമ്പറും ₹10-ഉം നൽകി Submit ചെയ്യുക.',
+    exampleSingle: 'ഉദாரணம்: 5-ൽ ₹10 → അങ്ക് 5 ആയാൽ വിജയം.',
+    exampleOther: 'ഉദாரணம்: ശരിയായ നമ്പറും ₹10-ഉം നൽകി Submit ചെയ്യുക.',
     gotIt: 'മനസ്സിലായി',
   },
   Gujarati: {
     title: 'કેવી રીતે રમવું',
     languageLabel: 'ભાષા',
     step1: '1) ઉપર Open/Close પસંદ કરો',
-    step2Single: '2) અંક બોક્સ (0-9) માં તમારા પોઈન્ટ્સ લખો',
-    step2Other: '2) તમારો નંબર/પન્ના અને પોઈન્ટ્સ દાખલ કરો',
+    step2Single: '2) બોક્સમાં તમારા પોઈન્ટ્સ લખો',
+    step2Other: '2) નંબર/પન્ના અને પોઈન્ટ્સ નાખી Add કરો',
     step3: '3) Submit દબાવો',
     exampleSingle: 'ઉદાહરણ: 5 પર ₹10 લખો → અંક 5 આવે તો જીત.',
     exampleOther: 'ઉદાહરણ: સાચો નંબર અને ₹10 દાખલ કરી Submit કરો.',
     gotIt: 'સમજાઈ ગયું',
   },
 };
+
+const SINGLE_DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+const TRIPLE_PANNAS = ['000', '111', '222', '333', '444', '555', '666', '777', '888', '999'];
+const RED_BRACKETS = [
+  '00', '11', '22', '33', '44', '55', '66', '77', '88', '99',
+  '05', '16', '27', '38', '49', '50', '61', '72', '83', '94',
+];
+
+function getGridItems(catId: string): string[] | null {
+  if (catId === 'single-digit' || catId === 'single-digit-bulk') return SINGLE_DIGITS;
+  if (catId === 'triple-panna' || catId === 'triple-panna-bulk') return TRIPLE_PANNAS;
+  if (catId === 'red-bracket') return RED_BRACKETS;
+  return null;
+}
+
+interface AddedBid {
+  id: string;
+  number: string;
+  points: number;
+  session: 'OPEN' | 'CLOSE';
+}
 
 export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
   category,
@@ -139,18 +160,31 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
 }) => {
   const [session, setSession] = useState<'OPEN' | 'CLOSE'>('OPEN');
   const [showHowToPlay, setShowHowToPlay] = useState(true);
-  const [digitPoints, setDigitPoints] = useState<Record<string, string>>({});
-  const [customNumber, setCustomNumber] = useState('');
-  const [customPoints, setCustomPoints] = useState('');
+  const [gridPoints, setGridPoints] = useState<Record<string, string>>({});
 
-  const isSingleDigit = category.id === 'single-digit' || category.id === 'single-digit-bulk';
+  // Structured builder state for non-grid categories
+  const [primaryInput, setPrimaryInput] = useState('');
+  const [secondaryInput, setSecondaryInput] = useState('');
+  const [pointsInput, setPointsInput] = useState('');
+  const [addedBids, setAddedBids] = useState<AddedBid[]>([]);
+
+  const gridItems = getGridItems(category.id);
+  const isGridMode = gridItems !== null;
+  const isSangam = category.id === 'half-sangam' || category.id === 'full-sangam';
+  const showSessionSelector =
+    category.id !== 'jodi-digit' &&
+    category.id !== 'jodi-digit-bulk' &&
+    category.id !== 'jodi-1-100' &&
+    category.id !== 'red-bracket' &&
+    category.id !== 'full-sangam';
+
   const copy = HOW_TO_PLAY_COPY[language] || HOW_TO_PLAY_COPY.English;
 
   const { totalBids, totalPoints } = useMemo(() => {
-    if (isSingleDigit) {
+    if (isGridMode) {
       let bids = 0;
       let pts = 0;
-      Object.values(digitPoints).forEach((v) => {
+      Object.values(gridPoints).forEach((v) => {
         const num = Number(v);
         if (num > 0) {
           bids += 1;
@@ -159,24 +193,97 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
       });
       return { totalBids: bids, totalPoints: pts };
     }
-    const pts = Number(customPoints) || 0;
+    return addedBids.reduce(
+      (acc, b) => ({ totalBids: acc.totalBids + 1, totalPoints: acc.totalPoints + b.points }),
+      { totalBids: 0, totalPoints: 0 }
+    );
+  }, [isGridMode, gridPoints, addedBids]);
+
+  const inputMeta = useMemo(() => {
+    if (category.id === 'jodi-digit' || category.id === 'jodi-digit-bulk' || category.id === 'jodi-1-100') {
+      return {
+        label1: 'Jodi (00–99)',
+        placeholder1: 'Enter 2-digit Jodi',
+        maxLen1: 2,
+      };
+    }
+    if (category.id === 'sp-motor' || category.id === 'dp-motor') {
+      return {
+        label1: 'Motor Digits (4–9 digits)',
+        placeholder1: 'e.g. 12345',
+        maxLen1: 9,
+      };
+    }
+    if (category.id === 'half-sangam') {
+      return {
+        label1: session === 'OPEN' ? 'Open Ank (0–9)' : 'Close Ank (0–9)',
+        placeholder1: '1 digit',
+        maxLen1: 1,
+        label2: session === 'OPEN' ? 'Close Panna (3 digits)' : 'Open Panna (3 digits)',
+        placeholder2: 'e.g. 246',
+        maxLen2: 3,
+      };
+    }
+    if (category.id === 'full-sangam') {
+      return {
+        label1: 'Open Panna (3 digits)',
+        placeholder1: 'e.g. 128',
+        maxLen1: 3,
+        label2: 'Close Panna (3 digits)',
+        placeholder2: 'e.g. 459',
+        maxLen2: 3,
+      };
+    }
     return {
-      totalBids: customNumber.trim() && pts > 0 ? 1 : 0,
-      totalPoints: customNumber.trim() && pts > 0 ? pts : 0,
+      label1: `${category.name} (3 digits)`,
+      placeholder1: 'e.g. 128',
+      maxLen1: 3,
     };
-  }, [isSingleDigit, digitPoints, customNumber, customPoints]);
+  }, [category.id, category.name, session]);
+
+  const handleAddBid = () => {
+    const pts = Number(pointsInput);
+    if (!primaryInput.trim()) {
+      onToast(`Enter ${inputMeta.label1}`);
+      return;
+    }
+    if (isSangam && !secondaryInput.trim()) {
+      onToast(`Enter ${inputMeta.label2}`);
+      return;
+    }
+    if (!pts || pts <= 0) {
+      onToast('Enter valid points');
+      return;
+    }
+
+    const formattedNumber = isSangam
+      ? `${primaryInput.trim()}-${secondaryInput.trim()}`
+      : primaryInput.trim();
+
+    setAddedBids((prev) => [
+      {
+        id: `${Date.now()}-${Math.random()}`,
+        number: formattedNumber,
+        points: pts,
+        session,
+      },
+      ...prev,
+    ]);
+    setPrimaryInput('');
+    setSecondaryInput('');
+    setPointsInput('');
+  };
 
   const handleSubmit = () => {
     if (totalBids === 0) {
-      onToast('Enter points before submitting');
+      onToast(isGridMode ? 'Enter points before submitting' : 'Add at least one bid before submitting');
       return;
     }
     onToast(
-      `Submitted ${totalBids} simulation bid(s) (${totalPoints} pts) for ${category.name} (${session}) on ${market.name}`
+      `Submitted ${totalBids} simulation bid(s) (${totalPoints} pts) for ${category.name} on ${market.name}`
     );
-    setDigitPoints({});
-    setCustomNumber('');
-    setCustomPoints('');
+    setGridPoints({});
+    setAddedBids([]);
     onClose();
   };
 
@@ -192,7 +299,7 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
         overflow: 'hidden',
       }}
     >
-      {/* Top Bar (matching screenshot: Back, Market • Category, Wallet Pill + Help) */}
+      {/* Top Bar */}
       <div
         style={{
           display: 'flex',
@@ -297,55 +404,57 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
           scrollbarWidth: 'none',
         }}
       >
-        {/* Select Session Toggle */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '10px',
-            marginBottom: '16px',
-          }}
-        >
-          <span style={{ fontSize: '13.5px', fontWeight: 700, color: '#ffffff' }}>
-            Select Session
-          </span>
+        {/* Select Session Toggle (when applicable) */}
+        {showSessionSelector && (
           <div
             style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              background: 'rgba(0,0,0,0.3)',
-              border: '1px solid rgba(255, 208, 70, 0.35)',
-              borderRadius: '10px',
-              padding: '3px',
-              width: '185px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '10px',
+              marginBottom: '16px',
             }}
           >
-            {(['OPEN', 'CLOSE'] as const).map((opt) => (
-              <button
-                key={opt}
-                type="button"
-                onClick={() => setSession(opt)}
-                style={{
-                  padding: '6px 0',
-                  borderRadius: '7px',
-                  fontSize: '12px',
-                  fontWeight: 800,
-                  background:
-                    session === opt
-                      ? 'linear-gradient(180deg, #ffe169 0%, #f5ad16 100%)'
-                      : 'transparent',
-                  color: session === opt ? '#3d0808' : '#fde8c8',
-                }}
-              >
-                {opt}
-              </button>
-            ))}
+            <span style={{ fontSize: '13.5px', fontWeight: 700, color: '#ffffff' }}>
+              Select Session
+            </span>
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: '1fr 1fr',
+                background: 'rgba(0,0,0,0.3)',
+                border: '1px solid rgba(255, 208, 70, 0.35)',
+                borderRadius: '10px',
+                padding: '3px',
+                width: '185px',
+              }}
+            >
+              {(['OPEN', 'CLOSE'] as const).map((opt) => (
+                <button
+                  key={opt}
+                  type="button"
+                  onClick={() => setSession(opt)}
+                  style={{
+                    padding: '6px 0',
+                    borderRadius: '7px',
+                    fontSize: '12px',
+                    fontWeight: 800,
+                    background:
+                      session === opt
+                        ? 'linear-gradient(180deg, #ffe169 0%, #f5ad16 100%)'
+                        : 'transparent',
+                    color: session === opt ? '#3d0808' : '#fde8c8',
+                  }}
+                >
+                  {opt}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
-        {/* Play Input Area */}
-        {isSingleDigit ? (
+        {/* Grid Categories (Single Digit, Triple Panna, Red Bracket) */}
+        {isGridMode && gridItems ? (
           <div>
             <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#ffe484', marginBottom: '10px' }}>
               Enter Points
@@ -357,7 +466,7 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
                 gap: '10px',
               }}
             >
-              {['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
+              {gridItems.map((d) => (
                 <div
                   key={d}
                   className="app-cream-card"
@@ -372,12 +481,12 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
                 >
                   <span
                     style={{
-                      width: '44px',
+                      width: '48px',
                       background: '#ffe6b3',
                       borderRight: '1px solid #e6cca0',
                       color: '#3d0808',
                       fontWeight: 800,
-                      fontSize: '15px',
+                      fontSize: d.length > 2 ? '13.5px' : '15px',
                       display: 'inline-flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -390,9 +499,9 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
                     type="text"
                     inputMode="numeric"
                     placeholder="Enter Points"
-                    value={digitPoints[d] || ''}
+                    value={gridPoints[d] || ''}
                     onChange={(e) =>
-                      setDigitPoints((prev) => ({
+                      setGridPoints((prev) => ({
                         ...prev,
                         [d]: e.target.value.replace(/\D/g, ''),
                       }))
@@ -414,27 +523,237 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
             </div>
           </div>
         ) : (
-          <div className="app-cream-card" style={{ padding: '14px' }}>
-            <div style={{ fontSize: '13px', fontWeight: 800, color: '#3d0808', marginBottom: '4px' }}>
-              {category.name} ({category.rate})
+          /* Structured Bid Builder for Jodi, Panna, Motor, & Sangam Categories */
+          <div>
+            <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#ffe484', marginBottom: '10px' }}>
+              Enter Bid Details ({category.rate})
             </div>
-            <p style={{ fontSize: '11.5px', color: '#7b604d', marginBottom: '12px' }}>
-              {category.description} • Free-play simulation
-            </p>
-            <input
-              className="app-input"
-              placeholder="Enter Number / Panna (e.g. 128 or 45)"
-              value={customNumber}
-              onChange={(e) => setCustomNumber(e.target.value)}
-              style={{ marginBottom: '10px' }}
-            />
-            <input
-              className="app-input"
-              inputMode="numeric"
-              placeholder="Enter Points (e.g. 10)"
-              value={customPoints}
-              onChange={(e) => setCustomPoints(e.target.value.replace(/\D/g, ''))}
-            />
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '14px' }}>
+              {/* Primary Number Card */}
+              <div
+                className="app-cream-card"
+                style={{
+                  display: 'flex',
+                  alignItems: 'stretch',
+                  height: '46px',
+                  padding: 0,
+                  overflow: 'hidden',
+                  borderRadius: '10px',
+                }}
+              >
+                <span
+                  style={{
+                    minWidth: '126px',
+                    padding: '0 10px',
+                    background: '#ffe6b3',
+                    borderRight: '1px solid #e6cca0',
+                    color: '#3d0808',
+                    fontWeight: 800,
+                    fontSize: '11.5px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
+                  {inputMeta.label1}
+                </span>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={inputMeta.maxLen1}
+                  placeholder={inputMeta.placeholder1}
+                  value={primaryInput}
+                  onChange={(e) => setPrimaryInput(e.target.value.replace(/\D/g, ''))}
+                  style={{
+                    width: '100%',
+                    minWidth: 0,
+                    border: 'none',
+                    background: 'transparent',
+                    padding: '0 12px',
+                    fontSize: '13.5px',
+                    fontWeight: 700,
+                    color: '#3d0808',
+                    outline: 'none',
+                  }}
+                />
+              </div>
+
+              {/* Secondary Number Card (for Half Sangam / Full Sangam) */}
+              {isSangam && (
+                <div
+                  className="app-cream-card"
+                  style={{
+                    display: 'flex',
+                    alignItems: 'stretch',
+                    height: '46px',
+                    padding: 0,
+                    overflow: 'hidden',
+                    borderRadius: '10px',
+                  }}
+                >
+                  <span
+                    style={{
+                      minWidth: '126px',
+                      padding: '0 10px',
+                      background: '#ffe6b3',
+                      borderRight: '1px solid #e6cca0',
+                      color: '#3d0808',
+                      fontWeight: 800,
+                      fontSize: '11.5px',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                    }}
+                  >
+                    {inputMeta.label2}
+                  </span>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={inputMeta.maxLen2}
+                    placeholder={inputMeta.placeholder2}
+                    value={secondaryInput}
+                    onChange={(e) => setSecondaryInput(e.target.value.replace(/\D/g, ''))}
+                    style={{
+                      width: '100%',
+                      minWidth: 0,
+                      border: 'none',
+                      background: 'transparent',
+                      padding: '0 12px',
+                      fontSize: '13.5px',
+                      fontWeight: 700,
+                      color: '#3d0808',
+                      outline: 'none',
+                    }}
+                  />
+                </div>
+              )}
+
+              {/* Points Card + Add Button */}
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'stretch' }}>
+                <div
+                  className="app-cream-card"
+                  style={{
+                    flex: 1,
+                    display: 'flex',
+                    alignItems: 'stretch',
+                    height: '46px',
+                    padding: 0,
+                    overflow: 'hidden',
+                    borderRadius: '10px',
+                  }}
+                >
+                  <span
+                    style={{
+                      width: '74px',
+                      background: '#ffe6b3',
+                      borderRight: '1px solid #e6cca0',
+                      color: '#3d0808',
+                      fontWeight: 800,
+                      fontSize: '12px',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                    }}
+                  >
+                    Points
+                  </span>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="Enter Points"
+                    value={pointsInput}
+                    onChange={(e) => setPointsInput(e.target.value.replace(/\D/g, ''))}
+                    style={{
+                      width: '100%',
+                      minWidth: 0,
+                      border: 'none',
+                      background: 'transparent',
+                      padding: '0 12px',
+                      fontSize: '13.5px',
+                      fontWeight: 700,
+                      color: '#3d0808',
+                      outline: 'none',
+                    }}
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  className="gold-gradient"
+                  onClick={handleAddBid}
+                  style={{
+                    padding: '0 16px',
+                    borderRadius: '10px',
+                    fontWeight: 800,
+                    fontSize: '13px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                    flexShrink: 0,
+                  }}
+                >
+                  <Plus size={15} /> Add
+                </button>
+              </div>
+            </div>
+
+            {/* Added Bids List */}
+            {addedBids.length > 0 && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div style={{ fontSize: '12px', fontWeight: 700, color: '#fde8c8' }}>
+                  Added Bids ({addedBids.length})
+                </div>
+                {addedBids.map((b) => (
+                  <div
+                    key={b.id}
+                    className="app-cream-card"
+                    style={{
+                      padding: '8px 12px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      borderRadius: '10px',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <span
+                        style={{
+                          padding: '4px 10px',
+                          borderRadius: '8px',
+                          background: '#ffe6b3',
+                          color: '#3d0808',
+                          fontWeight: 900,
+                          fontSize: '13.5px',
+                        }}
+                      >
+                        {b.number}
+                      </span>
+                      <span style={{ fontSize: '12px', fontWeight: 700, color: '#7b604d' }}>
+                        {showSessionSelector ? b.session : category.name}
+                      </span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <span style={{ fontWeight: 800, fontSize: '13.5px', color: '#15803d' }}>
+                        ₹{b.points}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setAddedBids((prev) => prev.filter((item) => item.id !== b.id))}
+                        aria-label="Remove bid"
+                        style={{ color: '#b91c1c', display: 'inline-flex', padding: '2px' }}
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -480,13 +799,13 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
         </button>
       </div>
 
-      {/* How to Play Modal (strictly inside app shell, SLV333 cream/maroon/gold theme) */}
+      {/* How to Play Modal */}
       {showHowToPlay && (
         <div
           style={{
             position: 'absolute',
             inset: 0,
-            zIndex: 120,
+            zIndex: 130,
             background: 'rgba(15, 2, 2, 0.72)',
             display: 'flex',
             alignItems: 'center',
@@ -506,7 +825,6 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Top Info Icon */}
             <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '10px' }}>
               <div
                 style={{
@@ -548,7 +866,6 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
               {category.name}
             </div>
 
-            {/* Language Selector (all 9 languages) */}
             <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#7b604d', marginBottom: '7px' }}>
               {copy.languageLabel}
             </div>
@@ -587,7 +904,6 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
               })}
             </div>
 
-            {/* Steps */}
             <div
               style={{
                 textAlign: 'center',
@@ -598,12 +914,11 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
                 marginBottom: '12px',
               }}
             >
-              <div>{copy.step1}</div>
-              <div>{isSingleDigit ? copy.step2Single : copy.step2Other}</div>
+              {showSessionSelector && <div>{copy.step1}</div>}
+              <div>{isGridMode ? copy.step2Single : copy.step2Other}</div>
               <div>{copy.step3}</div>
             </div>
 
-            {/* Example */}
             <div
               style={{
                 textAlign: 'center',
@@ -615,7 +930,7 @@ export const CategoryPlayView: React.FC<CategoryPlayViewProps> = ({
                 marginBottom: '14px',
               }}
             >
-              {isSingleDigit ? copy.exampleSingle : copy.exampleOther}
+              {isGridMode ? copy.exampleSingle : copy.exampleOther}
             </div>
 
             <button
