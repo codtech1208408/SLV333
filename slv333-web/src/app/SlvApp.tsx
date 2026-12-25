@@ -43,7 +43,15 @@ import { AppAccountPage } from './pages/AppAccount';
 import { ArrowLeft } from 'lucide-react';
 
 export const SlvApp: React.FC = () => {
-  const [stage, setStage] = useState<'splash' | 'auth' | 'app'>('splash');
+  const [stage, setStage] = useState<'splash' | 'auth' | 'app'>(() => {
+    if (
+      typeof window !== 'undefined' &&
+      new URLSearchParams(window.location.search).get('login') === '1'
+    ) {
+      return getAuthToken() ? 'app' : 'auth';
+    }
+    return 'splash';
+  });
   const [route, setRoute] = useState<AppRoute>('home');
   const [language, setLanguage] = useState<AppLanguage>('English');
   const [drawerOpen, setDrawerOpen] = useState(false);

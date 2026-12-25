@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Menu, Globe, ChevronDown, Download } from 'lucide-react';
+import { Menu, Globe, ChevronDown, Download, LogIn } from 'lucide-react';
 import type { LanguageCode, PageRoute } from '../types';
 import { BrandLogo } from './BrandLogo';
 
@@ -90,7 +90,7 @@ export const Header: React.FC<HeaderProps> = ({
               aria-label="Select language"
             >
               <Globe size={14} />
-              <span>{language}</span>
+              <span className="lang-btn-label">{language}</span>
               <ChevronDown size={13} />
             </button>
 
@@ -139,6 +139,17 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
             )}
           </div>
+
+          <button
+            type="button"
+            className="header-login-btn"
+            onClick={() => {
+              window.location.assign('/app?login=1');
+            }}
+          >
+            <LogIn size={14} />
+            <span>Login</span>
+          </button>
 
           <button
             type="button"
