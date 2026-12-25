@@ -48,6 +48,7 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
   const totalGameBets = sumByCat('Game Bets');
   const [subView, setSubView] = useState<FundsSubView>('overview');
   const [amount, setAmount] = useState('500');
+  const [coinsInput, setCoinsInput] = useState('100');
   const [bankHolder, setBankHolder] = useState('Sathyanarayana N');
   const [bankName, setBankName] = useState('State Bank of India');
   const [accountNo, setAccountNo] = useState('XXXX XXXX 4821');
@@ -317,6 +318,73 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
           >
             Available for Play <CheckCircle2 size={13} color="#169c2c" />
           </span>
+        </div>
+      </div>
+
+      {/* Quick Add Coins Bar */}
+      <div style={{ padding: '7px 12px 0' }}>
+        <div
+          className="app-cream-card"
+          style={{
+            padding: '7px 10px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '7px',
+          }}
+        >
+          <span
+            style={{
+              fontSize: '11.5px',
+              fontWeight: 800,
+              color: '#590707',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            Add Coins
+          </span>
+          <input
+            type="text"
+            inputMode="numeric"
+            placeholder="100"
+            value={coinsInput}
+            onChange={(e) => setCoinsInput(e.target.value.replace(/\D/g, ''))}
+            style={{
+              flex: 1,
+              minWidth: 0,
+              padding: '6px 10px',
+              borderRadius: '8px',
+              border: '1px solid #e6c999',
+              background: '#fff7e6',
+              color: '#3d0808',
+              fontSize: '13px',
+              fontWeight: 800,
+              outline: 'none',
+            }}
+          />
+          <button
+            type="button"
+            className="gold-gradient"
+            onClick={() => {
+              const num = Number(coinsInput);
+              if (!num || num <= 0) {
+                onToast('Enter valid coins (e.g. 100)');
+                return;
+              }
+              if (onAddFunds) {
+                onAddFunds(num);
+              }
+            }}
+            style={{
+              padding: '7px 14px',
+              borderRadius: '8px',
+              fontSize: '12px',
+              fontWeight: 800,
+              whiteSpace: 'nowrap',
+              flexShrink: 0,
+            }}
+          >
+            + Add
+          </button>
         </div>
       </div>
 
