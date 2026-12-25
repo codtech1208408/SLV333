@@ -477,11 +477,36 @@ img {
 }
 
 @media (max-width: 479px) {
+  .header-left {
+    gap: 4px;
+  }
+  .hamburger-btn {
+    width: 28px;
+    height: 28px;
+  }
+  .site-header .brand-logo-wrap {
+    width: 80px !important;
+    height: 42px !important;
+    border-radius: 11px;
+  }
   .lang-btn-label {
     display: none;
   }
+  .lang-btn {
+    padding: 5px 6px;
+  }
+  .header-login-btn {
+    padding: 5px 8px;
+    font-size: 11px;
+    gap: 3px;
+  }
+  .header-cta-btn {
+    padding: 5px 8px;
+    font-size: 11px;
+    gap: 3px;
+  }
   .header-actions {
-    gap: 5px;
+    gap: 4px;
   }
 }
 
