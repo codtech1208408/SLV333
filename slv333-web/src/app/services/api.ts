@@ -3,11 +3,26 @@ import type { BidItem, MarketItem, NotificationItem, TransactionItem } from '../
 let inMemoryToken: string | null = null;
 
 export function getAuthToken(): string | null {
-  return inMemoryToken;
+  if (inMemoryToken) return inMemoryToken;
+  if (typeof document !== 'undefined') {
+    const match = document.cookie.match(/(?:^|;\s*)slv333_client_token=([^;]+)/);
+    if (match) {
+      inMemoryToken = decodeURIComponent(match[1]);
+      return inMemoryToken;
+    }
+  }
+  return null;
 }
 
 export function setAuthToken(token: string | null): void {
   inMemoryToken = token;
+  if (typeof document !== 'undefined') {
+    if (token) {
+      document.cookie = `slv333_client_token=${encodeURIComponent(token)}; Path=/; SameSite=Lax; Max-Age=604800`;
+    } else {
+      document.cookie = 'slv333_client_token=; Path=/; SameSite=Lax; Max-Age=0';
+    }
+  }
 }
 
 async function apiRequest<T>(

@@ -57,6 +57,8 @@ export const SlvApp: React.FC = () => {
     return 'splash';
   });
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [splashDone, setSplashDone] = useState(false);
   const [route, setRoute] = useState<AppRoute>('home');
   const [language, setLanguage] = useState<AppLanguage>('English');
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -396,16 +398,20 @@ export const SlvApp: React.FC = () => {
         // Keep empty if backend is unreachable
       });
 
-    syncUserAccountFromServer().then((ok) => {
-      if (ok && stage === 'auth' && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('login') === '1') {
-        setStage('app');
-      }
-    });
+    syncUserAccountFromServer()
+      .then((ok) => {
+        if (
+          ok &&
+          typeof window !== 'undefined' &&
+          new URLSearchParams(window.location.search).get('login') === '1'
+        ) {
+          setStage('app');
+        }
+      })
+      .finally(() => {
+        setAuthChecked(true);
+      });
   }, []);
-
-  const getPostSplashStage = (): 'auth' | 'app' => {
-    return isAuthenticated ? 'app' : 'auth';
-  };
 
   const handleLogout = () => {
     logoutApi();
@@ -419,9 +425,15 @@ export const SlvApp: React.FC = () => {
 
   useEffect(() => {
     if (stage !== 'splash') return;
-    const t = window.setTimeout(() => setStage(getPostSplashStage()), 1600);
+    const t = window.setTimeout(() => setSplashDone(true), 1400);
     return () => window.clearTimeout(t);
   }, [stage]);
+
+  useEffect(() => {
+    if (stage === 'splash' && splashDone && authChecked) {
+      setStage(isAuthenticated ? 'app' : 'auth');
+    }
+  }, [stage, splashDone, authChecked, isAuthenticated]);
 
   useEffect(() => {
     if (!toast) return;
@@ -437,7 +449,16 @@ export const SlvApp: React.FC = () => {
   };
 
   if (stage === 'splash') {
-    return <SplashScreen onSkip={() => setStage(getPostSplashStage())} />;
+    return (
+      <SplashScreen
+        onSkip={() => {
+          setSplashDone(true);
+          if (authChecked) {
+            setStage(isAuthenticated ? 'app' : 'auth');
+          }
+        }}
+      />
+    );
   }
 
   if (stage === 'auth') {
