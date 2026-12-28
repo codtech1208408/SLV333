@@ -10,6 +10,7 @@ const authRoutes = require('./routes/auth');
 const marketRoutes = require('./routes/markets');
 const userActivityRoutes = require('./routes/userActivity');
 const webhookRoutes = require('./routes/webhooks');
+const paymentRoutes = require('./routes/payments');
 
 const app = express();
 
@@ -49,6 +50,7 @@ app.use('/api', ensureDb);
 app.use('/api/auth', authRoutes);
 app.use('/api/markets', marketRoutes);
 app.use('/api/app', userActivityRoutes);
+app.use('/api/payments', paymentRoutes);
 app.use('/api', webhookRoutes);
 
 // Global error handler

@@ -18,6 +18,11 @@ import {
   Gamepad2,
 } from 'lucide-react';
 import type { AppRoute, TransactionItem } from '../types';
+import {
+  createRazorpayOrderApi,
+  loadRazorpayScript,
+  verifyRazorpayPaymentApi,
+} from '../services/api';
 
 interface AppFundsPageProps {
   walletBalance: string;
@@ -49,6 +54,64 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
   const [subView, setSubView] = useState<FundsSubView>('overview');
   const [amount, setAmount] = useState('500');
   const [coinsInput, setCoinsInput] = useState('100');
+  const [paying, setPaying] = useState(false);
+
+  const handleRazorpayPay = async () => {
+    const num = Number(amount);
+    if (!num || num < 1) {
+      onToast('Enter a valid amount (minimum ₹1)');
+      return;
+    }
+    setPaying(true);
+    try {
+      const loaded = await loadRazorpayScript();
+      if (!loaded) {
+        onToast('Unable to load Razorpay Checkout.');
+        return;
+      }
+      const { keyId, order } = await createRazorpayOrderApi(num);
+
+      const RazorpayCtor = (
+        window as unknown as {
+          Razorpay: new (opts: Record<string, unknown>) => { open: () => void };
+        }
+      ).Razorpay;
+
+      const rzp = new RazorpayCtor({
+        key: keyId,
+        amount: order.amount,
+        currency: order.currency,
+        name: 'SLV333',
+        description: 'SLV333 Test Wallet Deposit',
+        order_id: order.id,
+        theme: { color: '#750b0b' },
+        handler: async (response: {
+          razorpay_order_id: string;
+          razorpay_payment_id: string;
+          razorpay_signature: string;
+        }) => {
+          try {
+            const verified = await verifyRazorpayPaymentApi({
+              ...response,
+              amount: num,
+            });
+            if (verified.verified) {
+              if (onAddFunds) onAddFunds(num);
+              setSubView('overview');
+              onToast(`Payment verified (${verified.paymentId})! ₹${num} added.`);
+            }
+          } catch (err) {
+            onToast(err instanceof Error ? err.message : 'Payment verification failed.');
+          }
+        },
+      });
+      rzp.open();
+    } catch (err) {
+      onToast(err instanceof Error ? err.message : 'Razorpay order failed.');
+    } finally {
+      setPaying(false);
+    }
+  };
   const [bankHolder, setBankHolder] = useState('Sathyanarayana N');
   const [bankName, setBankName] = useState('State Bank of India');
   const [accountNo, setAccountNo] = useState('XXXX XXXX 4821');
@@ -112,28 +175,18 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
               </div>
               <button
                 type="button"
+                disabled={paying}
                 className="gold-gradient"
-                onClick={() => {
-                  const num = Number(amount);
-                  if (!num || num <= 0) {
-                    onToast('Enter a valid amount');
-                    return;
-                  }
-                  if (onAddFunds) {
-                    onAddFunds(num);
-                    setSubView('overview');
-                  } else {
-                    onToast(`Conditional UI Preview: Add ₹${amount} request logged`);
-                  }
-                }}
+                onClick={handleRazorpayPay}
                 style={{
                   width: '100%',
                   padding: '12px',
                   borderRadius: '9999px',
                   fontWeight: 800,
+                  opacity: paying ? 0.7 : 1,
                 }}
               >
-                Add ₹{amount || 0} Demo Points
+                {paying ? 'Opening Razorpay...' : `Pay ₹${amount || 0} via Razorpay (Test)`}
               </button>
             </>
           )}
