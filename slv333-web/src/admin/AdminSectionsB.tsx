@@ -260,9 +260,9 @@ export const ResultsSection: React.FC<SectionProps> = ({ onToast }) => {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-      {/* Top 4 Sub-Tabs */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+      {/* Top 4 Sub-Tabs + Publish in ONE row */}
+      <div className="slv-one-line-row" style={{ justifyContent: 'space-between' }}>
+        <div className="slv-one-line-row" style={{ gap: '6px' }}>
           {[
             { id: 'results', label: 'Results', Icon: Trophy },
             { id: 'bidding', label: 'Bidding History', Icon: Gavel },
@@ -274,15 +274,15 @@ export const ResultsSection: React.FC<SectionProps> = ({ onToast }) => {
               type="button"
               onClick={() => setSubTab(id as any)}
               className={subTab === id ? 'slv-admin-btn-maroon' : 'slv-admin-btn-outline'}
-              style={{ padding: '9px 14px' }}
+              style={{ padding: '7px 11px', fontSize: '12px' }}
             >
-              <Icon size={15} /> {label}
+              <Icon size={14} /> {label}
             </button>
           ))}
         </div>
 
-        <button type="button" onClick={() => setShowPublish((v) => !v)} className="slv-admin-btn-gold">
-          {showPublish ? 'Close Publish Form' : 'Publish / Correct Result'}
+        <button type="button" onClick={() => setShowPublish((v) => !v)} className="slv-admin-btn-gold" style={{ padding: '7px 11px', fontSize: '12px' }}>
+          {showPublish ? 'Close Form' : 'Publish / Correct Result'}
         </button>
       </div>
 
@@ -309,45 +309,45 @@ export const ResultsSection: React.FC<SectionProps> = ({ onToast }) => {
         </form>
       )}
 
-      {/* 4 KPI Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '12px' }}>
-        <div className="slv-admin-card" style={{ background: '#fff8eb', display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: '#fde68a', color: '#78350f', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <TrendingUp size={20} />
+      {/* 4 KPI Cards in ONE row */}
+      <div className="slv-kpi-row-4">
+        <div className="slv-admin-card slv-kpi-compact" style={{ background: '#fff8eb' }}>
+          <div className="slv-kpi-compact-icon" style={{ background: '#fde68a', color: '#78350f' }}>
+            <TrendingUp size={17} />
           </div>
-          <div>
-            <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#7b604d' }}>Total Results</div>
-            <div style={{ fontSize: '22px', fontWeight: 900, color: '#3d0808' }}>{charts.length}</div>
-          </div>
-        </div>
-
-        <div className="slv-admin-card" style={{ background: '#f0fdf4', borderColor: '#bbf7d0', display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: '#dcfce7', color: '#166534', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <Store size={20} />
-          </div>
-          <div>
-            <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#166534' }}>Total Markets</div>
-            <div style={{ fontSize: '22px', fontWeight: 900, color: '#15803d' }}>{markets.length}</div>
+          <div style={{ minWidth: 0 }}>
+            <div className="slv-kpi-compact-label" style={{ fontSize: '11px', fontWeight: 700, color: '#7b604d' }}>Total Results</div>
+            <div className="slv-kpi-compact-val" style={{ fontSize: '20px', fontWeight: 900, color: '#3d0808' }}>{charts.length}</div>
           </div>
         </div>
 
-        <div className="slv-admin-card" style={{ background: '#fffbeb', borderColor: '#fde68a', display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: '#fef3c7', color: '#92400e', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <Gavel size={20} />
+        <div className="slv-admin-card slv-kpi-compact" style={{ background: '#f0fdf4', borderColor: '#bbf7d0' }}>
+          <div className="slv-kpi-compact-icon" style={{ background: '#dcfce7', color: '#166534' }}>
+            <Store size={17} />
           </div>
-          <div>
-            <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#92400e' }}>Total Bids</div>
-            <div style={{ fontSize: '22px', fontWeight: 900, color: '#78350f' }}>{bids.length}</div>
+          <div style={{ minWidth: 0 }}>
+            <div className="slv-kpi-compact-label" style={{ fontSize: '11px', fontWeight: 700, color: '#166534' }}>Total Markets</div>
+            <div className="slv-kpi-compact-val" style={{ fontSize: '20px', fontWeight: 900, color: '#15803d' }}>{markets.length}</div>
           </div>
         </div>
 
-        <div className="slv-admin-card" style={{ background: '#fff1f2', borderColor: '#fecdd3', display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: '#ffe4e6', color: '#9f1239', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <UsersIcon size={20} />
+        <div className="slv-admin-card slv-kpi-compact" style={{ background: '#fffbeb', borderColor: '#fde68a' }}>
+          <div className="slv-kpi-compact-icon" style={{ background: '#fef3c7', color: '#92400e' }}>
+            <Gavel size={17} />
           </div>
-          <div>
-            <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#9f1239' }}>Total Players</div>
-            <div style={{ fontSize: '22px', fontWeight: 900, color: '#881337' }}>{overviewStats.totalUsers ?? 0}</div>
+          <div style={{ minWidth: 0 }}>
+            <div className="slv-kpi-compact-label" style={{ fontSize: '11px', fontWeight: 700, color: '#92400e' }}>Total Bids</div>
+            <div className="slv-kpi-compact-val" style={{ fontSize: '20px', fontWeight: 900, color: '#78350f' }}>{bids.length}</div>
+          </div>
+        </div>
+
+        <div className="slv-admin-card slv-kpi-compact" style={{ background: '#fff1f2', borderColor: '#fecdd3' }}>
+          <div className="slv-kpi-compact-icon" style={{ background: '#ffe4e6', color: '#9f1239' }}>
+            <UsersIcon size={17} />
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <div className="slv-kpi-compact-label" style={{ fontSize: '11px', fontWeight: 700, color: '#9f1239' }}>Total Players</div>
+            <div className="slv-kpi-compact-val" style={{ fontSize: '20px', fontWeight: 900, color: '#881337' }}>{overviewStats.totalUsers ?? 0}</div>
           </div>
         </div>
       </div>
@@ -425,7 +425,7 @@ export const ResultsSection: React.FC<SectionProps> = ({ onToast }) => {
             </div>
           </div>
 
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '12px' }}>
+          <div className="slv-one-line-row" style={{ gap: '6px', marginBottom: '12px' }}>
             {[
               { id: 'all', label: 'All Results' },
               { id: 'today', label: 'Today' },
@@ -438,7 +438,7 @@ export const ResultsSection: React.FC<SectionProps> = ({ onToast }) => {
                 type="button"
                 onClick={() => { setDateQuick(p.id as any); setPage(1); }}
                 className={dateQuick === p.id ? 'slv-admin-btn-maroon' : 'slv-admin-btn-outline'}
-                style={{ padding: '5px 12px', fontSize: '12px', borderRadius: '9999px' }}
+                style={{ padding: '5px 11px', fontSize: '11.5px', borderRadius: '9999px' }}
               >
                 {p.label}
               </button>
@@ -475,11 +475,11 @@ export const ResultsSection: React.FC<SectionProps> = ({ onToast }) => {
                         <td style={{ fontWeight: 800, color: '#540909' }}>{c.jodi || parts[1] || '**'}</td>
                         <td style={{ fontWeight: 800, color: '#8f1111' }}>{c.closePanna || parts[2] || '***'}</td>
                         <td>
-                          <div style={{ display: 'flex', gap: '6px' }}>
-                            <button type="button" onClick={() => setSubTab('bidding')} className="slv-admin-btn-outline" style={{ padding: '4px 8px', fontSize: '11px' }}>
+                          <div style={{ display: 'flex', gap: '6px', flexWrap: 'nowrap' }}>
+                            <button type="button" onClick={() => setSubTab('bidding')} className="slv-admin-btn-outline" style={{ padding: '4px 8px', fontSize: '11px', whiteSpace: 'nowrap' }}>
                               <Eye size={12} /> View Bids
                             </button>
-                            <button type="button" onClick={() => setMarketFilter(c.marketName)} className="slv-admin-btn-outline" style={{ padding: '4px 8px', fontSize: '11px' }}>
+                            <button type="button" onClick={() => setMarketFilter(c.marketName)} className="slv-admin-btn-outline" style={{ padding: '4px 8px', fontSize: '11px', whiteSpace: 'nowrap' }}>
                               <Clock size={12} /> History
                             </button>
                           </div>
@@ -609,52 +609,52 @@ export const WithdrawalsSection: React.FC<SectionProps> = ({ onToast }) => {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-      {/* Top 4 KPI Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(185px, 1fr))', gap: '12px' }}>
-        <div className="slv-admin-card" style={{ background: '#fff8eb', display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: '#fde68a', color: '#78350f', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <FileText size={20} />
+      {/* Top 4 KPI Cards in ONE row */}
+      <div className="slv-kpi-row-4">
+        <div className="slv-admin-card slv-kpi-compact" style={{ background: '#fff8eb' }}>
+          <div className="slv-kpi-compact-icon" style={{ background: '#fde68a', color: '#78350f' }}>
+            <FileText size={17} />
           </div>
-          <div>
-            <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#7b604d' }}>Total Requests</div>
-            <div style={{ fontSize: '22px', fontWeight: 900, color: '#3d0808' }}>{totalRequests}</div>
-          </div>
-        </div>
-
-        <div className="slv-admin-card" style={{ background: '#f0fdf4', borderColor: '#bbf7d0', display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: '#dcfce7', color: '#166534', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <CheckCircle2 size={20} />
-          </div>
-          <div>
-            <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#166534' }}>Total Paid</div>
-            <div style={{ fontSize: '22px', fontWeight: 900, color: '#15803d' }}>{totalPaid}</div>
+          <div style={{ minWidth: 0 }}>
+            <div className="slv-kpi-compact-label" style={{ fontSize: '11px', fontWeight: 700, color: '#7b604d' }}>Total Requests</div>
+            <div className="slv-kpi-compact-val" style={{ fontSize: '20px', fontWeight: 900, color: '#3d0808' }}>{totalRequests}</div>
           </div>
         </div>
 
-        <div className="slv-admin-card" style={{ background: '#fffbeb', borderColor: '#fde68a', display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: '#fef3c7', color: '#92400e', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <Clock size={20} />
+        <div className="slv-admin-card slv-kpi-compact" style={{ background: '#f0fdf4', borderColor: '#bbf7d0' }}>
+          <div className="slv-kpi-compact-icon" style={{ background: '#dcfce7', color: '#166534' }}>
+            <CheckCircle2 size={17} />
           </div>
-          <div>
-            <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#92400e' }}>Pending</div>
-            <div style={{ fontSize: '22px', fontWeight: 900, color: '#78350f' }}>{totalPending}</div>
+          <div style={{ minWidth: 0 }}>
+            <div className="slv-kpi-compact-label" style={{ fontSize: '11px', fontWeight: 700, color: '#166534' }}>Total Paid</div>
+            <div className="slv-kpi-compact-val" style={{ fontSize: '20px', fontWeight: 900, color: '#15803d' }}>{totalPaid}</div>
           </div>
         </div>
 
-        <div className="slv-admin-card" style={{ background: '#fff1f2', borderColor: '#fecdd3', display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{ width: '42px', height: '42px', borderRadius: '12px', background: '#ffe4e6', color: '#991b1b', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <XCircle size={20} />
+        <div className="slv-admin-card slv-kpi-compact" style={{ background: '#fffbeb', borderColor: '#fde68a' }}>
+          <div className="slv-kpi-compact-icon" style={{ background: '#fef3c7', color: '#92400e' }}>
+            <Clock size={17} />
           </div>
-          <div>
-            <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#991b1b' }}>Rejected</div>
-            <div style={{ fontSize: '22px', fontWeight: 900, color: '#991b1b' }}>{totalRejected}</div>
+          <div style={{ minWidth: 0 }}>
+            <div className="slv-kpi-compact-label" style={{ fontSize: '11px', fontWeight: 700, color: '#92400e' }}>Pending</div>
+            <div className="slv-kpi-compact-val" style={{ fontSize: '20px', fontWeight: 900, color: '#78350f' }}>{totalPending}</div>
+          </div>
+        </div>
+
+        <div className="slv-admin-card slv-kpi-compact" style={{ background: '#fff1f2', borderColor: '#fecdd3' }}>
+          <div className="slv-kpi-compact-icon" style={{ background: '#ffe4e6', color: '#991b1b' }}>
+            <XCircle size={17} />
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <div className="slv-kpi-compact-label" style={{ fontSize: '11px', fontWeight: 700, color: '#991b1b' }}>Rejected</div>
+            <div className="slv-kpi-compact-val" style={{ fontSize: '20px', fontWeight: 900, color: '#991b1b' }}>{totalRejected}</div>
           </div>
         </div>
       </div>
 
-      {/* 4 Sub-Tabs */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+      {/* 4 Sub-Tabs + Export in ONE row */}
+      <div className="slv-one-line-row" style={{ justifyContent: 'space-between' }}>
+        <div className="slv-one-line-row" style={{ gap: '6px' }}>
           {[
             { id: 'requests', label: 'Withdrawal Requests', Icon: FileText },
             { id: 'history', label: 'Withdrawal History', Icon: Clock },
@@ -666,9 +666,9 @@ export const WithdrawalsSection: React.FC<SectionProps> = ({ onToast }) => {
               type="button"
               onClick={() => { setSubTab(id as any); setPage(1); }}
               className={subTab === id ? 'slv-admin-btn-maroon' : 'slv-admin-btn-outline'}
-              style={{ padding: '9px 14px' }}
+              style={{ padding: '7px 11px', fontSize: '12px' }}
             >
-              <Icon size={15} /> {label}
+              <Icon size={14} /> {label}
             </button>
           ))}
         </div>
@@ -692,6 +692,7 @@ export const WithdrawalsSection: React.FC<SectionProps> = ({ onToast }) => {
             )
           }
           className="slv-admin-btn-outline"
+          style={{ padding: '7px 11px', fontSize: '12px' }}
         >
           <Download size={14} /> Export CSV
         </button>
@@ -699,7 +700,7 @@ export const WithdrawalsSection: React.FC<SectionProps> = ({ onToast }) => {
 
       {/* Filters + Table Card */}
       <div className="slv-admin-card">
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '10px' }}>
+        <div className="slv-one-line-row" style={{ gap: '6px', marginBottom: '10px' }}>
           {[
             { id: 'all', label: 'All Dates' },
             { id: 'today', label: 'Today' },
@@ -712,15 +713,15 @@ export const WithdrawalsSection: React.FC<SectionProps> = ({ onToast }) => {
               type="button"
               onClick={() => { setDateQuick(p.id as any); setPage(1); }}
               className={dateQuick === p.id ? 'slv-admin-btn-maroon' : 'slv-admin-btn-outline'}
-              style={{ padding: '5px 12px', fontSize: '12px', borderRadius: '9999px' }}
+              style={{ padding: '5px 11px', fontSize: '11.5px', borderRadius: '9999px' }}
             >
               {p.label}
             </button>
           ))}
         </div>
 
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '12px' }}>
-          <div style={{ position: 'relative', flex: 1, minWidth: '220px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '12px' }}>
+          <div style={{ position: 'relative', width: '100%' }}>
             <Search size={14} style={{ position: 'absolute', left: '10px', top: '10px', color: '#7b604d' }} />
             <input
               type="text"
@@ -731,15 +732,17 @@ export const WithdrawalsSection: React.FC<SectionProps> = ({ onToast }) => {
               style={{ width: '100%', paddingLeft: '30px' }}
             />
           </div>
-          <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className="slv-admin-select">
-            <option value="All">All Statuses</option>
-            <option value="Pending">Pending</option>
-            <option value="Success">Paid / Approved</option>
-            <option value="Rejected">Rejected</option>
-          </select>
-          <button type="button" onClick={load} className="slv-admin-btn-maroon">
-            <Filter size={14} /> Apply Filter
-          </button>
+          <div className="slv-one-line-row" style={{ gap: '8px' }}>
+            <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className="slv-admin-select" style={{ padding: '7px 10px', fontSize: '12px' }}>
+              <option value="All">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="Success">Paid / Approved</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+            <button type="button" onClick={load} className="slv-admin-btn-maroon" style={{ padding: '7px 12px', fontSize: '12px' }}>
+              <Filter size={13} /> Apply Filter
+            </button>
+          </div>
         </div>
 
         <div className="slv-admin-table-wrap">

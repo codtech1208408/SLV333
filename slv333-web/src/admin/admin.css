@@ -371,6 +371,67 @@
   white-space: nowrap;
 }
 
+.slv-kpi-row-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.slv-kpi-row-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.slv-kpi-row-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.slv-kpi-compact {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.slv-kpi-compact-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .slv-kpi-row-3,
+  .slv-kpi-row-4,
+  .slv-kpi-row-2 {
+    gap: 6px;
+  }
+  .slv-kpi-compact {
+    padding: 8px 7px !important;
+    gap: 6px;
+    border-radius: 12px !important;
+  }
+  .slv-kpi-compact-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+  }
+  .slv-kpi-compact-label {
+    font-size: 9.5px !important;
+    line-height: 1.15;
+  }
+  .slv-kpi-compact-val {
+    font-size: 15px !important;
+    line-height: 1.1;
+  }
+}
+
 @media print {
   .slv-admin-sidebar,
   .slv-admin-topbar,

@@ -314,42 +314,42 @@ export const UsersSection: React.FC<SectionProps> = ({ onToast }) => {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-      {/* Top 3 KPI Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '12px' }}>
-        <div className="slv-admin-card" style={{ background: '#fff8eb', display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: '#fde68a', color: '#78350f', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <UsersIcon size={22} />
+      {/* Top 3 KPI Cards in ONE row */}
+      <div className="slv-kpi-row-3">
+        <div className="slv-admin-card slv-kpi-compact" style={{ background: '#fff8eb' }}>
+          <div className="slv-kpi-compact-icon" style={{ background: '#fde68a', color: '#78350f' }}>
+            <UsersIcon size={17} />
           </div>
-          <div>
-            <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#7b604d' }}>Total Users</div>
-            <div style={{ fontSize: '24px', fontWeight: 900, color: '#3d0808', lineHeight: 1.1 }}>{users.length}</div>
-          </div>
-        </div>
-
-        <div className="slv-admin-card" style={{ background: '#f0fdf4', borderColor: '#bbf7d0', display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: '#dcfce7', color: '#166534', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <Calendar size={22} />
-          </div>
-          <div>
-            <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#166534' }}>Today Users</div>
-            <div style={{ fontSize: '24px', fontWeight: 900, color: '#15803d', lineHeight: 1.1 }}>{todayUsersCount}</div>
+          <div style={{ minWidth: 0 }}>
+            <div className="slv-kpi-compact-label" style={{ fontSize: '11px', fontWeight: 700, color: '#7b604d' }}>Total Users</div>
+            <div className="slv-kpi-compact-val" style={{ fontSize: '22px', fontWeight: 900, color: '#3d0808' }}>{users.length}</div>
           </div>
         </div>
 
-        <div className="slv-admin-card" style={{ background: '#fff1f2', borderColor: '#fecdd3', display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: '#ffe4e6', color: '#9f1239', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <Calendar size={22} />
+        <div className="slv-admin-card slv-kpi-compact" style={{ background: '#f0fdf4', borderColor: '#bbf7d0' }}>
+          <div className="slv-kpi-compact-icon" style={{ background: '#dcfce7', color: '#166534' }}>
+            <Calendar size={17} />
           </div>
-          <div style={{ flex: 1 }}>
-            <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#9f1239' }}>Date-wise Users</div>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px' }}>
-              <span style={{ fontSize: '22px', fontWeight: 900, color: '#881337', lineHeight: 1.1 }}>{dateWiseUsersCount}</span>
+          <div style={{ minWidth: 0 }}>
+            <div className="slv-kpi-compact-label" style={{ fontSize: '11px', fontWeight: 700, color: '#166534' }}>Today Users</div>
+            <div className="slv-kpi-compact-val" style={{ fontSize: '22px', fontWeight: 900, color: '#15803d' }}>{todayUsersCount}</div>
+          </div>
+        </div>
+
+        <div className="slv-admin-card slv-kpi-compact" style={{ background: '#fff1f2', borderColor: '#fecdd3' }}>
+          <div className="slv-kpi-compact-icon" style={{ background: '#ffe4e6', color: '#9f1239' }}>
+            <Calendar size={17} />
+          </div>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div className="slv-kpi-compact-label" style={{ fontSize: '11px', fontWeight: 700, color: '#9f1239' }}>Date-wise</div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '4px', flexWrap: 'wrap' }}>
+              <span className="slv-kpi-compact-val" style={{ fontSize: '20px', fontWeight: 900, color: '#881337' }}>{dateWiseUsersCount}</span>
               <input
                 type="date"
                 value={selectedDate}
                 onChange={(e) => setSelectedDate(e.target.value)}
                 className="slv-admin-input"
-                style={{ padding: '3px 6px', fontSize: '11px' }}
+                style={{ padding: '2px 4px', fontSize: '10px', maxWidth: '94px' }}
               />
             </div>
           </div>
@@ -1175,42 +1175,42 @@ export const BidsSection: React.FC<SectionProps> = ({ onToast }) => {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-      {/* Top 3 KPI Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
-        <div className="slv-admin-card" style={{ background: '#fff8eb', display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: '#fde68a', color: '#78350f', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <Layers size={22} />
+      {/* Top 3 KPI Cards in ONE row */}
+      <div className="slv-kpi-row-3">
+        <div className="slv-admin-card slv-kpi-compact" style={{ background: '#fff8eb' }}>
+          <div className="slv-kpi-compact-icon" style={{ background: '#fde68a', color: '#78350f' }}>
+            <Layers size={17} />
           </div>
-          <div>
-            <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#7b604d' }}>Total Bids</div>
-            <div style={{ fontSize: '24px', fontWeight: 900, color: '#3d0808', lineHeight: 1.1 }}>{totalBids}</div>
-          </div>
-        </div>
-
-        <div className="slv-admin-card" style={{ background: '#f0fdf4', borderColor: '#bbf7d0', display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: '#dcfce7', color: '#166534', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <Trophy size={22} />
-          </div>
-          <div>
-            <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#166534' }}>Win Bids</div>
-            <div style={{ fontSize: '24px', fontWeight: 900, color: '#15803d', lineHeight: 1.1 }}>{winBids}</div>
+          <div style={{ minWidth: 0 }}>
+            <div className="slv-kpi-compact-label" style={{ fontSize: '11px', fontWeight: 700, color: '#7b604d' }}>Total Bids</div>
+            <div className="slv-kpi-compact-val" style={{ fontSize: '22px', fontWeight: 900, color: '#3d0808' }}>{totalBids}</div>
           </div>
         </div>
 
-        <div className="slv-admin-card" style={{ background: '#fff1f2', borderColor: '#fecdd3', display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: '#ffe4e6', color: '#991b1b', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <XCircle size={22} />
+        <div className="slv-admin-card slv-kpi-compact" style={{ background: '#f0fdf4', borderColor: '#bbf7d0' }}>
+          <div className="slv-kpi-compact-icon" style={{ background: '#dcfce7', color: '#166534' }}>
+            <Trophy size={17} />
           </div>
-          <div>
-            <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#991b1b' }}>Loss Bids</div>
-            <div style={{ fontSize: '24px', fontWeight: 900, color: '#991b1b', lineHeight: 1.1 }}>{lossBids}</div>
+          <div style={{ minWidth: 0 }}>
+            <div className="slv-kpi-compact-label" style={{ fontSize: '11px', fontWeight: 700, color: '#166534' }}>Win Bids</div>
+            <div className="slv-kpi-compact-val" style={{ fontSize: '22px', fontWeight: 900, color: '#15803d' }}>{winBids}</div>
+          </div>
+        </div>
+
+        <div className="slv-admin-card slv-kpi-compact" style={{ background: '#fff1f2', borderColor: '#fecdd3' }}>
+          <div className="slv-kpi-compact-icon" style={{ background: '#ffe4e6', color: '#991b1b' }}>
+            <XCircle size={17} />
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <div className="slv-kpi-compact-label" style={{ fontSize: '11px', fontWeight: 700, color: '#991b1b' }}>Loss Bids</div>
+            <div className="slv-kpi-compact-val" style={{ fontSize: '22px', fontWeight: 900, color: '#991b1b' }}>{lossBids}</div>
           </div>
         </div>
       </div>
 
-      {/* 3 Sub-Tabs */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+      {/* 3 Sub-Tabs + Export in ONE row */}
+      <div className="slv-one-line-row" style={{ justifyContent: 'space-between' }}>
+        <div className="slv-one-line-row" style={{ gap: '6px' }}>
           {[
             { id: 'info', label: 'Information', Icon: Info },
             { id: 'datewise', label: 'Date-wise History', Icon: TrendingUp },
@@ -1221,9 +1221,9 @@ export const BidsSection: React.FC<SectionProps> = ({ onToast }) => {
               type="button"
               onClick={() => setSubTab(id as any)}
               className={subTab === id ? 'slv-admin-btn-maroon' : 'slv-admin-btn-outline'}
-              style={{ padding: '9px 14px' }}
+              style={{ padding: '7px 11px', fontSize: '12px' }}
             >
-              <Icon size={15} /> {label}
+              <Icon size={14} /> {label}
             </button>
           ))}
         </div>
@@ -1248,6 +1248,7 @@ export const BidsSection: React.FC<SectionProps> = ({ onToast }) => {
             )
           }
           className="slv-admin-btn-outline"
+          style={{ padding: '7px 11px', fontSize: '12px' }}
         >
           <Download size={14} /> Export CSV
         </button>
@@ -1268,7 +1269,7 @@ export const BidsSection: React.FC<SectionProps> = ({ onToast }) => {
 
       {/* Main Bids History Card */}
       <div className="slv-admin-card">
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '12px' }}>
+        <div className="slv-one-line-row" style={{ gap: '6px', marginBottom: '12px' }}>
           {[
             { id: 'all', label: 'All Dates' },
             { id: 'today', label: 'Today' },
@@ -1282,7 +1283,7 @@ export const BidsSection: React.FC<SectionProps> = ({ onToast }) => {
               type="button"
               onClick={() => { setDateFilter(p.id as any); setPage(1); }}
               className={dateFilter === p.id ? 'slv-admin-btn-maroon' : 'slv-admin-btn-outline'}
-              style={{ padding: '6px 12px', fontSize: '12px', borderRadius: '9999px' }}
+              style={{ padding: '6px 11px', fontSize: '11.5px', borderRadius: '9999px' }}
             >
               {p.label}
             </button>
@@ -1436,18 +1437,23 @@ export const BidsSection: React.FC<SectionProps> = ({ onToast }) => {
  * ========================================================================== */
 export const RevenueSection: React.FC<SectionProps> = ({ onToast }) => {
   const [range, setRange] = useState('all');
+  const [customFrom, setCustomFrom] = useState('');
+  const [customTo, setCustomTo] = useState('');
   const [subTab, setSubTab] = useState<'overview' | 'history'>('history');
   const [chartMetric, setChartMetric] = useState<'bids' | 'deposits' | 'payouts'>('bids');
   const [search, setSearch] = useState('');
+  const [dateRange, setDateRange] = useState<'all' | 'today' | '7d' | '30d'>('all');
   const [txType, setTxType] = useState('All');
+  const [method, setMethod] = useState('All');
   const [status, setStatus] = useState('All');
+  const [page, setPage] = useState(1);
   const [data, setData] = useState<any>(null);
   const [txs, setTxs] = useState<any[]>([]);
 
   const load = async () => {
     try {
       const [revRes, coinsRes] = await Promise.all([
-        fetchAdminRevenueApi(range),
+        fetchAdminRevenueApi(range, customFrom, customTo),
         fetchAdminCoinsApi('', 'All'),
       ]);
       setData(revRes);
@@ -1458,16 +1464,37 @@ export const RevenueSection: React.FC<SectionProps> = ({ onToast }) => {
   };
 
   useEffect(() => {
-    load();
+    if (range !== 'custom') load();
   }, [range]);
 
   const sum = data?.summary || {};
-  const series: any[] = data?.series || [];
+  const rawSeries: any[] = data?.series || [];
+
+  // Pad to at least 7 days so the Revenue Trend chart always draws a smooth curve
+  const seriesMap = new Map(rawSeries.map((d) => [d.date, d]));
+  const paddedSeries: any[] = [];
+  for (let i = 6; i >= 0; i--) {
+    const dt = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
+    paddedSeries.push(seriesMap.get(dt) || { date: dt, bids: 0, deposits: 0, payouts: 0 });
+  }
+  const series = rawSeries.length >= 7 ? rawSeries : paddedSeries;
+
   const maxVal = Math.max(100, ...series.map((d) => Number(d[chartMetric] || 0)));
 
+  const now = Date.now();
   const filteredTxs = txs.filter((t) => {
     if (txType !== 'All' && t.category !== txType) return false;
     if (status !== 'All' && t.status !== status) return false;
+    if (method !== 'All') {
+      const hayM = `${t.title} ${t.subtitle} ${t.referenceNo}`.toLowerCase();
+      if (!hayM.includes(method.toLowerCase())) return false;
+    }
+    if (dateRange !== 'all' && t.createdAt) {
+      const ageMs = now - new Date(t.createdAt).getTime();
+      if (dateRange === 'today' && ageMs > 24 * 3600 * 1000) return false;
+      if (dateRange === '7d' && ageMs > 7 * 86400000) return false;
+      if (dateRange === '30d' && ageMs > 30 * 86400000) return false;
+    }
     if (search.trim()) {
       const q = search.trim().toLowerCase();
       const hay = `${t.referenceNo} ${t.title} ${t.userId?.fullName || ''} ${t.userId?.phone || ''}`.toLowerCase();
@@ -1476,75 +1503,144 @@ export const RevenueSection: React.FC<SectionProps> = ({ onToast }) => {
     return true;
   });
 
-  // Build SVG polyline points for Revenue Trend
+  const pageSize = 10;
+  const totalPages = Math.max(1, Math.ceil(filteredTxs.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const pagedTxs = filteredTxs.slice((safePage - 1) * pageSize, safePage * pageSize);
+
+  // Smooth SVG Bezier curve for Revenue Trend
   const chartW = 640;
-  const chartH = 150;
+  const chartH = 165;
+  const padL = 48;
+  const padR = 24;
+  const padT = 26;
+  const padB = 24;
   const pts = series.map((d, i) => {
-    const x = series.length <= 1 ? chartW / 2 : 24 + (i / (series.length - 1)) * (chartW - 48);
-    const y = chartH - 20 - (Number(d[chartMetric] || 0) / maxVal) * (chartH - 40);
+    const x = padL + (i / Math.max(1, series.length - 1)) * (chartW - padL - padR);
+    const y = chartH - padB - (Number(d[chartMetric] || 0) / maxVal) * (chartH - padT - padB);
     return { x, y, val: Number(d[chartMetric] || 0), date: d.date };
   });
-  const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
-  const areaPath = pts.length ? `${linePath} L ${pts[pts.length - 1].x} ${chartH - 15} L ${pts[0].x} ${chartH - 15} Z` : '';
+
+  let smoothPath = '';
+  if (pts.length > 0) {
+    smoothPath = `M ${pts[0].x} ${pts[0].y}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const cx = (pts[i].x + pts[i + 1].x) / 2;
+      smoothPath += ` C ${cx} ${pts[i].y}, ${cx} ${pts[i + 1].y}, ${pts[i + 1].x} ${pts[i + 1].y}`;
+    }
+  }
+  const areaPath = pts.length
+    ? `${smoothPath} L ${pts[pts.length - 1].x} ${chartH - padB} L ${pts[0].x} ${chartH - padB} Z`
+    : '';
+  const peakPt = pts.reduce((best, p) => (p.val > best.val ? p : best), pts[0] || { x: 0, y: 0, val: 0, date: '' });
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-      {/* Range Pills */}
-      <div className="slv-admin-card" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-          {['all', 'daily', 'weekly', 'monthly', 'yearly'].map((r) => (
+      {/* Range Pills in ONE row + Custom */}
+      <div className="slv-admin-card" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        <div className="slv-one-line-row" style={{ justifyContent: 'space-between' }}>
+          <div className="slv-one-line-row" style={{ gap: '6px' }}>
+            {[
+              { id: 'all', label: 'All Time' },
+              { id: 'daily', label: 'Daily' },
+              { id: 'weekly', label: 'Weekly' },
+              { id: 'monthly', label: 'Monthly' },
+              { id: 'yearly', label: 'Yearly' },
+              { id: 'custom', label: 'Custom' },
+            ].map((r) => (
+              <button
+                key={r.id}
+                type="button"
+                onClick={() => setRange(r.id)}
+                className={range === r.id ? 'slv-admin-btn-maroon' : 'slv-admin-btn-outline'}
+                style={{ borderRadius: '9999px', padding: '6px 11px', fontSize: '11.5px' }}
+              >
+                {r.id === 'custom' && <Calendar size={12} />} {r.label}
+              </button>
+            ))}
+          </div>
+          <div className="slv-one-line-row no-print" style={{ gap: '6px' }}>
             <button
-              key={r}
               type="button"
-              onClick={() => setRange(r)}
-              className={range === r ? 'slv-admin-btn-maroon' : 'slv-admin-btn-outline'}
-              style={{ textTransform: 'capitalize', borderRadius: '9999px' }}
+              onClick={() =>
+                exportRowsToCsv(
+                  'slv333-revenue-history.csv',
+                  ['Date', 'BidsVolume', 'Deposits', 'WinningPayouts'],
+                  series.map((s: any) => [s.date, s.bids, s.deposits, s.payouts])
+                )
+              }
+              className="slv-admin-btn-outline"
+              style={{ padding: '6px 10px', fontSize: '11.5px' }}
             >
-              {r === 'all' ? 'All Time' : r}
+              <Download size={13} /> CSV
             </button>
-          ))}
+            <button type="button" onClick={() => window.print()} className="slv-admin-btn-outline" style={{ padding: '6px 10px', fontSize: '11.5px' }}>
+              <Printer size={13} /> PDF
+            </button>
+          </div>
         </div>
-        <div style={{ display: 'flex', gap: '8px' }} className="no-print">
-          <button
-            type="button"
-            onClick={() =>
-              exportRowsToCsv(
-                'slv333-revenue-history.csv',
-                ['Date', 'BidsVolume', 'Deposits', 'WinningPayouts'],
-                series.map((s: any) => [s.date, s.bids, s.deposits, s.payouts])
-              )
-            }
-            className="slv-admin-btn-outline"
-          >
-            <Download size={14} /> Export CSV
-          </button>
-          <button type="button" onClick={() => window.print()} className="slv-admin-btn-outline">
-            <Printer size={14} /> Print PDF
-          </button>
+
+        {range === 'custom' && (
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+            <input type="date" value={customFrom} onChange={(e) => setCustomFrom(e.target.value)} className="slv-admin-input" />
+            <input type="date" value={customTo} onChange={(e) => setCustomTo(e.target.value)} className="slv-admin-input" />
+            <button type="button" onClick={load} className="slv-admin-btn-gold">Apply Custom</button>
+          </div>
+        )}
+      </div>
+
+      {/* 5 KPI Cards: 3 in first row, 2 in second row, with symbols */}
+      <div className="slv-kpi-row-3">
+        <div className="slv-admin-card slv-kpi-compact" style={{ background: '#fff8eb' }}>
+          <div className="slv-kpi-compact-icon" style={{ background: '#fde68a', color: '#78350f' }}>
+            <GoldCoinArt variant="single" size={22} />
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <div className="slv-kpi-compact-label" style={{ fontSize: '11px', fontWeight: 700, color: '#7b604d' }}>Total Gross Revenue</div>
+            <div className="slv-kpi-compact-val" style={{ fontSize: '20px', fontWeight: 900, color: '#3d0808' }}>{fmtCurrency(sum.grossRevenue)}</div>
+          </div>
+        </div>
+
+        <div className="slv-admin-card slv-kpi-compact" style={{ background: '#f0fdf4', borderColor: '#bbf7d0' }}>
+          <div className="slv-kpi-compact-icon" style={{ background: '#dcfce7', color: '#166534' }}>
+            <Wallet size={18} />
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <div className="slv-kpi-compact-label" style={{ fontSize: '11px', fontWeight: 700, color: '#166534' }}>Total Deposits</div>
+            <div className="slv-kpi-compact-val" style={{ fontSize: '20px', fontWeight: 900, color: '#15803d' }}>{fmtCurrency(sum.totalDeposits)}</div>
+          </div>
+        </div>
+
+        <div className="slv-admin-card slv-kpi-compact" style={{ background: '#eff6ff', borderColor: '#bfdbfe' }}>
+          <div className="slv-kpi-compact-icon" style={{ background: '#dbeafe', color: '#1e40af' }}>
+            <Trophy size={18} />
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <div className="slv-kpi-compact-label" style={{ fontSize: '11px', fontWeight: 700, color: '#1e40af' }}>Winning Payouts</div>
+            <div className="slv-kpi-compact-val" style={{ fontSize: '20px', fontWeight: 900, color: '#1d4ed8' }}>{fmtCurrency(sum.totalWinningPayouts)}</div>
+          </div>
         </div>
       </div>
 
-      {/* 5 KPI Cards */}
-      <div className="slv-admin-kpi-grid">
-        <div className="slv-admin-kpi" style={{ background: '#fff8eb' }}>
-          <span className="slv-admin-kpi-label">Total Gross Revenue</span>
-          <span className="slv-admin-kpi-val">{fmtCurrency(sum.grossRevenue)}</span>
+      <div className="slv-kpi-row-2">
+        <div className="slv-admin-card slv-kpi-compact" style={{ background: '#fff1f2', borderColor: '#fecdd3' }}>
+          <div className="slv-kpi-compact-icon" style={{ background: '#ffe4e6', color: '#991b1b' }}>
+            <ArrowUpCircle size={18} />
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <div className="slv-kpi-compact-label" style={{ fontSize: '11px', fontWeight: 700, color: '#991b1b' }}>Total Withdrawals</div>
+            <div className="slv-kpi-compact-val" style={{ fontSize: '20px', fontWeight: 900, color: '#991b1b' }}>{fmtCurrency(sum.totalWithdrawals)}</div>
+          </div>
         </div>
-        <div className="slv-admin-kpi" style={{ background: '#f0fdf4', borderColor: '#bbf7d0' }}>
-          <span className="slv-admin-kpi-label" style={{ color: '#166534' }}>Total Deposits</span>
-          <span className="slv-admin-kpi-val" style={{ color: '#15803d' }}>{fmtCurrency(sum.totalDeposits)}</span>
-        </div>
-        <div className="slv-admin-kpi" style={{ background: '#eff6ff', borderColor: '#bfdbfe' }}>
-          <span className="slv-admin-kpi-label" style={{ color: '#1e40af' }}>Winning Payouts</span>
-          <span className="slv-admin-kpi-val" style={{ color: '#1d4ed8' }}>{fmtCurrency(sum.totalWinningPayouts)}</span>
-        </div>
-        <div className="slv-admin-kpi" style={{ background: '#fff1f2', borderColor: '#fecdd3' }}>
-          <span className="slv-admin-kpi-label" style={{ color: '#991b1b' }}>Total Withdrawals</span>
-          <span className="slv-admin-kpi-val" style={{ color: '#991b1b' }}>{fmtCurrency(sum.totalWithdrawals)}</span>
-        </div>
-        <div className="slv-admin-kpi" style={{ background: '#faf5ff', borderColor: '#e9d5ff' }}>
-          <span className="slv-admin-kpi-label" style={{ color: '#6b21a8' }}>Gateway Charges (Est 2%)</span>
-          <span className="slv-admin-kpi-val" style={{ color: '#6b21a8' }}>{fmtCurrency(sum.gatewayCharges)}</span>
+
+        <div className="slv-admin-card slv-kpi-compact" style={{ background: '#faf5ff', borderColor: '#e9d5ff' }}>
+          <div className="slv-kpi-compact-icon" style={{ background: '#f3e8ff', color: '#6b21a8' }}>
+            <Layers size={18} />
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <div className="slv-kpi-compact-label" style={{ fontSize: '11px', fontWeight: 700, color: '#6b21a8' }}>Gateway Charges (Est 2%)</div>
+            <div className="slv-kpi-compact-val" style={{ fontSize: '20px', fontWeight: 900, color: '#6b21a8' }}>{fmtCurrency(sum.gatewayCharges)}</div>
+          </div>
         </div>
       </div>
 
@@ -1554,7 +1650,7 @@ export const RevenueSection: React.FC<SectionProps> = ({ onToast }) => {
           <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#540909', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
             <TrendingUp size={17} /> Revenue Trend
           </h3>
-          <div style={{ display: 'flex', gap: '6px' }}>
+          <div className="slv-one-line-row" style={{ gap: '6px' }}>
             {[
               { id: 'bids', label: 'Revenue' },
               { id: 'deposits', label: 'Deposits' },
@@ -1573,34 +1669,50 @@ export const RevenueSection: React.FC<SectionProps> = ({ onToast }) => {
           </div>
         </div>
 
-        {pts.length === 0 ? (
-          <div style={{ fontSize: '13px', color: '#7b604d', padding: '16px 0' }}>No trend data for selected range.</div>
-        ) : (
-          <div style={{ width: '100%', overflowX: 'auto' }}>
-            <svg viewBox={`0 0 ${chartW} ${chartH + 22}`} style={{ width: '100%', minWidth: '460px', height: '185px' }}>
-              <defs>
-                <linearGradient id="revAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#8f1111" stopOpacity="0.28" />
-                  <stop offset="100%" stopColor="#8f1111" stopOpacity="0.02" />
-                </linearGradient>
-              </defs>
-              <path d={areaPath} fill="url(#revAreaGrad)" />
-              <path d={linePath} fill="none" stroke="#8f1111" strokeWidth="2.5" />
-              {pts.map((p) => (
-                <g key={p.date}>
-                  <circle cx={p.x} cy={p.y} r="4.5" fill="#8f1111" stroke="#fffdf7" strokeWidth="1.5" />
-                  <text x={p.x} y={chartH + 10} textAnchor="middle" fontSize="10" fill="#7b604d">
-                    {p.date.slice(5)}
+        <div style={{ width: '100%', overflowX: 'auto' }}>
+          <svg viewBox={`0 0 ${chartW} ${chartH + 14}`} style={{ width: '100%', minWidth: '420px', height: '190px' }}>
+            <defs>
+              <linearGradient id="revAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#b91c1c" stopOpacity="0.28" />
+                <stop offset="100%" stopColor="#b91c1c" stopOpacity="0.02" />
+              </linearGradient>
+            </defs>
+            {[0, 0.25, 0.5, 0.75, 1].map((frac) => {
+              const gy = chartH - padB - frac * (chartH - padT - padB);
+              const labelVal = Math.round(maxVal * frac);
+              return (
+                <g key={frac}>
+                  <line x1={padL} y1={gy} x2={chartW - padR} y2={gy} stroke="#ebd3aa" strokeDasharray="3 3" strokeWidth="1" />
+                  <text x={padL - 6} y={gy + 3} textAnchor="end" fontSize="9.5" fill="#7b604d">
+                    ₹{labelVal.toLocaleString('en-IN')}
                   </text>
                 </g>
-              ))}
-            </svg>
-          </div>
-        )}
+              );
+            })}
+            <path d={areaPath} fill="url(#revAreaGrad)" />
+            <path d={smoothPath} fill="none" stroke="#991b1b" strokeWidth="2.5" />
+            {pts.map((p) => (
+              <g key={p.date}>
+                <circle cx={p.x} cy={p.y} r="4.5" fill="#991b1b" stroke="#fffdf7" strokeWidth="1.5" />
+                <text x={p.x} y={chartH - 4} textAnchor="middle" fontSize="9.5" fill="#7b604d">
+                  {p.date.slice(5)}
+                </text>
+              </g>
+            ))}
+            {peakPt && peakPt.val > 0 && (
+              <g transform={`translate(${Math.min(chartW - 60, Math.max(padL + 20, peakPt.x))}, ${Math.max(18, peakPt.y - 16)})`}>
+                <rect x="-28" y="-12" width="56" height="18" rx="6" fill="#590707" />
+                <text x="0" y="0" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#ffe484">
+                  {fmtCurrency(peakPt.val)}
+                </text>
+              </g>
+            )}
+          </svg>
+        </div>
       </div>
 
       {/* Sub-tabs: Revenue Overview vs Revenue History */}
-      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+      <div className="slv-one-line-row" style={{ gap: '8px' }}>
         <button
           type="button"
           onClick={() => setSubTab('overview')}
@@ -1631,35 +1743,64 @@ export const RevenueSection: React.FC<SectionProps> = ({ onToast }) => {
         </div>
       ) : (
         <div className="slv-admin-card">
-          <div style={{ marginBottom: '10px' }}>
-            <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#540909' }}>Revenue History</h3>
-            <p style={{ fontSize: '12px', color: '#7b604d' }}>
-              Complete record of all revenue transactions (deposits, payouts, withdrawals &amp; gateway fees).
-            </p>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
+            <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: '#faecd2', color: '#540909', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <Wallet size={18} />
+            </div>
+            <div>
+              <h3 style={{ fontSize: '15.5px', fontWeight: 800, color: '#540909', lineHeight: 1.15 }}>Revenue History</h3>
+              <p style={{ fontSize: '12px', color: '#7b604d' }}>
+                Complete record of all revenue transactions (deposits, payouts, withdrawals &amp; gateway fees).
+              </p>
+            </div>
           </div>
 
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '12px' }}>
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by Transaction ID, User, Mobile..."
-              className="slv-admin-input"
-              style={{ flex: 1, minWidth: '210px' }}
-            />
-            <select value={txType} onChange={(e) => setTxType(e.target.value)} className="slv-admin-select">
-              <option value="All">All Types</option>
-              <option value="Deposits">Deposit</option>
-              <option value="Withdrawals">Withdrawal</option>
-              <option value="Game Bets">Game Bet</option>
-              <option value="Rewards">Payout / Reward</option>
-            </select>
-            <select value={status} onChange={(e) => setStatus(e.target.value)} className="slv-admin-select">
-              <option value="All">All Status</option>
-              <option value="Success">Success</option>
-              <option value="Pending">Pending</option>
-              <option value="Failed">Failed</option>
-            </select>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '12px' }}>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <div style={{ position: 'relative', flex: 1, minWidth: '200px' }}>
+                <Search size={14} style={{ position: 'absolute', left: '10px', top: '10px', color: '#7b604d' }} />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+                  placeholder="Search by Transaction ID, User, Mobile..."
+                  className="slv-admin-input"
+                  style={{ width: '100%', paddingLeft: '30px' }}
+                />
+              </div>
+              <select value={dateRange} onChange={(e) => { setDateRange(e.target.value as any); setPage(1); }} className="slv-admin-select">
+                <option value="all">Select Date Range</option>
+                <option value="today">Today</option>
+                <option value="7d">Last 7 Days</option>
+                <option value="30d">Last 30 Days</option>
+              </select>
+            </div>
+
+            <div className="slv-one-line-row" style={{ gap: '6px' }}>
+              <select value={txType} onChange={(e) => { setTxType(e.target.value); setPage(1); }} className="slv-admin-select" style={{ padding: '7px 10px', fontSize: '12px' }}>
+                <option value="All">All Types</option>
+                <option value="Deposits">Deposit</option>
+                <option value="Withdrawals">Withdrawal</option>
+                <option value="Game Bets">Game Bet</option>
+                <option value="Rewards">Payout / Reward</option>
+              </select>
+              <select value={method} onChange={(e) => { setMethod(e.target.value); setPage(1); }} className="slv-admin-select" style={{ padding: '7px 10px', fontSize: '12px' }}>
+                <option value="All">All Methods</option>
+                <option value="Razorpay">Razorpay</option>
+                <option value="Admin">Admin</option>
+                <option value="Bank">Bank Transfer</option>
+                <option value="Bid">Game Bid</option>
+              </select>
+              <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className="slv-admin-select" style={{ padding: '7px 10px', fontSize: '12px' }}>
+                <option value="All">All Status</option>
+                <option value="Success">Success</option>
+                <option value="Pending">Pending</option>
+                <option value="Failed">Failed</option>
+              </select>
+              <button type="button" onClick={load} className="slv-admin-btn-maroon" style={{ padding: '7px 12px', fontSize: '12px' }}>
+                <Filter size={13} /> Apply Filter
+              </button>
+            </div>
           </div>
 
           <div className="slv-admin-table-wrap">
@@ -1676,24 +1817,44 @@ export const RevenueSection: React.FC<SectionProps> = ({ onToast }) => {
                 </tr>
               </thead>
               <tbody>
-                {filteredTxs.slice(0, 25).map((t, idx) => (
-                  <tr key={t._id}>
-                    <td style={{ fontWeight: 700 }}>{idx + 1}</td>
-                    <td>
-                      <div style={{ fontWeight: 700 }}>{t.userId?.fullName || 'System'}</div>
-                      <div style={{ fontSize: '11px', color: '#7b604d' }}>Txn ID: {t.referenceNo}</div>
-                    </td>
-                    <td>{statusBadge(t.category)}</td>
-                    <td style={{ fontWeight: 800, color: t.isCredit ? '#166534' : '#991b1b' }}>
-                      {t.isCredit ? '+' : '-'}{fmtCurrency(t.amount)}
-                    </td>
-                    <td>{t.title}</td>
-                    <td>{statusBadge(t.status)}</td>
-                    <td style={{ whiteSpace: 'nowrap' }}>{fmtDate(t.createdAt)}</td>
+                {pagedTxs.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} style={{ textAlign: 'center', color: '#7b604d' }}>No revenue transactions found.</td>
                   </tr>
-                ))}
+                ) : (
+                  pagedTxs.map((t, idx) => (
+                    <tr key={t._id}>
+                      <td style={{ fontWeight: 700 }}>{(safePage - 1) * pageSize + idx + 1}</td>
+                      <td>
+                        <div style={{ fontWeight: 700 }}>{t.userId?.fullName || 'System'}</div>
+                        <div style={{ fontSize: '11px', color: '#7b604d' }}>Txn ID: {t.referenceNo}</div>
+                      </td>
+                      <td>{statusBadge(t.category)}</td>
+                      <td style={{ fontWeight: 800, color: t.isCredit ? '#166534' : '#991b1b' }}>
+                        {t.isCredit ? '+' : '-'}{fmtCurrency(t.amount)}
+                      </td>
+                      <td>{t.title}</td>
+                      <td>{statusBadge(t.status)}</td>
+                      <td style={{ whiteSpace: 'nowrap' }}>{fmtDate(t.createdAt)}</td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px', fontSize: '12px', color: '#7b604d' }}>
+            <span>
+              Showing {filteredTxs.length === 0 ? 0 : (safePage - 1) * pageSize + 1} to{' '}
+              {Math.min(safePage * pageSize, filteredTxs.length)} of {filteredTxs.length} Transactions
+            </span>
+            <div style={{ display: 'flex', gap: '4px' }}>
+              <button type="button" disabled={safePage <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="slv-admin-btn-outline" style={{ padding: '4px 10px' }}>&lt;</button>
+              {Array.from({ length: Math.min(5, totalPages) }, (_, i) => i + 1).map((n) => (
+                <button key={n} type="button" onClick={() => setPage(n)} className={safePage === n ? 'slv-admin-btn-maroon' : 'slv-admin-btn-outline'} style={{ padding: '4px 10px' }}>{n}</button>
+              ))}
+              <button type="button" disabled={safePage >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))} className="slv-admin-btn-outline" style={{ padding: '4px 10px' }}>&gt;</button>
+            </div>
           </div>
         </div>
       )}
