@@ -115,24 +115,11 @@ export const AdminAuth: React.FC<AdminAuthProps> = ({ onSuccess }) => {
         }}
       >
         <div style={{ textAlign: 'center', marginBottom: '18px' }}>
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              background: '#4d0606',
-              borderRadius: '16px',
-              padding: '8px 18px',
-              marginBottom: '10px',
-              border: '1px solid rgba(255,208,70,0.4)',
-            }}
-          >
-            <img
-              src="/slv333-logo.png"
-              alt="SLV333 Crown Logo"
-              style={{ width: '88px', borderRadius: '10px' }}
-            />
-          </div>
+          <img
+            src="/slv333-logo-clean.png"
+            alt="SLV333 Crown Logo"
+            style={{ width: '132px', height: 'auto', margin: '0 auto 10px' }}
+          />
           <div>
             <div
               style={{

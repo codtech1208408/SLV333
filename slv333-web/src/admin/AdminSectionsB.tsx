@@ -712,7 +712,7 @@ export const SettingsSection: React.FC<SectionProps> = ({ onToast }) => {
       <form onSubmit={saveAll} className="slv-admin-card" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <img src="/slv333-logo.png" alt="SLV333" style={{ width: '48px' }} />
+            <img src="/slv333-logo-clean.png" alt="SLV333" style={{ width: '62px', height: 'auto' }} />
             <div>
               <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#540909' }}>Platform &amp; Compliance Settings</h3>
               <p style={{ fontSize: '12px', color: '#7b604d' }}>

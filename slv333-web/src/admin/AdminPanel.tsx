@@ -140,7 +140,7 @@ export const AdminPanel: React.FC = () => {
       {/* Sidebar */}
       <aside className={`slv-admin-sidebar ${drawerOpen ? 'open' : ''}`}>
         <div className="slv-admin-brand">
-          <img src="/slv333-logo.png" alt="SLV333 Crown Logo" style={{ width: '54px' }} />
+          <img src="/slv333-logo-clean.png" alt="SLV333 Crown Logo" style={{ width: '64px', height: 'auto' }} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontWeight: 800, fontSize: '15px', color: '#ffe484', lineHeight: 1.1 }}>
               SLV333
