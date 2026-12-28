@@ -16,6 +16,12 @@ import {
   ArrowUpCircle,
   ArrowDownCircle,
   Gamepad2,
+  Coins,
+  ShoppingCart,
+  Bell,
+  Search,
+  Zap,
+  Crown,
 } from 'lucide-react';
 import type { AppRoute, TransactionItem } from '../types';
 import {
@@ -34,7 +40,15 @@ interface AppFundsPageProps {
   onToast: (msg: string) => void;
 }
 
-type FundsSubView = 'overview' | 'add' | 'withdraw' | 'bank';
+type FundsSubView = 'overview' | 'add' | 'withdraw' | 'bank' | 'buy-coins';
+
+const COIN_PACKAGES = [
+  { id: 'c100', coins: 100, label: '100 Gold Coins', price: 100 },
+  { id: 'c200', coins: 200, label: '200 Gold Coins', price: 200 },
+  { id: 'c500', coins: 500, label: '500 Gold Coins', price: 500 },
+  { id: 'c1000', coins: 1000, label: '1,000 Gold Coins', price: 1000 },
+  { id: 'c2000', coins: 2000, label: '2,000 Gold Coins', price: 2000 },
+];
 
 export const AppFundsPage: React.FC<AppFundsPageProps> = ({
   walletBalance,
@@ -60,11 +74,14 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
   const totalGameBets = sumByCat('Game Bets');
   const [subView, setSubView] = useState<FundsSubView>('overview');
   const [amount, setAmount] = useState('500');
-  const [coinsInput, setCoinsInput] = useState('100');
+  const [cartItems, setCartItems] = useState<Array<{ id: string; coins: number; price: number }>>([]);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [coinSearch, setCoinSearch] = useState('');
   const [paying, setPaying] = useState(false);
 
-  const handleRazorpayPay = async () => {
-    const num = Number(amount);
+  const handleRazorpayPay = async (overrideAmount?: number) => {
+    const num = Number(overrideAmount ?? amount);
     if (!num || num < 1) {
       onToast('Enter a valid amount (minimum ₹1)');
       return;
@@ -112,8 +129,10 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
             });
             if (verified.verified) {
               if (onAddFunds) onAddFunds(num, true);
+              if (overrideAmount) setCartItems([]);
+              setCartOpen(false);
               setSubView('overview');
-              onToast(`Payment verified (${verified.paymentId})! ₹${num} added.`);
+              onToast(`Payment verified (${verified.paymentId})! ₹${num} coins added to Wallet.`);
             }
           } catch (err) {
             onToast(err instanceof Error ? err.message : 'Payment verification failed.');
@@ -136,6 +155,366 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
   const [bankName, setBankName] = useState('State Bank of India');
   const [accountNo, setAccountNo] = useState('XXXX XXXX 4821');
   const [ifsc, setIfsc] = useState('SBIN0001234');
+
+  if (subView === 'buy-coins') {
+    const filteredPackages = COIN_PACKAGES.filter((p) =>
+      `${p.coins} ${p.label}`.toLowerCase().includes(coinSearch.toLowerCase())
+    );
+    const cartTotal = cartItems.reduce((acc, item) => acc + item.price, 0);
+
+    return (
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          zIndex: 110,
+          background: 'linear-gradient(180deg, #5c0707 0%, #3d0303 55%, #2b0202 100%)',
+          display: 'flex',
+          flexDirection: 'column',
+          overflow: 'hidden',
+        }}
+      >
+        {/* Top Bar */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '10px 12px',
+            background: '#4a0505',
+            borderBottom: '1px solid rgba(255, 208, 70, 0.25)',
+            flexShrink: 0,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <button
+              type="button"
+              onClick={() => setSubView('overview')}
+              aria-label="Back to Funds"
+              style={{ color: '#ffe484', display: 'inline-flex', padding: '4px' }}
+            >
+              <ArrowLeft size={20} />
+            </button>
+            <div
+              style={{
+                width: '28px',
+                height: '28px',
+                borderRadius: '9999px',
+                background: 'linear-gradient(180deg, #ffe169 0%, #e08d00 100%)',
+                color: '#5c0707',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Crown size={15} fill="#5c0707" />
+            </div>
+            <span style={{ fontWeight: 800, fontSize: '15.5px', color: '#ffffff' }}>
+              Buy Gold Coins
+            </span>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#ffe484' }}>
+            <button
+              type="button"
+              onClick={() => setSearchOpen((p) => !p)}
+              aria-label="Search coins"
+              style={{ display: 'inline-flex', padding: '4px' }}
+            >
+              <Search size={18} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setCartOpen((p) => !p)}
+              aria-label="View Cart"
+              style={{ position: 'relative', display: 'inline-flex', padding: '4px' }}
+            >
+              <ShoppingCart size={18} />
+              <span
+                style={{
+                  position: 'absolute',
+                  top: '-2px',
+                  right: '-4px',
+                  minWidth: '16px',
+                  height: '16px',
+                  borderRadius: '9999px',
+                  background: '#dc2626',
+                  color: '#ffffff',
+                  fontSize: '10px',
+                  fontWeight: 800,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  padding: '0 4px',
+                }}
+              >
+                {cartItems.length}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('notifications')}
+              aria-label="Notifications"
+              style={{ display: 'inline-flex', padding: '4px' }}
+            >
+              <Bell size={18} />
+            </button>
+          </div>
+        </div>
+
+        {/* Scrollable Content */}
+        <div
+          style={{
+            flex: 1,
+            overflowY: 'auto',
+            overflowX: 'hidden',
+            padding: '10px 12px 20px',
+            scrollbarWidth: 'none',
+          }}
+        >
+          {searchOpen && (
+            <div style={{ marginBottom: '10px' }}>
+              <input
+                className="app-input"
+                placeholder="Search coin pack (e.g. 500, 1000)..."
+                value={coinSearch}
+                onChange={(e) => setCoinSearch(e.target.value)}
+              />
+            </div>
+          )}
+
+          {cartOpen && (
+            <div className="app-cream-card" style={{ padding: '12px', marginBottom: '10px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                <strong style={{ fontSize: '13.5px', color: '#3d0808' }}>
+                  Cart ({cartItems.length} item{cartItems.length === 1 ? '' : 's'})
+                </strong>
+                {cartItems.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setCartItems([])}
+                    style={{ fontSize: '11px', color: '#b91c1c', fontWeight: 700 }}
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
+              {cartItems.length === 0 ? (
+                <div style={{ fontSize: '12px', color: '#7b604d' }}>
+                  Your cart is empty. Tap Add to Cart on any coin pack below.
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  disabled={paying}
+                  className="gold-gradient"
+                  onClick={() => handleRazorpayPay(cartTotal)}
+                  style={{
+                    width: '100%',
+                    padding: '9px',
+                    borderRadius: '10px',
+                    fontWeight: 800,
+                    fontSize: '13px',
+                  }}
+                >
+                  {paying ? 'Opening Razorpay...' : `Checkout ₹${cartTotal.toLocaleString('en-IN')}`}
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Hero Banner */}
+          <div
+            style={{
+              background: 'linear-gradient(135deg, #7f0c0c 0%, #4b0404 100%)',
+              border: '1px solid rgba(255, 208, 70, 0.35)',
+              borderRadius: '16px',
+              padding: '14px',
+              marginBottom: '10px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '10px',
+            }}
+          >
+            <div style={{ flex: 1 }}>
+              <div style={{ fontSize: '18px', fontWeight: 900, lineHeight: 1.15, color: '#ffe484', marginBottom: '6px' }}>
+                Buy Gold Coins &amp; Earn Rewards
+              </div>
+              <div style={{ fontSize: '11px', color: '#fde8c8', lineHeight: 1.4, marginBottom: '8px' }}>
+                For every gold coin you purchase, earn <strong style={{ color: '#ffd046' }}>1 reward coin</strong> instantly in your wallet.
+                <br />Each reward coin is worth <strong style={{ color: '#ffd046' }}>₹1</strong>.
+              </div>
+              <div
+                className="gold-gradient"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  padding: '4px 10px',
+                  borderRadius: '9999px',
+                  fontSize: '11px',
+                  fontWeight: 800,
+                }}
+              >
+                <Coins size={13} /> 1 Gold Coin = 1 Reward Coin = ₹1
+              </div>
+            </div>
+
+            <div
+              style={{
+                width: '72px',
+                height: '72px',
+                borderRadius: '50%',
+                background: 'radial-gradient(circle, #ffe47a 0%, #f59e0b 65%, #b45309 100%)',
+                border: '3px solid #fff3bd',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxShadow: '0 6px 20px rgba(255, 208, 70, 0.45)',
+                flexShrink: 0,
+              }}
+            >
+              <Crown size={34} color="#5c0707" fill="#5c0707" />
+            </div>
+          </div>
+
+          {/* 4 Feature Highlights */}
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(4, 1fr)',
+              gap: '4px',
+              background: 'rgba(0, 0, 0, 0.28)',
+              border: '1px solid rgba(255, 208, 70, 0.22)',
+              borderRadius: '12px',
+              padding: '8px 6px',
+              marginBottom: '12px',
+              fontSize: '9.5px',
+              fontWeight: 700,
+              color: '#fde8c8',
+            }}
+          >
+            {[
+              { label: 'Instant Delivery', Icon: Zap },
+              { label: 'Instant Rewards', Icon: Gift },
+              { label: 'Direct Wallet Credit', Icon: Wallet },
+              { label: '100% Secure Payment', Icon: ShieldCheck },
+            ].map(({ label, Icon }) => (
+              <div key={label} style={{ display: 'flex', alignItems: 'center', gap: '4px', justifyContent: 'center', textAlign: 'left' }}>
+                <Icon size={14} color="#ffd046" style={{ flexShrink: 0 }} />
+                <span style={{ lineHeight: 1.15 }}>{label}</span>
+              </div>
+            ))}
+          </div>
+
+          {/* Coin Package Cards */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
+            {filteredPackages.map((pkg) => (
+              <div
+                key={pkg.id}
+                className="app-cream-card"
+                style={{
+                  padding: '10px 12px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '10px',
+                }}
+              >
+                <div
+                  style={{
+                    width: '48px',
+                    height: '48px',
+                    borderRadius: '12px',
+                    background: 'radial-gradient(circle, #ffe885 0%, #f59e0b 80%)',
+                    border: '1.5px solid #d97706',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
+                  <Crown size={24} color="#750b0b" fill="#750b0b" />
+                </div>
+
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', marginBottom: '2px' }}>
+                    <div style={{ fontWeight: 900, fontSize: '14.5px', color: '#3d0808' }}>
+                      {pkg.label}
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                      <span
+                        style={{
+                          background: '#dcfce7',
+                          color: '#15803d',
+                          fontSize: '9.5px',
+                          fontWeight: 700,
+                          padding: '2px 7px',
+                          borderRadius: '9999px',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '2px',
+                        }}
+                      >
+                        <Zap size={9} /> Instant Delivery
+                      </span>
+                      <span style={{ fontWeight: 900, fontSize: '15px', color: '#3d0808' }}>
+                        ₹{pkg.price.toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div style={{ fontSize: '10.5px', color: '#b45309', fontWeight: 700, marginBottom: '7px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                    <Gift size={11} color="#dc2626" /> + {pkg.coins.toLocaleString('en-IN')} Reward Coins
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '7px' }}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCartItems((prev) => [...prev, { id: pkg.id, coins: pkg.coins, price: pkg.price }]);
+                        onToast(`Added ${pkg.label} to Cart`);
+                      }}
+                      style={{
+                        padding: '6px 8px',
+                        borderRadius: '8px',
+                        border: '1px solid #d6b680',
+                        background: '#fffdf8',
+                        color: '#3d0808',
+                        fontSize: '11.5px',
+                        fontWeight: 700,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '4px',
+                      }}
+                    >
+                      <ShoppingCart size={12} /> Add to Cart
+                    </button>
+                    <button
+                      type="button"
+                      disabled={paying}
+                      onClick={() => handleRazorpayPay(pkg.price)}
+                      style={{
+                        padding: '6px 8px',
+                        borderRadius: '8px',
+                        background: 'linear-gradient(180deg, #8f1111 0%, #5c0707 100%)',
+                        color: '#ffd046',
+                        fontSize: '11.5px',
+                        fontWeight: 800,
+                      }}
+                    >
+                      Buy Now
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (subView !== 'overview') {
     return (
@@ -197,7 +576,7 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
                 type="button"
                 disabled={paying}
                 className="gold-gradient"
-                onClick={handleRazorpayPay}
+                onClick={() => handleRazorpayPay()}
                 style={{
                   width: '100%',
                   padding: '12px',
@@ -394,71 +773,59 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
         </div>
       </div>
 
-      {/* Quick Add Coins Bar */}
+      {/* Buy Coins Button Card (replaces Add Coins bar) */}
       <div style={{ padding: '7px 12px 0' }}>
-        <div
+        <button
+          type="button"
           className="app-cream-card"
+          onClick={() => setSubView('buy-coins')}
           style={{
-            padding: '7px 10px',
+            width: '100%',
+            padding: '8px 12px',
             display: 'flex',
             alignItems: 'center',
-            gap: '7px',
+            justifyContent: 'space-between',
+            gap: '8px',
           }}
         >
-          <span
-            style={{
-              fontSize: '11.5px',
-              fontWeight: 800,
-              color: '#590707',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            Add Coins
+          <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span
+              style={{
+                width: '30px',
+                height: '30px',
+                borderRadius: '9px',
+                background: 'linear-gradient(180deg, #ffe169 0%, #f5ad16 100%)',
+                color: '#5c0707',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Coins size={16} />
+            </span>
+            <span style={{ textAlign: 'left' }}>
+              <div style={{ fontSize: '13px', fontWeight: 800, color: '#3d0808', lineHeight: 1.15 }}>
+                Buy Gold Coins
+              </div>
+              <div style={{ fontSize: '10px', color: '#7b604d' }}>
+                Instant wallet credit &amp; reward coins
+              </div>
+            </span>
           </span>
-          <input
-            type="text"
-            inputMode="numeric"
-            placeholder="100"
-            value={coinsInput}
-            onChange={(e) => setCoinsInput(e.target.value.replace(/\D/g, ''))}
-            style={{
-              flex: 1,
-              minWidth: 0,
-              padding: '6px 10px',
-              borderRadius: '8px',
-              border: '1px solid #e6c999',
-              background: '#fff7e6',
-              color: '#3d0808',
-              fontSize: '13px',
-              fontWeight: 800,
-              outline: 'none',
-            }}
-          />
-          <button
-            type="button"
+
+          <span
             className="gold-gradient"
-            onClick={() => {
-              const num = Number(coinsInput);
-              if (!num || num <= 0) {
-                onToast('Enter valid coins (e.g. 100)');
-                return;
-              }
-              if (onAddFunds) {
-                onAddFunds(num);
-              }
-            }}
             style={{
-              padding: '7px 14px',
-              borderRadius: '8px',
+              padding: '6px 14px',
+              borderRadius: '9px',
               fontSize: '12px',
               fontWeight: 800,
               whiteSpace: 'nowrap',
-              flexShrink: 0,
             }}
           >
-            + Add
-          </button>
-        </div>
+            Buy Coins →
+          </span>
+        </button>
       </div>
 
       {/* 4 Action Tiles */}
