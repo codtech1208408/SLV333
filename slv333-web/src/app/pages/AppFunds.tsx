@@ -27,7 +27,7 @@ import {
 interface AppFundsPageProps {
   walletBalance: string;
   transactions?: TransactionItem[];
-  onAddFunds?: (amount: number) => void;
+  onAddFunds?: (amount: number, fromRazorpay?: boolean) => void;
   onFailedDeposit?: (amount: number, reason: string) => void;
   onWithdrawFunds?: (amount: number) => boolean;
   onNavigate: (route: AppRoute) => void;
@@ -111,7 +111,7 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
               amount: num,
             });
             if (verified.verified) {
-              if (onAddFunds) onAddFunds(num);
+              if (onAddFunds) onAddFunds(num, true);
               setSubView('overview');
               onToast(`Payment verified (${verified.paymentId})! ₹${num} added.`);
             }

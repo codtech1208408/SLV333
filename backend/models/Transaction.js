@@ -16,7 +16,7 @@ const transactionSchema = new mongoose.Schema(
     isCredit: { type: Boolean, required: true },
     status: {
       type: String,
-      enum: ['Success', 'Pending', 'Rejected', 'Credited', 'Win', 'Loss'],
+      enum: ['Success', 'Pending', 'Rejected', 'Credited', 'Win', 'Loss', 'Failed'],
       default: 'Pending',
       index: true,
     },

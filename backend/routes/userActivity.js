@@ -6,6 +6,7 @@ const Notification = require('../models/Notification');
 const SupportTicket = require('../models/SupportTicket');
 const AppSetting = require('../models/AppSetting');
 const User = require('../models/User');
+const Market = require('../models/Market');
 const { protect } = require('../middleware/auth');
 
 const router = express.Router();
@@ -50,19 +51,136 @@ router.get('/bids', protect, async (req, res, next) => {
 router.post('/bids', protect, async (req, res, next) => {
   try {
     const { marketId, marketName, marketType, category, bidNumber, amount, bidDate } = req.body;
-    const bidNo = 'BID-' + crypto.randomBytes(4).toString('hex').toUpperCase();
+    const stake = Number(amount) || 0;
+    if (stake <= 0) {
+      return res.status(400).json({ error: 'Valid bid amount is required.' });
+    }
+
+    const user = await User.findById(req.user.id);
+    if (!user) {
+      return res.status(404).json({ error: 'User not found.' });
+    }
+    if (user.walletBalance < stake) {
+      return res.status(400).json({ error: 'Insufficient wallet balance.' });
+    }
+
+    let marketDoc = null;
+    if (marketId && /^[0-9a-fA-F]{24}$/.test(String(marketId))) {
+      marketDoc = await Market.findById(marketId);
+    }
+    if (!marketDoc && marketName) {
+      marketDoc = await Market.findOne({
+        $or: [
+          { slug: String(marketId || marketName).toLowerCase() },
+          { name: new RegExp(`^${String(marketName).trim()}$`, 'i') },
+        ],
+      });
+    }
+    if (!marketDoc) {
+      marketDoc = await Market.findOne();
+    }
+
+    const bidNo = 'SLV' + crypto.randomBytes(3).toString('hex').toUpperCase();
     const bid = await Bid.create({
-      bidNo,
+      bidNo: `#${bidNo}`,
       userId: req.user.id,
-      marketId,
-      marketName,
-      marketType,
+      marketId: marketDoc._id,
+      marketName: marketName || marketDoc.name,
+      marketType: marketType || marketDoc.type || 'Main Market',
       category,
-      bidNumber,
-      amount: Number(amount) || 0,
+      bidNumber: String(bidNumber),
+      amount: stake,
       bidDate: bidDate || new Date().toISOString().slice(0, 10),
     });
-    return res.status(201).json({ bid });
+
+    user.walletBalance = Math.max(0, user.walletBalance - stake);
+    await user.save();
+
+    await Transaction.create({
+      referenceNo: `BET-${bidNo}`,
+      userId: req.user.id,
+      category: 'Game Bets',
+      title: `Game Bet - ${marketName || marketDoc.name}`,
+      subtitle: `${category} • ${bidNumber}`,
+      amount: stake,
+      isCredit: false,
+      status: 'Success',
+    });
+
+    return res.status(201).json({ bid, walletBalance: user.walletBalance });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/wallet/deposit', protect, async (req, res, next) => {
+  try {
+    const amount = Number(req.body.amount) || 0;
+    const isFailed = Boolean(req.body.isFailed);
+    const reason = String(req.body.reason || '').trim();
+    if (amount <= 0) {
+      return res.status(400).json({ error: 'Valid amount is required.' });
+    }
+
+    const user = await User.findById(req.user.id);
+    if (!user) {
+      return res.status(404).json({ error: 'User not found.' });
+    }
+
+    if (!isFailed) {
+      user.walletBalance += amount;
+      await user.save();
+    }
+
+    const ref = `DEMO${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+    const tx = await Transaction.create({
+      referenceNo: ref,
+      userId: req.user.id,
+      category: 'Deposits',
+      title: isFailed ? 'Deposit Failed (Razorpay)' : 'Deposit (Demo)',
+      subtitle: isFailed ? reason || 'Payment declined' : `Demo UPI • Ref: ${ref}`,
+      amount,
+      isCredit: !isFailed,
+      status: isFailed ? 'Failed' : 'Success',
+    });
+
+    return res.status(201).json({ walletBalance: user.walletBalance, transaction: tx });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/wallet/withdraw', protect, async (req, res, next) => {
+  try {
+    const amount = Number(req.body.amount) || 0;
+    if (amount < 500) {
+      return res.status(400).json({ error: 'Minimum withdrawal is ₹500.' });
+    }
+
+    const user = await User.findById(req.user.id);
+    if (!user) {
+      return res.status(404).json({ error: 'User not found.' });
+    }
+    if (user.walletBalance < amount) {
+      return res.status(400).json({ error: 'Insufficient wallet balance.' });
+    }
+
+    user.walletBalance -= amount;
+    await user.save();
+
+    const ref = `WTH${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+    const tx = await Transaction.create({
+      referenceNo: ref,
+      userId: req.user.id,
+      category: 'Withdrawals',
+      title: 'Withdrawal (Demo)',
+      subtitle: `Bank Transfer • Ref: ${ref}`,
+      amount,
+      isCredit: false,
+      status: 'Pending',
+    });
+
+    return res.status(201).json({ walletBalance: user.walletBalance, transaction: tx });
   } catch (err) {
     return next(err);
   }

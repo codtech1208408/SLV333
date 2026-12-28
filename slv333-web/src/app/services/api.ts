@@ -198,7 +198,7 @@ export async function fetchTransactionsApi(): Promise<TransactionItem[]> {
       createdAt?: string;
       amount: number;
       isCredit: boolean;
-      status: 'Success' | 'Loss' | 'Win' | 'Credited' | 'Pending' | 'Rejected';
+      status: 'Success' | 'Loss' | 'Win' | 'Credited' | 'Pending' | 'Rejected' | 'Failed';
     }>;
   }>('/api/app/transactions');
 
@@ -212,6 +212,24 @@ export async function fetchTransactionsApi(): Promise<TransactionItem[]> {
     isCredit: tx.isCredit,
     status: tx.status,
   }));
+}
+
+export async function depositWalletApi(
+  amount: number,
+  isFailed = false,
+  reason = ''
+): Promise<{ walletBalance: number }> {
+  return apiRequest('/api/app/wallet/deposit', {
+    method: 'POST',
+    body: JSON.stringify({ amount, isFailed, reason }),
+  });
+}
+
+export async function withdrawWalletApi(amount: number): Promise<{ walletBalance: number }> {
+  return apiRequest('/api/app/wallet/withdraw', {
+    method: 'POST',
+    body: JSON.stringify({ amount }),
+  });
 }
 
 export async function fetchNotificationsApi(): Promise<NotificationItem[]> {

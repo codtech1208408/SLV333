@@ -11,11 +11,15 @@ import type {
 import { ALL_MARKETS } from './data/mockData';
 import { CategoryPlayView } from './components/CategoryPlayView';
 import {
+  depositWalletApi,
   fetchLiveMarketsApi,
   fetchMeApi,
+  fetchMyBidsApi,
+  fetchTransactionsApi,
   getAuthToken,
   setAuthToken,
   submitBidApi,
+  withdrawWalletApi,
 } from './services/api';
 import { AppHeader } from './components/AppHeader';
 import { AppBottomNav } from './components/AppBottomNav';
@@ -150,16 +154,20 @@ export const SlvApp: React.FC = () => {
     setTransactions((prev) => [newTx, ...prev]);
 
     if (getAuthToken()) {
-      entries.forEach((e) => {
-        submitBidApi({
-          marketId: selectedMarket.id,
-          marketName: selectedMarket.name,
-          marketType: selectedMarket.type,
-          category: category.name,
-          bidNumber: e.number,
-          amount: e.points,
-        }).catch(() => {});
-      });
+      Promise.all(
+        entries.map((e) =>
+          submitBidApi({
+            marketId: selectedMarket.id,
+            marketName: selectedMarket.name,
+            marketType: selectedMarket.type,
+            category: category.name,
+            bidNumber: e.number,
+            amount: e.points,
+          })
+        )
+      )
+        .then(() => syncUserAccountFromServer())
+        .catch(() => {});
     }
 
     setToast(`Bid submitted! ₹${totalPoints} debited from Wallet.`);
@@ -167,7 +175,7 @@ export const SlvApp: React.FC = () => {
     return true;
   };
 
-  const handleAddDemoFunds = (amount: number) => {
+  const handleAddDemoFunds = (amount: number, fromRazorpay = false) => {
     const now = new Date();
     const dt = `${now.toLocaleDateString('en-GB', {
       day: '2-digit',
@@ -178,9 +186,11 @@ export const SlvApp: React.FC = () => {
     setTransactions((prev) => [
       {
         id: `dep-${Date.now()}`,
-        title: 'Deposit (Demo)',
+        title: fromRazorpay ? 'Deposit (Razorpay)' : 'Deposit (Demo)',
         category: 'Deposits',
-        subtitle: `Demo UPI • Ref: DEMO${Math.floor(100000 + Math.random() * 900000)}`,
+        subtitle: fromRazorpay
+          ? 'Razorpay Verified Payment'
+          : `Demo UPI • Ref: DEMO${Math.floor(100000 + Math.random() * 900000)}`,
         dateTime: dt,
         amount: `+₹${amount}`,
         isCredit: true,
@@ -188,7 +198,16 @@ export const SlvApp: React.FC = () => {
       },
       ...prev,
     ]);
-    setToast(`₹${amount} demo points added to Wallet!`);
+    if (getAuthToken()) {
+      if (fromRazorpay) {
+        syncUserAccountFromServer();
+      } else {
+        depositWalletApi(amount)
+          .then(() => syncUserAccountFromServer())
+          .catch(() => {});
+      }
+    }
+    setToast(`₹${amount} added to Wallet!`);
   };
 
   const handleLogFailedDeposit = (amount: number, reason: string) => {
@@ -211,6 +230,11 @@ export const SlvApp: React.FC = () => {
       },
       ...prev,
     ]);
+    if (getAuthToken()) {
+      depositWalletApi(amount, true, reason)
+        .then(() => syncUserAccountFromServer())
+        .catch(() => {});
+    }
   };
 
   const handleWithdrawDemoFunds = (amount: number): boolean => {
@@ -238,6 +262,11 @@ export const SlvApp: React.FC = () => {
       },
       ...prev,
     ]);
+    if (getAuthToken()) {
+      withdrawWalletApi(amount)
+        .then(() => syncUserAccountFromServer())
+        .catch(() => {});
+    }
     setToast(`Withdrawal of ₹${amount} requested (Pending).`);
     return true;
   };
@@ -360,6 +389,28 @@ export const SlvApp: React.FC = () => {
     );
   };
 
+  const syncUserAccountFromServer = () => {
+    if (!getAuthToken()) return;
+    Promise.all([
+      fetchMeApi(),
+      fetchMyBidsApi().catch(() => null),
+      fetchTransactionsApi().catch(() => null),
+    ])
+      .then(([u, serverBids, serverTxs]) => {
+        if (u.fullName) setUserName(u.fullName);
+        if (u.phone) setUserPhone(u.phone);
+        if (typeof u.walletBalance === 'number') {
+          setWalletAmount(u.walletBalance);
+        }
+        if (u.referralCode) setReferralCode(u.referralCode);
+        if (serverBids) setBids(serverBids);
+        if (serverTxs) setTransactions(serverTxs);
+      })
+      .catch(() => {
+        setAuthToken(null);
+      });
+  };
+
   useEffect(() => {
     fetchLiveMarketsApi()
       .then((live) => {
@@ -372,20 +423,7 @@ export const SlvApp: React.FC = () => {
         // Keep empty if backend is unreachable
       });
 
-    if (getAuthToken()) {
-      fetchMeApi()
-        .then((u) => {
-          if (u.fullName) setUserName(u.fullName);
-          if (u.phone) setUserPhone(u.phone);
-          if (typeof u.walletBalance === 'number' && u.walletBalance > 0) {
-            setWalletAmount(u.walletBalance);
-          }
-          if (u.referralCode) setReferralCode(u.referralCode);
-        })
-        .catch(() => {
-          setAuthToken(null);
-        });
-    }
+    syncUserAccountFromServer();
   }, []);
 
   const getPostSplashStage = (): 'auth' | 'app' => {
@@ -394,8 +432,14 @@ export const SlvApp: React.FC = () => {
 
   const handleLogout = () => {
     setAuthToken(null);
+    setWalletAmount(1000);
+    setBids([]);
+    setTransactions([]);
     try {
       localStorage.setItem('slv333_logged_out', '1');
+      localStorage.removeItem('slv333_wallet_v2');
+      localStorage.removeItem('slv333_bids_v2');
+      localStorage.removeItem('slv333_txs_v2');
     } catch {
       // ignore storage errors
     }
@@ -437,6 +481,7 @@ export const SlvApp: React.FC = () => {
           }
           setUserName(u.name);
           setUserPhone(u.phone);
+          syncUserAccountFromServer();
           setStage('app');
           setToast(`Welcome, ${u.name}!`);
         }}
