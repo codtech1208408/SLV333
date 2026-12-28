@@ -22,6 +22,29 @@ const userSchema = new mongoose.Schema(
     resetPasswordOtpExpires: { type: Date, select: false, default: null },
     dob: { type: Date },
     role: { type: String, enum: ['user', 'admin'], default: 'user', index: true },
+    accountStatus: {
+      type: String,
+      enum: ['Active', 'Suspended', 'Blocked'],
+      default: 'Active',
+      index: true,
+    },
+    kycStatus: {
+      type: String,
+      enum: ['Verified', 'Pending', 'Rejected'],
+      default: 'Pending',
+      index: true,
+    },
+    lastLoginAt: { type: Date, default: null },
+    loginHistory: {
+      type: [
+        {
+          loggedAt: { type: Date, default: Date.now },
+          ip: { type: String, default: '' },
+          userAgent: { type: String, default: '' },
+        },
+      ],
+      default: [],
+    },
     isVerified: { type: Boolean, default: false },
     ageVerified: { type: Boolean, default: false },
     language: { type: String, enum: ['English', 'Hindi', 'Telugu'], default: 'English' },

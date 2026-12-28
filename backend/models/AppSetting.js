@@ -9,6 +9,62 @@ const appSettingSchema = new mongoose.Schema(
     maxWithdrawalsPerDay: { type: Number, default: 2, min: 1 },
     bankVerificationMandatory: { type: Boolean, default: true },
     announcements: { type: [String], default: [] },
+    platformName: { type: String, default: 'SLV333', trim: true },
+    maintenanceMode: { type: Boolean, default: false },
+    customerAppEnabled: { type: Boolean, default: true },
+    banners: {
+      type: [
+        {
+          title: { type: String, default: '' },
+          subtitle: { type: String, default: '' },
+          active: { type: Boolean, default: true },
+        },
+      ],
+      default: [
+        {
+          title: 'Welcome to SLV333',
+          subtitle: 'Play Trusted Matka Markets with Instant Rewards',
+          active: true,
+        },
+      ],
+    },
+    supportEmail: { type: String, default: 'Slv333tred@gmail.com', trim: true },
+    supportPhone: { type: String, default: '+91 98765 43210', trim: true },
+    supportWhatsapp: { type: String, default: '+91 98765 43210', trim: true },
+    minAge: { type: Number, default: 18, min: 18 },
+    allowedRegions: { type: String, default: 'India (Permitted States)', trim: true },
+    responsibleGamingNote: {
+      type: String,
+      default: 'Play responsibly. Set daily limits and never chase losses.',
+      trim: true,
+    },
+    termsText: {
+      type: String,
+      default: 'Users must be 18+ and comply with local regulations.',
+      trim: true,
+    },
+    privacyText: {
+      type: String,
+      default: 'All user data, bank details, and transactions are encrypted.',
+      trim: true,
+    },
+    razorpayEnabled: { type: Boolean, default: true },
+    notificationsEnabled: { type: Boolean, default: true },
+    apiProviderName: { type: String, default: 'SLV333 Live Matka Feed', trim: true },
+    apiBaseUrl: { type: String, default: 'https://api.matkaresults.live/v1', trim: true },
+    apiSyncIntervalMinutes: { type: Number, default: 5, min: 1 },
+    lastApiSyncAt: { type: Date, default: null },
+    adminActivityLogs: {
+      type: [
+        {
+          action: { type: String, default: '' },
+          actor: { type: String, default: '' },
+          detail: { type: String, default: '' },
+          createdAt: { type: Date, default: Date.now },
+        },
+      ],
+      default: [],
+    },
   },
   { timestamps: true }
 );

@@ -191,6 +191,23 @@ router.post('/login', async (req, res, next) => {
       return res.status(401).json({ error: 'Invalid credentials.' });
     }
 
+    if (user.accountStatus === 'Suspended' || user.accountStatus === 'Blocked') {
+      return res.status(403).json({
+        error: `Account is ${user.accountStatus.toLowerCase()}. Please contact support.`,
+      });
+    }
+
+    user.lastLoginAt = new Date();
+    user.loginHistory = [
+      {
+        loggedAt: new Date(),
+        ip: String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '').slice(0, 64),
+        userAgent: String(req.headers['user-agent'] || '').slice(0, 120),
+      },
+      ...(Array.isArray(user.loginHistory) ? user.loginHistory.slice(0, 9) : []),
+    ];
+    await user.save();
+
     const token = signToken(user);
     res.cookie('slv333_token', token, {
       httpOnly: true,

@@ -9,13 +9,17 @@ import { DownloadPage } from './pages/DownloadPage';
 import { AboutPage } from './pages/AboutPage';
 import { OffersPage } from './pages/OffersPage';
 import { SlvApp } from './app/SlvApp';
+import { AdminPanel } from './admin/AdminPanel';
 
 export function App() {
-  const isAppRoute =
-    typeof window !== 'undefined' &&
-    window.location.pathname.toLowerCase().startsWith('/app');
+  const pathname =
+    typeof window !== 'undefined' ? window.location.pathname.toLowerCase() : '';
 
-  if (isAppRoute) {
+  if (pathname.startsWith('/admin')) {
+    return <AdminPanel />;
+  }
+
+  if (pathname.startsWith('/app')) {
     return <SlvApp />;
   }
   const [currentPage, setCurrentPage] = useState<PageRoute>('home');
