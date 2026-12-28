@@ -277,4 +277,69 @@ router.patch('/account/profile', protect, async (req, res, next) => {
   }
 });
 
+router.post('/sync-legacy', protect, async (req, res, next) => {
+  try {
+    const localTxs = Array.isArray(req.body.transactions) ? req.body.transactions : [];
+    const localBids = Array.isArray(req.body.bids) ? req.body.bids : [];
+    const localWallet = Number(req.body.walletAmount);
+
+    const existingTxCount = await Transaction.countDocuments({ userId: req.user.id });
+    const existingBidCount = await Bid.countDocuments({ userId: req.user.id });
+    const user = await User.findById(req.user.id);
+    if (!user) {
+      return res.status(404).json({ error: 'User not found.' });
+    }
+
+    if (existingTxCount === 0 && localTxs.length > 0) {
+      const txDocs = localTxs.map((tx, idx) => ({
+        referenceNo: `LEG-${Date.now()}-${idx}-${crypto.randomBytes(2).toString('hex')}`,
+        userId: req.user.id,
+        category: ['Deposits', 'Withdrawals', 'Game Bets', 'Rewards'].includes(tx.category)
+          ? tx.category
+          : 'Deposits',
+        title: String(tx.title || 'Transaction'),
+        subtitle: String(tx.subtitle || ''),
+        amount: Number(String(tx.amount || '0').replace(/\D/g, '')) || 0,
+        isCredit: Boolean(tx.isCredit),
+        status: ['Success', 'Loss', 'Win', 'Credited', 'Pending', 'Rejected', 'Failed'].includes(
+          tx.status
+        )
+          ? tx.status
+          : 'Success',
+      }));
+      await Transaction.insertMany(txDocs);
+      if (Number.isFinite(localWallet) && localWallet >= 0 && user.walletBalance === 0) {
+        user.walletBalance = localWallet;
+        await user.save();
+      }
+    }
+
+    if (existingBidCount === 0 && localBids.length > 0) {
+      const defaultMarket = await Market.findOne();
+      if (defaultMarket) {
+        const bidDocs = localBids.map((b, idx) => ({
+          bidNo: b.bidNo || `#LEG${Date.now()}${idx}`,
+          userId: req.user.id,
+          marketId: defaultMarket._id,
+          marketName: String(b.marketName || defaultMarket.name),
+          marketType: ['Main Market', 'Starline', 'Jackpot'].includes(b.marketType)
+            ? b.marketType
+            : 'Main Market',
+          category: String(b.category || 'Single Digit'),
+          bidNumber: String(b.bidNumber || '0'),
+          amount: Number(String(b.amount || '0').replace(/\D/g, '')) || 0,
+          result: ['Win', 'Loss', 'Pending'].includes(b.result) ? b.result : 'Pending',
+          payout: Number(String(b.payout || '0').replace(/\D/g, '')) || 0,
+          bidDate: String(b.date || new Date().toISOString().slice(0, 10)),
+        }));
+        await Bid.insertMany(bidDocs);
+      }
+    }
+
+    return res.json({ ok: true });
+  } catch (err) {
+    return next(err);
+  }
+});
+
 module.exports = router;

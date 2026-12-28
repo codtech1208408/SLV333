@@ -232,6 +232,17 @@ export async function withdrawWalletApi(amount: number): Promise<{ walletBalance
   });
 }
 
+export async function syncLegacyActivityApi(payload: {
+  walletAmount: number;
+  bids: BidItem[];
+  transactions: TransactionItem[];
+}): Promise<void> {
+  await apiRequest('/api/app/sync-legacy', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
 export async function fetchNotificationsApi(): Promise<NotificationItem[]> {
   const data = await apiRequest<{
     notifications: Array<{

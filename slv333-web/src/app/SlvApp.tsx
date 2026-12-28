@@ -19,6 +19,7 @@ import {
   getAuthToken,
   setAuthToken,
   submitBidApi,
+  syncLegacyActivityApi,
   withdrawWalletApi,
 } from './services/api';
 import { AppHeader } from './components/AppHeader';
@@ -389,26 +390,41 @@ export const SlvApp: React.FC = () => {
     );
   };
 
-  const syncUserAccountFromServer = () => {
+  const syncUserAccountFromServer = async () => {
     if (!getAuthToken()) return;
-    Promise.all([
-      fetchMeApi(),
-      fetchMyBidsApi().catch(() => null),
-      fetchTransactionsApi().catch(() => null),
-    ])
-      .then(([u, serverBids, serverTxs]) => {
-        if (u.fullName) setUserName(u.fullName);
-        if (u.phone) setUserPhone(u.phone);
-        if (typeof u.walletBalance === 'number') {
-          setWalletAmount(u.walletBalance);
-        }
-        if (u.referralCode) setReferralCode(u.referralCode);
-        if (serverBids) setBids(serverBids);
-        if (serverTxs) setTransactions(serverTxs);
-      })
-      .catch(() => {
-        setAuthToken(null);
-      });
+    try {
+      const localTxsRaw = localStorage.getItem('slv333_txs_v2');
+      const localBidsRaw = localStorage.getItem('slv333_bids_v2');
+      const localWalletRaw = localStorage.getItem('slv333_wallet_v2');
+      const localTxs = localTxsRaw ? (JSON.parse(localTxsRaw) as TransactionItem[]) : [];
+      const localBids = localBidsRaw ? (JSON.parse(localBidsRaw) as BidItem[]) : [];
+      const localWallet = localWalletRaw !== null ? Number(localWalletRaw) : 1000;
+
+      if (localTxs.length > 0 || localBids.length > 0) {
+        await syncLegacyActivityApi({
+          walletAmount: localWallet,
+          bids: localBids,
+          transactions: localTxs,
+        }).catch(() => {});
+      }
+
+      const [u, serverBids, serverTxs] = await Promise.all([
+        fetchMeApi(),
+        fetchMyBidsApi().catch(() => null),
+        fetchTransactionsApi().catch(() => null),
+      ]);
+
+      if (u.fullName) setUserName(u.fullName);
+      if (u.phone) setUserPhone(u.phone);
+      if (typeof u.walletBalance === 'number') {
+        setWalletAmount(u.walletBalance);
+      }
+      if (u.referralCode) setReferralCode(u.referralCode);
+      if (serverBids) setBids(serverBids);
+      if (serverTxs) setTransactions(serverTxs);
+    } catch {
+      setAuthToken(null);
+    }
   };
 
   useEffect(() => {
