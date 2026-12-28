@@ -351,6 +351,26 @@
   }
 }
 
+.slv-one-line-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding-bottom: 2px;
+}
+
+.slv-one-line-row::-webkit-scrollbar {
+  display: none;
+}
+
+.slv-one-line-row > * {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 @media print {
   .slv-admin-sidebar,
   .slv-admin-topbar,

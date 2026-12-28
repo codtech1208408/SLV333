@@ -781,8 +781,8 @@ export const CoinsSection: React.FC<SectionProps> = ({ onToast }) => {
       </div>
 
       {/* 4 Sub-Tabs */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+      <div className="slv-one-line-row" style={{ justifyContent: 'space-between' }}>
+        <div className="slv-one-line-row" style={{ gap: '6px' }}>
           {[
             { id: 'all', label: 'Coins History', Icon: GoldCoinArt },
             { id: 'purchases', label: 'Purchase History', Icon: ShoppingCart },
@@ -797,9 +797,9 @@ export const CoinsSection: React.FC<SectionProps> = ({ onToast }) => {
                 setPage(1);
               }}
               className={subTab === id ? 'slv-admin-btn-maroon' : 'slv-admin-btn-outline'}
-              style={{ padding: '9px 14px', fontSize: '13px' }}
+              style={{ padding: '7px 11px', fontSize: '12px' }}
             >
-              {id === 'all' ? <GoldCoinArt variant="single" size={18} /> : <Icon size={15} />}
+              {id === 'all' ? <GoldCoinArt variant="single" size={16} /> : <Icon size={14} />}
               {label}
             </button>
           ))}
@@ -809,8 +809,9 @@ export const CoinsSection: React.FC<SectionProps> = ({ onToast }) => {
           type="button"
           onClick={() => setShowAdjust((v) => !v)}
           className="slv-admin-btn-gold no-print"
+          style={{ padding: '7px 11px', fontSize: '12px' }}
         >
-          <PlusCircle size={15} /> {showAdjust ? 'Close Correction' : 'Wallet Correction'}
+          <PlusCircle size={14} /> {showAdjust ? 'Close Correction' : 'Wallet Correction'}
         </button>
       </div>
 
@@ -902,8 +903,8 @@ export const CoinsSection: React.FC<SectionProps> = ({ onToast }) => {
         </div>
 
         {/* Search & Filters */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: '8px', marginBottom: '14px' }}>
-          <div style={{ position: 'relative', gridColumn: 'span 2' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '14px' }}>
+          <div style={{ position: 'relative', width: '100%' }}>
             <Search size={14} style={{ position: 'absolute', left: '10px', top: '10px', color: '#7b604d' }} />
             <input
               type="text"
@@ -918,40 +919,42 @@ export const CoinsSection: React.FC<SectionProps> = ({ onToast }) => {
             />
           </div>
 
-          <select value={dateRange} onChange={(e) => { setDateRange(e.target.value as any); setPage(1); }} className="slv-admin-select">
-            <option value="all">All Dates</option>
-            <option value="today">Today</option>
-            <option value="7d">Last 7 Days</option>
-            <option value="30d">Last 30 Days</option>
-          </select>
+          <div className="slv-one-line-row" style={{ gap: '6px' }}>
+            <select value={dateRange} onChange={(e) => { setDateRange(e.target.value as any); setPage(1); }} className="slv-admin-select" style={{ padding: '7px 10px', fontSize: '12px' }}>
+              <option value="all">All Dates</option>
+              <option value="today">Today</option>
+              <option value="7d">Last 7 Days</option>
+              <option value="30d">Last 30 Days</option>
+            </select>
 
-          <select value={txType} onChange={(e) => { setTxType(e.target.value); setPage(1); }} className="slv-admin-select">
-            <option value="All">All Transactions</option>
-            <option value="Deposits">Coins Purchased</option>
-            <option value="Withdrawals">Coins Withdrawn</option>
-            <option value="Game Bets">Coins Debited (Bids)</option>
-            <option value="Rewards">Rewards / Admin</option>
-          </select>
+            <select value={txType} onChange={(e) => { setTxType(e.target.value); setPage(1); }} className="slv-admin-select" style={{ padding: '7px 10px', fontSize: '12px' }}>
+              <option value="All">All Transactions</option>
+              <option value="Deposits">Coins Purchased</option>
+              <option value="Withdrawals">Coins Withdrawn</option>
+              <option value="Game Bets">Coins Debited (Bids)</option>
+              <option value="Rewards">Rewards / Admin</option>
+            </select>
 
-          <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className="slv-admin-select">
-            <option value="All">All Status</option>
-            <option value="Success">Successful</option>
-            <option value="Pending">Pending</option>
-            <option value="Failed">Failed</option>
-            <option value="Rejected">Rejected</option>
-          </select>
+            <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className="slv-admin-select" style={{ padding: '7px 10px', fontSize: '12px' }}>
+              <option value="All">All Status</option>
+              <option value="Success">Successful</option>
+              <option value="Pending">Pending</option>
+              <option value="Failed">Failed</option>
+              <option value="Rejected">Rejected</option>
+            </select>
 
-          <select value={method} onChange={(e) => { setMethod(e.target.value); setPage(1); }} className="slv-admin-select">
-            <option value="All">All Methods</option>
-            <option value="Razorpay">Razorpay</option>
-            <option value="Admin">Admin</option>
-            <option value="Bank">Bank Transfer</option>
-            <option value="Bid">Game Bid</option>
-          </select>
+            <select value={method} onChange={(e) => { setMethod(e.target.value); setPage(1); }} className="slv-admin-select" style={{ padding: '7px 10px', fontSize: '12px' }}>
+              <option value="All">All Methods</option>
+              <option value="Razorpay">Razorpay</option>
+              <option value="Admin">Admin</option>
+              <option value="Bank">Bank Transfer</option>
+              <option value="Bid">Game Bid</option>
+            </select>
 
-          <button type="button" onClick={load} className="slv-admin-btn-maroon" style={{ justifyContent: 'center' }}>
-            <Filter size={14} /> Apply Filter
-          </button>
+            <button type="button" onClick={load} className="slv-admin-btn-maroon" style={{ justifyContent: 'center', padding: '7px 12px', fontSize: '12px' }}>
+              <Filter size={13} /> Apply Filter
+            </button>
+          </div>
         </div>
 
         {/* Table: User-wise vs Transactions */}
