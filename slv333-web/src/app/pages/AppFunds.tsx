@@ -73,7 +73,10 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
 
       const RazorpayCtor = (
         window as unknown as {
-          Razorpay: new (opts: Record<string, unknown>) => { open: () => void };
+          Razorpay: new (opts: Record<string, unknown>) => {
+            open: () => void;
+            on: (event: string, cb: (resp: { error?: { description?: string } }) => void) => void;
+          };
         }
       ).Razorpay;
 
@@ -85,6 +88,11 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
         description: 'SLV333 Test Wallet Deposit',
         order_id: order.id,
         theme: { color: '#750b0b' },
+        modal: {
+          ondismiss: () => {
+            onToast('Payment cancelled.');
+          },
+        },
         handler: async (response: {
           razorpay_order_id: string;
           razorpay_payment_id: string;
@@ -104,6 +112,9 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
             onToast(err instanceof Error ? err.message : 'Payment verification failed.');
           }
         },
+      });
+      rzp.on('payment.failed', (resp) => {
+        onToast(`Payment failed: ${resp.error?.description || 'Transaction declined.'}`);
       });
       rzp.open();
     } catch (err) {
