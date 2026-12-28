@@ -5,7 +5,6 @@ import {
   Coins,
   Ticket,
   TrendingUp,
-  Layers,
   Wifi,
   Trophy,
   ArrowDownToLine,
@@ -25,7 +24,6 @@ import {
   RevenueSection,
 } from './AdminSectionsA';
 import {
-  PlatformSection,
   MatkaApiSection,
   ResultsSection,
   WithdrawalsSection,
@@ -38,7 +36,6 @@ type AdminTab =
   | 'coins'
   | 'bids'
   | 'revenue'
-  | 'platform'
   | 'matka-api'
   | 'results'
   | 'withdrawals'
@@ -48,12 +45,11 @@ const NAV_ITEMS: { id: AdminTab; label: string; Icon: React.ComponentType<any> }
   { id: 'dashboard', label: 'Dashboard', Icon: LayoutDashboard },
   { id: 'users', label: 'Users Management', Icon: Users },
   { id: 'coins', label: 'Coins History', Icon: Coins },
-  { id: 'bids', label: 'Bids Management', Icon: Ticket },
-  { id: 'revenue', label: 'Revenue', Icon: TrendingUp },
-  { id: 'platform', label: 'Platform Management', Icon: Layers },
+  { id: 'bids', label: 'Bids History', Icon: Ticket },
+  { id: 'revenue', label: 'Revenue History', Icon: TrendingUp },
   { id: 'matka-api', label: 'Matka API Status', Icon: Wifi },
-  { id: 'results', label: 'Results', Icon: Trophy },
-  { id: 'withdrawals', label: 'Withdrawals', Icon: ArrowDownToLine },
+  { id: 'results', label: 'Results Management', Icon: Trophy },
+  { id: 'withdrawals', label: 'Withdrawal Requests', Icon: ArrowDownToLine },
   { id: 'settings', label: 'Settings', Icon: Settings },
 ];
 
@@ -253,7 +249,6 @@ export const AdminPanel: React.FC = () => {
           {activeTab === 'coins' && <CoinsSection onToast={showToast} />}
           {activeTab === 'bids' && <BidsSection onToast={showToast} />}
           {activeTab === 'revenue' && <RevenueSection onToast={showToast} />}
-          {activeTab === 'platform' && <PlatformSection onToast={showToast} />}
           {activeTab === 'matka-api' && <MatkaApiSection onToast={showToast} />}
           {activeTab === 'results' && <ResultsSection onToast={showToast} />}
           {activeTab === 'withdrawals' && <WithdrawalsSection onToast={showToast} />}
