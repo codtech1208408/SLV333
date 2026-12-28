@@ -418,3 +418,24 @@
   z-index: 150;
   box-sizing: border-box;
 }
+
+/* Keep Razorpay Checkout strictly inside the 390px phone frame on desktop */
+@media (min-width: 520px) {
+  body:has(.slv-app-backdrop) .razorpay-container {
+    width: 376px !important;
+    height: min(830px, calc(94vh - 14px)) !important;
+    left: 50% !important;
+    top: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    transform: translate(-50%, -50%) !important;
+    border-radius: 31px !important;
+    overflow: hidden !important;
+  }
+
+  body:has(.slv-app-backdrop) .razorpay-checkout-frame {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+  }
+}
