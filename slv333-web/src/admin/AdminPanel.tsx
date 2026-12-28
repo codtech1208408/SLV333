@@ -47,7 +47,7 @@ type AdminTab =
 const NAV_ITEMS: { id: AdminTab; label: string; Icon: React.ComponentType<any> }[] = [
   { id: 'dashboard', label: 'Dashboard', Icon: LayoutDashboard },
   { id: 'users', label: 'Users Management', Icon: Users },
-  { id: 'coins', label: 'Coins Management', Icon: Coins },
+  { id: 'coins', label: 'Coins History', Icon: Coins },
   { id: 'bids', label: 'Bids Management', Icon: Ticket },
   { id: 'revenue', label: 'Revenue', Icon: TrendingUp },
   { id: 'platform', label: 'Platform Management', Icon: Layers },
