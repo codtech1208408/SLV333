@@ -722,79 +722,61 @@ export const CoinsSection: React.FC<SectionProps> = ({ onToast }) => {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
       {/* Top 2 Summary Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '14px' }}>
+      <div className="slv-coins-summary-grid">
         <div
-          className="slv-admin-card"
+          className="slv-admin-card slv-coins-summary-card"
           style={{
             background: 'linear-gradient(135deg, #fff8dc 0%, #faecd2 100%)',
             border: '1px solid #e6c690',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '12px',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div className="slv-coins-summary-left">
             <div
+              className="slv-coins-summary-icon"
               style={{
-                width: '48px',
-                height: '48px',
-                borderRadius: '14px',
                 background: '#fffdf7',
                 border: '1px solid #e6c690',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
                 color: '#750b0b',
               }}
             >
-              <ShoppingCart size={22} />
+              <ShoppingCart size={18} />
             </div>
-            <div>
-              <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#540909' }}>Total Coins Purchased</div>
-              <div style={{ fontSize: '26px', fontWeight: 900, color: '#3d0808', lineHeight: 1.1 }}>
+            <div style={{ minWidth: 0 }}>
+              <div className="slv-coins-summary-label" style={{ color: '#540909' }}>Total Coins Purchased</div>
+              <div className="slv-coins-summary-val" style={{ color: '#3d0808' }}>
                 {fmtCurrency(totalPurchased)}
               </div>
             </div>
           </div>
-          <GoldCoinArt variant="stack" coins={500} size={58} />
+          <GoldCoinArt variant="stack" coins={500} size={52} className="slv-coins-summary-art" />
         </div>
 
         <div
-          className="slv-admin-card"
+          className="slv-admin-card slv-coins-summary-card"
           style={{
             background: 'linear-gradient(135deg, #fff5f5 0%, #fde8e8 100%)',
             border: '1px solid #f5bcbc',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '12px',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div className="slv-coins-summary-left">
             <div
+              className="slv-coins-summary-icon"
               style={{
-                width: '48px',
-                height: '48px',
-                borderRadius: '14px',
                 background: '#fffdf7',
                 border: '1px solid #f5bcbc',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
                 color: '#991b1b',
               }}
             >
-              <ArrowUpCircle size={22} />
+              <ArrowUpCircle size={18} />
             </div>
-            <div>
-              <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#7f1d1d' }}>Total Coins Withdrawn</div>
-              <div style={{ fontSize: '26px', fontWeight: 900, color: '#991b1b', lineHeight: 1.1 }}>
+            <div style={{ minWidth: 0 }}>
+              <div className="slv-coins-summary-label" style={{ color: '#7f1d1d' }}>Total Coins Withdrawn</div>
+              <div className="slv-coins-summary-val" style={{ color: '#991b1b' }}>
                 {fmtCurrency(totalWithdrawn)}
               </div>
             </div>
           </div>
-          <GoldCoinArt variant="stack" coins={200} size={58} />
+          <GoldCoinArt variant="stack" coins={200} size={52} className="slv-coins-summary-art" />
         </div>
       </div>
 
