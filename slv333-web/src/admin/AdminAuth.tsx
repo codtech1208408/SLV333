@@ -115,26 +115,41 @@ export const AdminAuth: React.FC<AdminAuthProps> = ({ onSuccess }) => {
         }}
       >
         <div style={{ textAlign: 'center', marginBottom: '18px' }}>
-          <img
-            src="/slv333-logo.png"
-            alt="SLV333 Crown Logo"
-            style={{ width: '92px', margin: '0 auto 10px' }}
-          />
           <div
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '6px',
-              background: '#590707',
-              color: '#ffe484',
-              padding: '4px 12px',
-              borderRadius: '9999px',
-              fontSize: '11px',
-              fontWeight: 700,
-              marginBottom: '6px',
+              justifyContent: 'center',
+              background: '#4d0606',
+              borderRadius: '16px',
+              padding: '8px 18px',
+              marginBottom: '10px',
+              border: '1px solid rgba(255,208,70,0.4)',
             }}
           >
-            <ShieldCheck size={14} /> SLV333 ADMIN PANEL
+            <img
+              src="/slv333-logo.png"
+              alt="SLV333 Crown Logo"
+              style={{ width: '88px', borderRadius: '10px' }}
+            />
+          </div>
+          <div>
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                background: '#590707',
+                color: '#ffe484',
+                padding: '4px 12px',
+                borderRadius: '9999px',
+                fontSize: '11px',
+                fontWeight: 700,
+                marginBottom: '6px',
+              }}
+            >
+              <ShieldCheck size={14} /> SLV333 ADMIN PANEL
+            </div>
           </div>
           <h1 style={{ fontSize: '20px', fontWeight: 800, color: '#3d0808' }}>
             {mode === 'login' ? 'Administrator Sign In' : 'Reset Admin Password'}
