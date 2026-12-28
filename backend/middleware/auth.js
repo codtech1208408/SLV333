@@ -8,16 +8,25 @@ function getJwtSecret() {
   return secret;
 }
 
+function extractToken(req) {
+  const authHeader = req.headers.authorization || '';
+  if (authHeader.startsWith('Bearer ')) {
+    return authHeader.slice(7).trim();
+  }
+  const cookieHeader = req.headers.cookie || '';
+  const match = cookieHeader.match(/(?:^|;\s*)slv333_token=([^;]+)/);
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
 /**
- * Verifies Bearer JWT token and attaches req.user = { id, role }.
+ * Verifies Bearer JWT or HttpOnly cookie token and attaches req.user = { id, role }.
  */
 function protect(req, res, next) {
-  const authHeader = req.headers.authorization || '';
-  if (!authHeader.startsWith('Bearer ')) {
+  const token = extractToken(req);
+  if (!token) {
     return res.status(401).json({ error: 'Authentication required.' });
   }
 
-  const token = authHeader.slice(7).trim();
   try {
     const decoded = jwt.verify(token, getJwtSecret());
     req.user = { id: decoded.id, role: decoded.role || 'user' };
@@ -41,4 +50,5 @@ module.exports = {
   protect,
   requireAdmin,
   getJwtSecret,
+  extractToken,
 };

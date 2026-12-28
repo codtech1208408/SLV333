@@ -192,6 +192,12 @@ router.post('/login', async (req, res, next) => {
     }
 
     const token = signToken(user);
+    res.cookie('slv333_token', token, {
+      httpOnly: true,
+      sameSite: 'lax',
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+      path: '/',
+    });
     return res.json({
       token,
       user: {
@@ -208,6 +214,11 @@ router.post('/login', async (req, res, next) => {
   } catch (err) {
     return next(err);
   }
+});
+
+router.post('/logout', (req, res) => {
+  res.clearCookie('slv333_token', { path: '/' });
+  return res.json({ ok: true });
 });
 
 router.get('/me', protect, async (req, res, next) => {

@@ -16,10 +16,9 @@ import {
   fetchMeApi,
   fetchMyBidsApi,
   fetchTransactionsApi,
-  getAuthToken,
+  logoutApi,
   setAuthToken,
   submitBidApi,
-  syncLegacyActivityApi,
   withdrawWalletApi,
 } from './services/api';
 import { AppHeader } from './components/AppHeader';
@@ -53,10 +52,11 @@ export const SlvApp: React.FC = () => {
       typeof window !== 'undefined' &&
       new URLSearchParams(window.location.search).get('login') === '1'
     ) {
-      return getAuthToken() ? 'app' : 'auth';
+      return 'auth';
     }
     return 'splash';
   });
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [route, setRoute] = useState<AppRoute>('home');
   const [language, setLanguage] = useState<AppLanguage>('English');
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -65,30 +65,9 @@ export const SlvApp: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<GameCategoryItem | null>(null);
   const [userName, setUserName] = useState('Sathyanarayana N');
   const [userPhone, setUserPhone] = useState('+91 8519821491');
-  const [walletAmount, setWalletAmount] = useState<number>(() => {
-    try {
-      const saved = localStorage.getItem('slv333_wallet_v2');
-      return saved !== null ? Number(saved) : 1000;
-    } catch {
-      return 1000;
-    }
-  });
-  const [bids, setBids] = useState<BidItem[]>(() => {
-    try {
-      const saved = localStorage.getItem('slv333_bids_v2');
-      return saved ? (JSON.parse(saved) as BidItem[]) : [];
-    } catch {
-      return [];
-    }
-  });
-  const [transactions, setTransactions] = useState<TransactionItem[]>(() => {
-    try {
-      const saved = localStorage.getItem('slv333_txs_v2');
-      return saved ? (JSON.parse(saved) as TransactionItem[]) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [walletAmount, setWalletAmount] = useState<number>(0);
+  const [bids, setBids] = useState<BidItem[]>([]);
+  const [transactions, setTransactions] = useState<TransactionItem[]>([]);
   const [referralCode, setReferralCode] = useState('P695726');
   const [toast, setToast] = useState<string | null>(null);
 
@@ -96,16 +75,6 @@ export const SlvApp: React.FC = () => {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('slv333_wallet_v2', String(walletAmount));
-      localStorage.setItem('slv333_bids_v2', JSON.stringify(bids));
-      localStorage.setItem('slv333_txs_v2', JSON.stringify(transactions));
-    } catch {
-      // ignore storage quota errors
-    }
-  }, [walletAmount, bids, transactions]);
 
   const handleSubmitCategoryBids = (
     category: GameCategoryItem,
@@ -154,7 +123,7 @@ export const SlvApp: React.FC = () => {
     setBids((prev) => [...newBids, ...prev]);
     setTransactions((prev) => [newTx, ...prev]);
 
-    if (getAuthToken()) {
+    if (isAuthenticated) {
       Promise.all(
         entries.map((e) =>
           submitBidApi({
@@ -199,7 +168,7 @@ export const SlvApp: React.FC = () => {
       },
       ...prev,
     ]);
-    if (getAuthToken()) {
+    if (isAuthenticated) {
       if (fromRazorpay) {
         syncUserAccountFromServer();
       } else {
@@ -231,7 +200,7 @@ export const SlvApp: React.FC = () => {
       },
       ...prev,
     ]);
-    if (getAuthToken()) {
+    if (isAuthenticated) {
       depositWalletApi(amount, true, reason)
         .then(() => syncUserAccountFromServer())
         .catch(() => {});
@@ -263,7 +232,7 @@ export const SlvApp: React.FC = () => {
       },
       ...prev,
     ]);
-    if (getAuthToken()) {
+    if (isAuthenticated) {
       withdrawWalletApi(amount)
         .then(() => syncUserAccountFromServer())
         .catch(() => {});
@@ -390,30 +359,15 @@ export const SlvApp: React.FC = () => {
     );
   };
 
-  const syncUserAccountFromServer = async () => {
-    if (!getAuthToken()) return;
+  const syncUserAccountFromServer = async (): Promise<boolean> => {
     try {
-      const localTxsRaw = localStorage.getItem('slv333_txs_v2');
-      const localBidsRaw = localStorage.getItem('slv333_bids_v2');
-      const localWalletRaw = localStorage.getItem('slv333_wallet_v2');
-      const localTxs = localTxsRaw ? (JSON.parse(localTxsRaw) as TransactionItem[]) : [];
-      const localBids = localBidsRaw ? (JSON.parse(localBidsRaw) as BidItem[]) : [];
-      const localWallet = localWalletRaw !== null ? Number(localWalletRaw) : 1000;
-
-      if (localTxs.length > 0 || localBids.length > 0) {
-        await syncLegacyActivityApi({
-          walletAmount: localWallet,
-          bids: localBids,
-          transactions: localTxs,
-        }).catch(() => {});
-      }
-
       const [u, serverBids, serverTxs] = await Promise.all([
         fetchMeApi(),
         fetchMyBidsApi().catch(() => null),
         fetchTransactionsApi().catch(() => null),
       ]);
 
+      setIsAuthenticated(true);
       if (u.fullName) setUserName(u.fullName);
       if (u.phone) setUserPhone(u.phone);
       if (typeof u.walletBalance === 'number') {
@@ -422,8 +376,11 @@ export const SlvApp: React.FC = () => {
       if (u.referralCode) setReferralCode(u.referralCode);
       if (serverBids) setBids(serverBids);
       if (serverTxs) setTransactions(serverTxs);
+      return true;
     } catch {
       setAuthToken(null);
+      setIsAuthenticated(false);
+      return false;
     }
   };
 
@@ -439,26 +396,23 @@ export const SlvApp: React.FC = () => {
         // Keep empty if backend is unreachable
       });
 
-    syncUserAccountFromServer();
+    syncUserAccountFromServer().then((ok) => {
+      if (ok && stage === 'auth' && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('login') === '1') {
+        setStage('app');
+      }
+    });
   }, []);
 
   const getPostSplashStage = (): 'auth' | 'app' => {
-    return getAuthToken() ? 'app' : 'auth';
+    return isAuthenticated ? 'app' : 'auth';
   };
 
   const handleLogout = () => {
-    setAuthToken(null);
-    setWalletAmount(1000);
+    logoutApi();
+    setIsAuthenticated(false);
+    setWalletAmount(0);
     setBids([]);
     setTransactions([]);
-    try {
-      localStorage.setItem('slv333_logged_out', '1');
-      localStorage.removeItem('slv333_wallet_v2');
-      localStorage.removeItem('slv333_bids_v2');
-      localStorage.removeItem('slv333_txs_v2');
-    } catch {
-      // ignore storage errors
-    }
     setStage('auth');
     setToast('Signed out');
   };
@@ -490,11 +444,7 @@ export const SlvApp: React.FC = () => {
     return (
       <AuthScreens
         onSuccess={(u) => {
-          try {
-            localStorage.removeItem('slv333_logged_out');
-          } catch {
-            // ignore storage errors
-          }
+          setIsAuthenticated(true);
           setUserName(u.name);
           setUserPhone(u.phone);
           syncUserAccountFromServer();

@@ -1,25 +1,13 @@
 import type { BidItem, MarketItem, NotificationItem, TransactionItem } from '../types';
 
-const TOKEN_KEY = 'slv333_auth_token';
+let inMemoryToken: string | null = null;
 
 export function getAuthToken(): string | null {
-  try {
-    return localStorage.getItem(TOKEN_KEY);
-  } catch {
-    return null;
-  }
+  return inMemoryToken;
 }
 
 export function setAuthToken(token: string | null): void {
-  try {
-    if (token) {
-      localStorage.setItem(TOKEN_KEY, token);
-    } else {
-      localStorage.removeItem(TOKEN_KEY);
-    }
-  } catch {
-    // ignore storage errors
-  }
+  inMemoryToken = token;
 }
 
 async function apiRequest<T>(
@@ -35,12 +23,17 @@ async function apiRequest<T>(
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const res = await fetch(path, { ...options, headers });
+  const res = await fetch(path, { ...options, credentials: 'include', headers });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new Error(data.error || `Request failed (${res.status})`);
   }
   return data as T;
+}
+
+export async function logoutApi(): Promise<void> {
+  setAuthToken(null);
+  await apiRequest('/api/auth/logout', { method: 'POST' }).catch(() => {});
 }
 
 export interface ApiUser {

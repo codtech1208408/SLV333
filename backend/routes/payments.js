@@ -4,6 +4,7 @@ const jwt = require('jsonwebtoken');
 const Razorpay = require('razorpay');
 const User = require('../models/User');
 const Transaction = require('../models/Transaction');
+const { extractToken, getJwtSecret } = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -21,10 +22,10 @@ function getRazorpayClient() {
 }
 
 function getOptionalUserId(req) {
-  const authHeader = req.headers.authorization || '';
-  if (!authHeader.startsWith('Bearer ') || !process.env.JWT_SECRET) return null;
+  const token = extractToken(req);
+  if (!token) return null;
   try {
-    const decoded = jwt.verify(authHeader.slice(7).trim(), process.env.JWT_SECRET);
+    const decoded = jwt.verify(token, getJwtSecret());
     return decoded.id || null;
   } catch {
     return null;
