@@ -191,6 +191,28 @@ export const SlvApp: React.FC = () => {
     setToast(`₹${amount} demo points added to Wallet!`);
   };
 
+  const handleLogFailedDeposit = (amount: number, reason: string) => {
+    const now = new Date();
+    const dt = `${now.toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    })}, ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+    setTransactions((prev) => [
+      {
+        id: `fail-${Date.now()}`,
+        title: 'Deposit Failed (Razorpay)',
+        category: 'Deposits',
+        subtitle: reason || 'Payment declined',
+        dateTime: dt,
+        amount: `₹${amount}`,
+        isCredit: false,
+        status: 'Failed',
+      },
+      ...prev,
+    ]);
+  };
+
   const handleWithdrawDemoFunds = (amount: number): boolean => {
     if (amount > walletAmount) {
       setToast('Insufficient wallet balance for withdrawal.');
@@ -561,6 +583,7 @@ export const SlvApp: React.FC = () => {
               walletBalance={walletBalance}
               transactions={transactions}
               onAddFunds={handleAddDemoFunds}
+              onFailedDeposit={handleLogFailedDeposit}
               onWithdrawFunds={handleWithdrawDemoFunds}
               onNavigate={navigate}
               onToast={(m) => setToast(m)}

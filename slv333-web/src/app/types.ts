@@ -72,7 +72,7 @@ export interface TransactionItem {
   dateTime: string;
   amount: string;
   isCredit: boolean;
-  status: 'Success' | 'Loss' | 'Win' | 'Credited' | 'Pending' | 'Rejected';
+  status: 'Success' | 'Loss' | 'Win' | 'Credited' | 'Pending' | 'Rejected' | 'Failed';
 }
 
 export interface NotificationItem {

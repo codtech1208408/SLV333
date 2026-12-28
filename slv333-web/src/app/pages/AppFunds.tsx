@@ -28,6 +28,7 @@ interface AppFundsPageProps {
   walletBalance: string;
   transactions?: TransactionItem[];
   onAddFunds?: (amount: number) => void;
+  onFailedDeposit?: (amount: number, reason: string) => void;
   onWithdrawFunds?: (amount: number) => boolean;
   onNavigate: (route: AppRoute) => void;
   onToast: (msg: string) => void;
@@ -39,13 +40,19 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
   walletBalance,
   transactions = [],
   onAddFunds,
+  onFailedDeposit,
   onWithdrawFunds,
   onNavigate,
   onToast,
 }) => {
   const sumByCat = (targetCat: TransactionItem['category']) =>
     transactions
-      .filter((tx) => tx.category === targetCat)
+      .filter(
+        (tx) =>
+          tx.category === targetCat &&
+          tx.status !== 'Failed' &&
+          tx.status !== 'Rejected'
+      )
       .reduce((acc, tx) => acc + (Number(tx.amount.replace(/\D/g, '')) || 0), 0);
 
   const totalDeposits = sumByCat('Deposits');
@@ -114,7 +121,9 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
         },
       });
       rzp.on('payment.failed', (resp) => {
-        onToast(`Payment failed: ${resp.error?.description || 'Transaction declined.'}`);
+        const reason = resp.error?.description || 'Transaction declined.';
+        if (onFailedDeposit) onFailedDeposit(num, reason);
+        onToast(`Payment failed: ${reason}`);
       });
       rzp.open();
     } catch (err) {
@@ -689,7 +698,13 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
                   {tx.amount}
                 </div>
                 <span
-                  className={tx.status === 'Loss' ? 'status-pill-red' : 'status-pill-green'}
+                  className={
+                    tx.status === 'Loss' || tx.status === 'Rejected' || tx.status === 'Failed'
+                      ? 'status-pill-red'
+                      : tx.status === 'Pending'
+                        ? 'status-pill-gold'
+                        : 'status-pill-green'
+                  }
                   style={{ fontSize: '9.5px', padding: '1px 8px' }}
                 >
                   {tx.status}

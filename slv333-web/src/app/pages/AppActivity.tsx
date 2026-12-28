@@ -400,7 +400,12 @@ export const PassbookPage: React.FC<PassbookPageProps> = ({
 
   const sumByCat = (targetCat: TransactionItem['category']) =>
     transactions
-      .filter((tx) => tx.category === targetCat)
+      .filter(
+        (tx) =>
+          tx.category === targetCat &&
+          tx.status !== 'Failed' &&
+          tx.status !== 'Rejected'
+      )
       .reduce((acc, tx) => acc + (Number(tx.amount.replace(/\D/g, '')) || 0), 0);
 
   const totalDeposits = sumByCat('Deposits');
@@ -652,7 +657,7 @@ export const PassbookPage: React.FC<PassbookPageProps> = ({
                 </div>
                 <span
                   className={
-                    tx.status === 'Loss' || tx.status === 'Rejected'
+                    tx.status === 'Loss' || tx.status === 'Rejected' || tx.status === 'Failed'
                       ? 'status-pill-red'
                       : tx.status === 'Pending'
                         ? 'status-pill-gold'
