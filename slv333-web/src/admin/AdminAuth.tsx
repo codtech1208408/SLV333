@@ -331,8 +331,16 @@ export const AdminAuth: React.FC<AdminAuthProps> = ({ onSuccess }) => {
                       onChange={(e) => setNewPassword(e.target.value)}
                       placeholder="Min 6 characters"
                       className="slv-admin-input"
-                      style={{ width: '100%', paddingLeft: '34px' }}
+                      style={{ width: '100%', paddingLeft: '34px', paddingRight: '36px' }}
                     />
+                    <button
+                      type="button"
+                      onClick={() => setShowPass((v) => !v)}
+                      style={{ position: 'absolute', right: '10px', top: '10px', color: '#7b604d' }}
+                      aria-label="Toggle new password visibility"
+                    >
+                      {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </button>
                   </div>
                 </div>
                 <button
