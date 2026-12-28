@@ -21,6 +21,7 @@ import {
   Zap,
   Bell,
 } from 'lucide-react';
+import { GoldCoinArt } from '../components/GoldCoinArt';
 import type { AppRoute, TransactionItem } from '../types';
 import {
   createRazorpayOrderApi,
@@ -174,20 +175,7 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
             >
               <ArrowLeft size={20} />
             </button>
-            <div
-              style={{
-                width: '26px',
-                height: '26px',
-                borderRadius: '9999px',
-                background: 'linear-gradient(180deg, #ffe169 0%, #f5ad16 100%)',
-                color: '#5c0707',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Coins size={15} />
-            </div>
+            <GoldCoinArt variant="single" size={28} />
             <span style={{ fontSize: '16px', fontWeight: 800, color: '#ffffff' }}>
               Buy Gold Coins
             </span>
@@ -262,32 +250,15 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
             </div>
             <div
               style={{
-                width: '74px',
-                height: '74px',
-                borderRadius: '9999px',
-                background: 'radial-gradient(circle, rgba(255,208,70,0.28) 0%, transparent 72%)',
+                width: '92px',
+                height: '82px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 flexShrink: 0,
               }}
             >
-              <div
-                style={{
-                  width: '56px',
-                  height: '56px',
-                  borderRadius: '9999px',
-                  background: 'linear-gradient(180deg, #ffe87c 0%, #f5ad16 65%, #c97e04 100%)',
-                  border: '2px solid #fff3bd',
-                  boxShadow: '0 6px 18px rgba(0,0,0,0.45)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#5c0707',
-                }}
-              >
-                <Coins size={28} strokeWidth={2.2} />
-              </div>
+              <GoldCoinArt variant="hero" size={90} />
             </div>
           </div>
 
@@ -304,7 +275,7 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
               color: '#3d0808',
             }}
           >
-            <Coins size={13} /> 1 Gold Coin = 1 Reward Coin = ₹1
+            <GoldCoinArt variant="single" size={16} /> 1 Gold Coin = 1 Reward Coin = ₹1
           </div>
         </div>
 
@@ -379,34 +350,25 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
                 gap: '10px',
               }}
             >
-              {/* Gold Coin Stack Icon */}
+              {/* Gold Coin Stack / Bag Art */}
               <div
                 style={{
-                  width: '48px',
-                  height: '48px',
+                  width: '56px',
+                  height: '52px',
                   borderRadius: '12px',
-                  background: '#fff0d4',
-                  border: '1px solid #e6c690',
+                  background: 'linear-gradient(180deg, #fff8eb 0%, #ffedd1 100%)',
+                  border: '1px solid #eccf99',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   flexShrink: 0,
                 }}
               >
-                <div
-                  style={{
-                    width: '34px',
-                    height: '34px',
-                    borderRadius: '9999px',
-                    background: 'linear-gradient(180deg, #ffe87c 0%, #f5ad16 70%, #c97e04 100%)',
-                    color: '#5c0707',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Coins size={19} />
-                </div>
+                <GoldCoinArt
+                  variant={pack.coins >= 2000 ? 'bag' : 'stack'}
+                  coins={pack.coins}
+                  size={50}
+                />
               </div>
 
               {/* Pack Details + Buttons */}
