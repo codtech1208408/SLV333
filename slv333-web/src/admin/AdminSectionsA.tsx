@@ -482,15 +482,6 @@ export const UsersSection: React.FC<SectionProps> = ({ onToast }) => {
               </button>
             </div>
 
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '14px' }}>
-              <button type="button" onClick={() => handleStatusChange(selectedUser.user._id, { kycStatus: 'Verified' })} className="slv-admin-btn-gold">
-                Verify KYC
-              </button>
-              <button type="button" onClick={() => handleStatusChange(selectedUser.user._id, { kycStatus: 'Rejected' })} className="slv-admin-btn-outline">
-                Reject KYC
-              </button>
-            </div>
-
             <h4 style={{ fontSize: '13.5px', fontWeight: 700, marginBottom: '6px' }}>
               Login Activity ({selectedUser.user.loginHistory?.length || 0})
             </h4>
