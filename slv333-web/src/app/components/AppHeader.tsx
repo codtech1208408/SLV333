@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Menu, Headphones, Globe, ChevronDown, Wallet } from 'lucide-react';
+import { Menu, Headphones, Globe, ChevronDown, Wallet, ShoppingCart } from 'lucide-react';
 import type { AppLanguage, AppRoute } from '../types';
 import { APP_LANGUAGES } from '../data/mockData';
 
@@ -9,6 +9,7 @@ interface AppHeaderProps {
   language: AppLanguage;
   onLanguageChange: (lang: AppLanguage) => void;
   walletBalance: string;
+  cartCount?: number;
 }
 
 export const AppHeader: React.FC<AppHeaderProps> = ({
@@ -17,6 +18,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   language,
   onLanguageChange,
   walletBalance,
+  cartCount = 0,
 }) => {
   const [langOpen, setLangOpen] = useState(false);
 
@@ -58,6 +60,37 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+        {cartCount > 0 && (
+          <button
+            type="button"
+            className="app-icon-circle"
+            onClick={() => onNavigate('cart')}
+            aria-label="Open Cart"
+            style={{ width: '31px', height: '31px', position: 'relative' }}
+          >
+            <ShoppingCart size={15} />
+            <span
+              style={{
+                position: 'absolute',
+                top: '-3px',
+                right: '-4px',
+                minWidth: '15px',
+                height: '15px',
+                borderRadius: '9999px',
+                background: '#dc2626',
+                color: '#ffffff',
+                fontSize: '9.5px',
+                fontWeight: 800,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: '0 3px',
+              }}
+            >
+              {cartCount}
+            </span>
+          </button>
+        )}
         <button
           type="button"
           className="app-icon-circle"

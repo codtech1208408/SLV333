@@ -19,6 +19,7 @@ import {
   ChevronRight,
   Copy,
   UserCheck,
+  ShoppingCart,
 } from 'lucide-react';
 import type { AppLanguage, AppRoute } from '../types';
 import { APP_LANGUAGES } from '../data/mockData';
@@ -32,6 +33,7 @@ interface AppDrawerProps {
   walletBalance: string;
   referralCode: string;
   unreadNotifications: number;
+  cartCount?: number;
   language: AppLanguage;
   onLanguageChange: (lang: AppLanguage) => void;
   onLogout: () => void;
@@ -47,6 +49,7 @@ export const AppDrawer: React.FC<AppDrawerProps> = ({
   walletBalance,
   referralCode,
   unreadNotifications,
+  cartCount = 0,
   language,
   onLanguageChange,
   onLogout,
@@ -65,6 +68,7 @@ export const AppDrawer: React.FC<AppDrawerProps> = ({
     { route: 'my-bids', label: 'My Bids', Icon: Ticket },
     { route: 'passbook', label: 'Passbook', Icon: BookOpen },
     { route: 'funds', label: 'Funds', Icon: Wallet },
+    { route: 'cart', label: 'Cart', Icon: ShoppingCart, badge: cartCount > 0 ? cartCount : undefined },
     { route: 'charts', label: 'Result Charts', Icon: BarChart3 },
     { route: 'game-rate', label: 'Game Rate', Icon: Coins },
     { route: 'timetable', label: 'Time Table', Icon: CalendarDays },

@@ -32,6 +32,9 @@ import {
 interface AppFundsPageProps {
   walletBalance: string;
   transactions?: TransactionItem[];
+  cartCoins?: number[];
+  onAddToCart?: (coins: number) => void;
+  onClearCart?: () => void;
   onAddFunds?: (amount: number, fromRazorpay?: boolean) => void;
   onFailedDeposit?: (amount: number, reason: string) => void;
   onWithdrawFunds?: (amount: number) => boolean;
@@ -52,6 +55,9 @@ const GOLD_COIN_PACKS = [
 export const AppFundsPage: React.FC<AppFundsPageProps> = ({
   walletBalance,
   transactions = [],
+  cartCoins: propCartCoins,
+  onAddToCart,
+  onClearCart,
   onAddFunds,
   onFailedDeposit,
   onWithdrawFunds,
@@ -73,7 +79,16 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
   const totalGameBets = sumByCat('Game Bets');
   const [subView, setSubView] = useState<FundsSubView>('overview');
   const [amount, setAmount] = useState('500');
-  const [cartCoins, setCartCoins] = useState<number[]>([]);
+  const [localCartCoins, setLocalCartCoins] = useState<number[]>([]);
+  const cartCoins = propCartCoins ?? localCartCoins;
+  const addPackToCart = (coins: number) => {
+    if (onAddToCart) onAddToCart(coins);
+    else setLocalCartCoins((prev) => [...prev, coins]);
+  };
+  const clearCart = () => {
+    if (onClearCart) onClearCart();
+    else setLocalCartCoins([]);
+  };
   const [paying, setPaying] = useState(false);
 
   const handleRazorpayPay = async (overrideAmount?: number) => {
@@ -125,7 +140,7 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
             });
             if (verified.verified) {
               if (onAddFunds) onAddFunds(num, true);
-              setCartCoins([]);
+              clearCart();
               setSubView('overview');
               onToast(`Purchased ${num} Gold Coins! Added to Wallet.`);
             }
@@ -184,13 +199,7 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <button
               type="button"
-              onClick={() => {
-                if (cartTotal > 0) {
-                  handleRazorpayPay(cartTotal);
-                } else {
-                  onToast('Cart is empty. Tap Add to Cart on any pack.');
-                }
-              }}
+              onClick={() => onNavigate('cart')}
               aria-label="Cart"
               style={{ position: 'relative', color: '#ffffff', display: 'inline-flex', padding: '4px' }}
             >
@@ -321,9 +330,8 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
           <div style={{ padding: '0 12px 8px' }}>
             <button
               type="button"
-              disabled={paying}
               className="gold-gradient"
-              onClick={() => handleRazorpayPay(cartTotal)}
+              onClick={() => onNavigate('cart')}
               style={{
                 width: '100%',
                 padding: '9px 14px',
@@ -332,7 +340,7 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
                 fontSize: '12.5px',
               }}
             >
-              {paying ? 'Opening Razorpay...' : `Checkout Cart (${cartCoins.length} pack) — ₹${cartTotal}`}
+              View Cart &amp; Pay ({cartCoins.length} pack) — ₹{cartTotal}
             </button>
           </div>
         )}
@@ -424,7 +432,7 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
                   <button
                     type="button"
                     onClick={() => {
-                      setCartCoins((prev) => [...prev, pack.price]);
+                      addPackToCart(pack.price);
                       onToast(`Added ${pack.label} to Cart`);
                     }}
                     style={{

@@ -19,6 +19,7 @@ export type AppRoute =
   | 'my-bids'
   | 'passbook'
   | 'funds'
+  | 'cart'
   | 'refer'
   | 'charts'
   | 'game-rate'

@@ -34,6 +34,7 @@ import {
 import { AppJackpotPage, AppStarlinePage } from './pages/AppStarlineJackpot';
 import { MyBidsPage, PassbookPage } from './pages/AppActivity';
 import { AppFundsPage } from './pages/AppFunds';
+import { AppCartPage } from './pages/AppCart';
 import {
   CustomerSupportPage,
   GameRateInfoPage,
@@ -71,6 +72,7 @@ export const SlvApp: React.FC = () => {
   const [bids, setBids] = useState<BidItem[]>([]);
   const [transactions, setTransactions] = useState<TransactionItem[]>([]);
   const [referralCode, setReferralCode] = useState('P695726');
+  const [cartCoins, setCartCoins] = useState<number[]>([]);
   const [toast, setToast] = useState<string | null>(null);
 
   const walletBalance = `₹${walletAmount.toLocaleString('en-IN', {
@@ -488,6 +490,7 @@ export const SlvApp: React.FC = () => {
             setToast(`Language switched to ${l}`);
           }}
           walletBalance={walletBalance}
+          cartCount={cartCoins.length}
         />
 
         <AppDrawer
@@ -499,6 +502,7 @@ export const SlvApp: React.FC = () => {
           walletBalance={walletBalance}
           referralCode={referralCode}
           unreadNotifications={3}
+          cartCount={cartCoins.length}
           language={language}
           onLanguageChange={(l) => {
             setLanguage(l);
@@ -614,9 +618,33 @@ export const SlvApp: React.FC = () => {
             <AppFundsPage
               walletBalance={walletBalance}
               transactions={transactions}
+              cartCoins={cartCoins}
+              onAddToCart={(coins) => setCartCoins((prev) => [...prev, coins])}
+              onClearCart={() => setCartCoins([])}
               onAddFunds={handleAddDemoFunds}
               onFailedDeposit={handleLogFailedDeposit}
               onWithdrawFunds={handleWithdrawDemoFunds}
+              onNavigate={navigate}
+              onToast={(m) => setToast(m)}
+            />
+          )}
+          {route === 'cart' && (
+            <AppCartPage
+              cartCoins={cartCoins}
+              onAddPack={(coins) => setCartCoins((prev) => [...prev, coins])}
+              onRemoveOnePack={(coins) =>
+                setCartCoins((prev) => {
+                  const idx = prev.indexOf(coins);
+                  if (idx === -1) return prev;
+                  return [...prev.slice(0, idx), ...prev.slice(idx + 1)];
+                })
+              }
+              onRemoveAllOfPack={(coins) =>
+                setCartCoins((prev) => prev.filter((c) => c !== coins))
+              }
+              onClearCart={() => setCartCoins([])}
+              onAddFunds={handleAddDemoFunds}
+              onFailedDeposit={handleLogFailedDeposit}
               onNavigate={navigate}
               onToast={(m) => setToast(m)}
             />
