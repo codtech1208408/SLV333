@@ -68,10 +68,6 @@ export const MatkaApiSection: React.FC<SectionProps> = ({ onToast }) => {
   const [marketFilter, setMarketFilter] = useState<'all' | 'active' | 'inactive'>('all');
   const [syncing, setSyncing] = useState(false);
 
-  const [newNotice, setNewNotice] = useState('');
-  const [newSlideTitle, setNewSlideTitle] = useState('');
-  const [newSlideUrl, setNewSlideUrl] = useState('');
-
   const load = async () => {
     try {
       const [res, mRes] = await Promise.all([
@@ -340,10 +336,6 @@ export const ResultsSection: React.FC<SectionProps> = ({ onToast }) => {
   const [openPanna, setOpenPanna] = useState('');
   const [jodi, setJodi] = useState('');
   const [closePanna, setClosePanna] = useState('');
-
-  const [newNotice, setNewNotice] = useState('');
-  const [newSlideTitle, setNewSlideTitle] = useState('');
-  const [newSlideUrl, setNewSlideUrl] = useState('');
 
   const load = async () => {
     try {
@@ -680,10 +672,6 @@ export const WithdrawalsSection: React.FC<SectionProps> = ({ onToast }) => {
   const [page, setPage] = useState(1);
   const [withdrawals, setWithdrawals] = useState<any[]>([]);
   const [previewPayout, setPreviewPayout] = useState<any>(null);
-
-  const [newNotice, setNewNotice] = useState('');
-  const [newSlideTitle, setNewSlideTitle] = useState('');
-  const [newSlideUrl, setNewSlideUrl] = useState('');
 
   const load = async () => {
     try {
