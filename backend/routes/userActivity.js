@@ -21,6 +21,15 @@ router.get('/settings', async (req, res, next) => {
       { coins: 1000, label: '1,000 Gold Coins', reward: '+ 1,000 Reward Coins', price: 1000, active: true },
       { coins: 2000, label: '2,000 Gold Coins', reward: '+ 2,000 Reward Coins', price: 2000, active: true },
     ];
+    const defaultGameRates = [
+      { id: 'single-digit', name: 'Single Digit', rate: 9.5 },
+      { id: 'jodi-digit', name: 'Jodi Digit', rate: 95 },
+      { id: 'single-panna', name: 'Single Panna', rate: 140 },
+      { id: 'double-panna', name: 'Double Panna', rate: 280 },
+      { id: 'triple-panna', name: 'Triple Panna', rate: 600 },
+      { id: 'half-sangam', name: 'Half Sangam', rate: 1000 },
+      { id: 'full-sangam', name: 'Full Sangam', rate: 10000 },
+    ];
     return res.json({
       settings: settings
         ? {
@@ -29,6 +38,10 @@ router.get('/settings', async (req, res, next) => {
               Array.isArray(settings.coinPacks) && settings.coinPacks.length
                 ? settings.coinPacks
                 : defaultPacks,
+            gameRates:
+              Array.isArray(settings.gameRates) && settings.gameRates.length
+                ? settings.gameRates
+                : defaultGameRates,
           }
         : {
             minWithdrawal: 500,
@@ -38,6 +51,7 @@ router.get('/settings', async (req, res, next) => {
             bankVerificationMandatory: true,
             announcements: [],
             coinPacks: defaultPacks,
+            gameRates: defaultGameRates,
           },
     });
   } catch (err) {

@@ -768,6 +768,7 @@ router.patch('/settings', async (req, res, next) => {
       'razorpayEnabled',
       'notificationsEnabled',
       'coinPacks',
+      'gameRates',
       'apiProviderName',
       'apiBaseUrl',
       'apiSyncIntervalMinutes',

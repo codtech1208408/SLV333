@@ -1052,8 +1052,19 @@ export const WithdrawalsSection: React.FC<SectionProps> = ({ onToast }) => {
 /* ============================================================================
  * 10. SETTINGS
  * ========================================================================== */
+const DEFAULT_GAME_RATES = [
+  { id: 'single-digit', name: 'Single Digit', rate: 9.5 },
+  { id: 'jodi-digit', name: 'Jodi Digit', rate: 95 },
+  { id: 'single-panna', name: 'Single Panna', rate: 140 },
+  { id: 'double-panna', name: 'Double Panna', rate: 280 },
+  { id: 'triple-panna', name: 'Triple Panna', rate: 600 },
+  { id: 'half-sangam', name: 'Half Sangam', rate: 1000 },
+  { id: 'full-sangam', name: 'Full Sangam', rate: 10000 },
+];
+
 export const SettingsSection: React.FC<SectionProps> = ({ onToast }) => {
   const [settings, setSettings] = useState<any>({});
+  const [gameRates, setGameRates] = useState<Array<{ id: string; name: string; rate: number }>>(DEFAULT_GAME_RATES);
   const [adminProfile, setAdminProfile] = useState<any>({});
   const [razorpayKeyId, setRazorpayKeyId] = useState('');
   const [currPass, setCurrPass] = useState('');
@@ -1062,7 +1073,11 @@ export const SettingsSection: React.FC<SectionProps> = ({ onToast }) => {
   const load = async () => {
     try {
       const res = await fetchAdminSettingsApi();
-      setSettings(res.settings || {});
+      const s = res.settings || {};
+      setSettings(s);
+      if (Array.isArray(s.gameRates) && s.gameRates.length > 0) {
+        setGameRates(s.gameRates);
+      }
       setAdminProfile(res.adminProfile || {});
       setRazorpayKeyId(res.razorpayKeyId || '');
     } catch (err: any) {
@@ -1077,11 +1092,26 @@ export const SettingsSection: React.FC<SectionProps> = ({ onToast }) => {
   const saveAll = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const res = await updateAdminSettingsApi(settings);
+      const res = await updateAdminSettingsApi({ ...settings, gameRates });
       setSettings(res.settings);
       onToast('Platform settings saved successfully');
     } catch (err: any) {
       onToast(err.message || 'Failed to save settings');
+    }
+  };
+
+  const saveGameRates = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const sanitized = gameRates.map((r) => ({ ...r, rate: Math.max(0, Number(r.rate) || 0) }));
+      const res = await updateAdminSettingsApi({ gameRates: sanitized });
+      setSettings(res.settings);
+      if (Array.isArray(res.settings?.gameRates) && res.settings.gameRates.length > 0) {
+        setGameRates(res.settings.gameRates);
+      }
+      onToast('Game rates updated successfully');
+    } catch (err: any) {
+      onToast(err.message || 'Failed to update game rates');
     }
   };
 
@@ -1257,6 +1287,45 @@ export const SettingsSection: React.FC<SectionProps> = ({ onToast }) => {
               style={{ width: '100%' }}
             />
           </div>
+        </div>
+      </form>
+
+      {/* Game Rates Management */}
+      <form onSubmit={saveGameRates} className="slv-admin-card" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+          <div>
+            <h3 style={{ fontSize: '15.5px', fontWeight: 800, color: '#540909' }}>Game Rates Management</h3>
+            <p style={{ fontSize: '12px', color: '#7b604d' }}>
+              Edit payout rates shown in the App&apos;s Game Rate &amp; Rules page.
+            </p>
+          </div>
+          <button type="submit" className="slv-admin-btn-gold">
+            <Save size={15} /> Save Game Rates
+          </button>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '10px' }}>
+          {gameRates.map((item, idx) => (
+            <div key={item.id} style={{ background: '#fff9ec', border: '1px solid #ebd3aa', borderRadius: '10px', padding: '10px' }}>
+              <label style={{ fontSize: '12px', fontWeight: 800, color: '#540909', display: 'block', marginBottom: '5px' }}>
+                {item.name} (₹)
+              </label>
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                value={item.rate}
+                onChange={(e) => {
+                  const val = parseFloat(e.target.value);
+                  setGameRates((prev) =>
+                    prev.map((g, i) => (i === idx ? { ...g, rate: Number.isNaN(val) ? 0 : val } : g))
+                  );
+                }}
+                className="slv-admin-input"
+                style={{ width: '100%', fontWeight: 700 }}
+              />
+            </div>
+          ))}
         </div>
       </form>
 

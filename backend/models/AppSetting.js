@@ -50,6 +50,24 @@ const appSettingSchema = new mongoose.Schema(
     },
     razorpayEnabled: { type: Boolean, default: true },
     notificationsEnabled: { type: Boolean, default: true },
+    gameRates: {
+      type: [
+        {
+          id: { type: String, required: true, trim: true },
+          name: { type: String, required: true, trim: true },
+          rate: { type: Number, required: true, min: 0 },
+        },
+      ],
+      default: [
+        { id: 'single-digit', name: 'Single Digit', rate: 9.5 },
+        { id: 'jodi-digit', name: 'Jodi Digit', rate: 95 },
+        { id: 'single-panna', name: 'Single Panna', rate: 140 },
+        { id: 'double-panna', name: 'Double Panna', rate: 280 },
+        { id: 'triple-panna', name: 'Triple Panna', rate: 600 },
+        { id: 'half-sangam', name: 'Half Sangam', rate: 1000 },
+        { id: 'full-sangam', name: 'Full Sangam', rate: 10000 },
+      ],
+    },
     coinPacks: {
       type: [
         {

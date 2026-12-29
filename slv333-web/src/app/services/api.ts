@@ -247,6 +247,7 @@ export interface PublicAppSettings {
   withdrawalEnd: string;
   maxWithdrawalsPerDay: number;
   coinPacks: CoinPackItem[];
+  gameRates?: Array<{ id: string; name: string; rate: number }>;
 }
 
 export async function fetchAppSettingsApi(): Promise<PublicAppSettings> {

@@ -23,7 +23,7 @@ import {
   RESULT_CHARTS_LIST,
 } from '../data/mockData';
 import type { AppLanguage, MarketItem, NotificationItem } from '../types';
-import { fetchResultChartsApi, type LiveChartRecord } from '../services/api';
+import { fetchAppSettingsApi, fetchResultChartsApi, type LiveChartRecord } from '../services/api';
 
 export const ReferEarnPage: React.FC<{
   referralCode: string;
@@ -519,50 +519,85 @@ export const ResultChartsPage: React.FC<{
   );
 };
 
-export const GameRateInfoPage: React.FC = () => (
-  <div style={{ padding: '14px 12px 24px' }}>
-    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-      <Coins size={22} color="#ffd046" />
-      <h1 style={{ fontSize: '20px', fontWeight: 800 }}>Game Rate &amp; Rules</h1>
-    </div>
-    <p style={{ fontSize: '12px', color: '#fde8c8', marginBottom: '12px' }}>
-      Informational category rates for Main Market, Starline &amp; Jackpot.
-    </p>
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-      {GAME_CATEGORIES.map((c) => (
-        <div
-          key={c.id}
-          className="app-cream-card"
-          style={{
-            padding: '12px 14px',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: '10px',
-          }}
-        >
-          <div>
-            <div style={{ fontWeight: 800, fontSize: '14px' }}>{c.name}</div>
-            <div style={{ fontSize: '11px', color: '#7b604d' }}>{c.description}</div>
-          </div>
-          <span
+export const GameRateInfoPage: React.FC = () => {
+  const [liveRates, setLiveRates] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    fetchAppSettingsApi()
+      .then((s) => {
+        if (Array.isArray(s.gameRates)) {
+          const map: Record<string, number> = {};
+          for (const item of s.gameRates) {
+            map[item.id] = item.rate;
+          }
+          setLiveRates(map);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const resolveRate = (id: string, fallback: string) => {
+    const baseId =
+      id === 'single-digit-bulk'
+        ? 'single-digit'
+        : id === 'jodi-digit-bulk' || id === 'red-bracket' || id === 'jodi-1-100'
+          ? 'jodi-digit'
+          : id === 'single-panna-bulk' || id === 'sp-motor'
+            ? 'single-panna'
+            : id === 'double-panna-bulk' || id === 'dp-motor'
+              ? 'double-panna'
+              : id === 'triple-panna-bulk'
+                ? 'triple-panna'
+                : id;
+    const val = liveRates[baseId];
+    return typeof val === 'number' ? `₹ ${val.toFixed(2)}` : fallback;
+  };
+
+  return (
+    <div style={{ padding: '14px 12px 24px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
+        <Coins size={22} color="#ffd046" />
+        <h1 style={{ fontSize: '20px', fontWeight: 800 }}>Game Rate &amp; Rules</h1>
+      </div>
+      <p style={{ fontSize: '12px', color: '#fde8c8', marginBottom: '12px' }}>
+        Informational category rates for Main Market, Starline &amp; Jackpot.
+      </p>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        {GAME_CATEGORIES.map((c) => (
+          <div
+            key={c.id}
+            className="app-cream-card"
             style={{
-              background: '#ffefd1',
-              color: '#d96b00',
-              fontWeight: 800,
-              fontSize: '13px',
-              padding: '5px 12px',
-              borderRadius: '9999px',
-              whiteSpace: 'nowrap',
+              padding: '12px 14px',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: '10px',
             }}
           >
-            {c.rate}
-          </span>
-        </div>
-      ))}
+            <div>
+              <div style={{ fontWeight: 800, fontSize: '14px' }}>{c.name}</div>
+              <div style={{ fontSize: '11px', color: '#7b604d' }}>{c.description}</div>
+            </div>
+            <span
+              style={{
+                background: '#ffefd1',
+                color: '#d96b00',
+                fontWeight: 800,
+                fontSize: '13px',
+                padding: '5px 12px',
+                borderRadius: '9999px',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {resolveRate(c.id, c.rate)}
+            </span>
+          </div>
+        ))}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export const TimeTablePage: React.FC<{ markets?: MarketItem[] }> = ({
   markets = ALL_MARKETS,
