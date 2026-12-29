@@ -310,6 +310,7 @@ export const MatkaApiSection: React.FC<SectionProps> = ({ onToast }) => {
           </table>
         </div>
       </div>
+      )}
     </div>
   );
 };
