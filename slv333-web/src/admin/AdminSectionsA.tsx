@@ -395,7 +395,6 @@ export const UsersSection: React.FC<SectionProps> = ({ onToast }) => {
                 <th>#</th>
                 <th>User Details</th>
                 <th>Wallet</th>
-                <th>KYC</th>
                 <th>Status</th>
                 <th>Last Login</th>
                 <th>Actions</th>
@@ -404,11 +403,11 @@ export const UsersSection: React.FC<SectionProps> = ({ onToast }) => {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={7} style={{ textAlign: 'center' }}>Loading users...</td>
+                  <td colSpan={6} style={{ textAlign: 'center' }}>Loading users...</td>
                 </tr>
               ) : users.length === 0 ? (
                 <tr>
-                  <td colSpan={7} style={{ textAlign: 'center', color: '#7b604d' }}>No users found.</td>
+                  <td colSpan={6} style={{ textAlign: 'center', color: '#7b604d' }}>No users found.</td>
                 </tr>
               ) : (
                 users.map((u, idx) => (
@@ -420,7 +419,6 @@ export const UsersSection: React.FC<SectionProps> = ({ onToast }) => {
                       <div style={{ fontSize: '11px', color: '#7b604d' }}>{u.email || '—'}</div>
                     </td>
                     <td style={{ fontWeight: 800, color: '#540909', whiteSpace: 'nowrap' }}>{fmtCurrency(u.walletBalance)}</td>
-                    <td>{statusBadge(u.kycStatus || (u.isVerified ? 'Verified' : 'Pending'))}</td>
                     <td>{statusBadge(u.accountStatus || 'Active')}</td>
                     <td style={{ whiteSpace: 'nowrap' }}>{fmtDate(u.lastLoginAt || u.updatedAt)}</td>
                     <td>
