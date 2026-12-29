@@ -89,17 +89,13 @@ function getMarketOrderIndex(name: string): number {
     .replace(/razadani|rajadani/g, 'rajdhani')
     .replace(/supreem/g, 'supreme')
     .replace(/kalyani/g, 'kalyan')
-    .replace(/\s+day$/, (m, offset, str) => (str.startsWith('kalyan') ? '' : m))
     .trim();
 
-  const exactIdx = MARKET_SEQUENCE.indexOf(norm);
+  const normalized = norm === 'kalyan day' ? 'kalyan' : norm;
+  const exactIdx = MARKET_SEQUENCE.indexOf(normalized);
   if (exactIdx !== -1) return exactIdx;
 
-  // Handle "kalyan day" -> "kalyan"
-  if (norm === 'kalyan day') return MARKET_SEQUENCE.indexOf('kalyan');
-  // Partial fallback
-  const partial = MARKET_SEQUENCE.findIndex((key) => norm === key);
-  return partial !== -1 ? partial : 999;
+  return 999;
 }
 
 export const AppHome: React.FC<AppHomeProps> = ({
