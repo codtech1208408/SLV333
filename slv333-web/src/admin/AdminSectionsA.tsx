@@ -33,7 +33,6 @@ import {
   fetchAdminUserDetailApi,
   updateAdminUserStatusApi,
   fetchAdminCoinsApi,
-  adjustAdminWalletApi,
   fetchAdminBidsApi,
   fetchAdminSettingsApi,
   updateAdminSettingsApi,
@@ -582,18 +581,11 @@ export const CoinsSection: React.FC<SectionProps> = ({ onToast }) => {
   const [page, setPage] = useState(1);
   const [data, setData] = useState<any>(null);
 
-  const [showAdjust, setShowAdjust] = useState(false);
   const [showPacks, setShowPacks] = useState(false);
   const [coinPacks, setCoinPacks] = useState<Array<{ coins: number; label: string; reward: string; price: number; active: boolean }>>([]);
   const [newPackCoins, setNewPackCoins] = useState('');
   const [newPackPrice, setNewPackPrice] = useState('');
   const [savingPacks, setSavingPacks] = useState(false);
-
-  const [adjUserId, setAdjUserId] = useState('');
-  const [adjType, setAdjType] = useState<'credit' | 'debit'>('credit');
-  const [adjAmount, setAdjAmount] = useState('');
-  const [adjReason, setAdjReason] = useState('');
-  const [submitting, setSubmitting] = useState(false);
 
   const load = async () => {
     try {
@@ -602,7 +594,6 @@ export const CoinsSection: React.FC<SectionProps> = ({ onToast }) => {
         fetchAdminSettingsApi().catch(() => null),
       ]);
       setData(res);
-      if (!adjUserId && res.users?.length) setAdjUserId(res.users[0]._id);
       if (settingsRes?.settings?.coinPacks?.length) {
         setCoinPacks(settingsRes.settings.coinPacks);
       } else {
@@ -635,28 +626,6 @@ export const CoinsSection: React.FC<SectionProps> = ({ onToast }) => {
   useEffect(() => {
     load();
   }, []);
-
-  const handleAdjust = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitting(true);
-    try {
-      await adjustAdminWalletApi({
-        userId: adjUserId,
-        type: adjType,
-        amount: Number(adjAmount),
-        reason: adjReason,
-      });
-      onToast('Wallet adjustment recorded with audit log');
-      setAdjAmount('');
-      setAdjReason('');
-      setShowAdjust(false);
-      load();
-    } catch (err: any) {
-      onToast(err.message || 'Adjustment failed');
-    } finally {
-      setSubmitting(false);
-    }
-  };
 
   const allTxs: any[] = data?.transactions || [];
   const allUsers: any[] = data?.users || [];
