@@ -923,7 +923,7 @@ export const CoinsSection: React.FC<SectionProps> = ({ onToast }) => {
                   onChange={(e) => {
                     const val = Number(e.target.value) || 0;
                     const next = [...coinPacks];
-                    next[idx] = { ...p, price: val, coins: val };
+                    next[idx] = { ...p, price: val };
                     setCoinPacks(next);
                   }}
                   className="slv-admin-input"
@@ -934,7 +934,7 @@ export const CoinsSection: React.FC<SectionProps> = ({ onToast }) => {
                   onClick={() => {
                     const next = [...coinPacks];
                     next[idx] = { ...p, active: !p.active };
-                    setCoinPacks(next);
+                    handleSavePacks(next);
                   }}
                   className={p.active ? 'slv-admin-btn-gold' : 'slv-admin-btn-outline'}
                   style={{ padding: '5px 9px', fontSize: '11px' }}
@@ -943,7 +943,7 @@ export const CoinsSection: React.FC<SectionProps> = ({ onToast }) => {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setCoinPacks(coinPacks.filter((_, i) => i !== idx))}
+                  onClick={() => handleSavePacks(coinPacks.filter((_, i) => i !== idx))}
                   style={{ color: '#991b1b', padding: '4px' }}
                   aria-label="Delete pack"
                 >
