@@ -72,8 +72,7 @@ export const AppHome: React.FC<AppHomeProps> = ({
   const t = APP_TRANSLATIONS[language];
   const [activeTab, setActiveTab] = useState<'Main Market' | 'Starline' | 'Jackpot'>('Main Market');
 
-  const featuredIds = ['kalyan', 'milan-day', 'rajdhani-day'];
-  const mainMarkets = markets.filter((m) => featuredIds.includes(m.id));
+  const mainMarkets = markets.filter((m) => !m.type || m.type === 'Main Market');
 
   return (
     <div style={{ paddingBottom: '8px' }}>
@@ -151,29 +150,6 @@ export const AppHome: React.FC<AppHomeProps> = ({
               ? 'Starline Hourly Markets'
               : 'Jackpot Jodi 1–100'}
         </h2>
-        <button
-          type="button"
-          onClick={() =>
-            onNavigate(
-              activeTab === 'Starline'
-                ? 'starline'
-                : activeTab === 'Jackpot'
-                  ? 'jackpot'
-                  : 'markets'
-            )
-          }
-          style={{
-            padding: '5px 12px',
-            borderRadius: '9999px',
-            border: '1px solid rgba(255, 208, 70, 0.45)',
-            background: 'rgba(0,0,0,0.22)',
-            color: '#ffe484',
-            fontSize: '11.5px',
-            fontWeight: 600,
-          }}
-        >
-          {t.viewAllMarkets} →
-        </button>
       </div>
 
       {/* Market Cards */}
