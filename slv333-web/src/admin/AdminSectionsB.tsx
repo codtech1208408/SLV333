@@ -22,6 +22,8 @@ import {
   Landmark,
 } from 'lucide-react';
 import {
+  fetchAdminMarketsApi,
+  updateAdminMarketApi,
   fetchAdminMatkaApiStatus,
   syncMatkaApiNow,
   fetchAdminResultsApi,
@@ -60,14 +62,35 @@ const statusBadge = (status: string) => {
  * ========================================================================== */
 export const MatkaApiSection: React.FC<SectionProps> = ({ onToast }) => {
   const [data, setData] = useState<any>(null);
+  const [markets, setMarkets] = useState<any[]>([]);
+  const [marketSearch, setMarketSearch] = useState('');
+  const [marketFilter, setMarketFilter] = useState<'all' | 'active' | 'inactive'>('all');
   const [syncing, setSyncing] = useState(false);
 
   const load = async () => {
     try {
-      const res = await fetchAdminMatkaApiStatus();
+      const [res, mRes] = await Promise.all([
+        fetchAdminMatkaApiStatus(),
+        fetchAdminMarketsApi().catch(() => ({ markets: [] })),
+      ]);
       setData(res);
+      setMarkets(mRes.markets || []);
     } catch (err: any) {
       onToast(err.message || 'Failed to load Matka API status');
+    }
+  };
+
+  const toggleMarket = async (m: any, field: 'status' | 'isActive') => {
+    try {
+      const payload =
+        field === 'status'
+          ? { status: m.status === 'Open' ? 'Closed' : 'Open' }
+          : { isActive: !m.isActive };
+      await updateAdminMarketApi(m._id, payload);
+      onToast(`Updated ${m.name}`);
+      load();
+    } catch (err: any) {
+      onToast(err.message || 'Failed to update market');
     }
   };
 
@@ -175,6 +198,89 @@ export const MatkaApiSection: React.FC<SectionProps> = ({ onToast }) => {
                   </tr>
                 ))
               )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Markets Activation & Schedule */}
+      <div className="slv-admin-card">
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
+          <div>
+            <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#540909' }}>
+              Manage Markets (Activate / Hide &amp; Open / Close) — {markets.length}
+            </h3>
+            <p style={{ fontSize: '11.5px', color: '#7b604d' }}>
+              Inactive/Hidden markets ని Active చేయడానికి Visibility button click చేయండి.
+            </p>
+          </div>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            <input
+              type="text"
+              value={marketSearch}
+              onChange={(e) => setMarketSearch(e.target.value)}
+              placeholder="Search market name..."
+              className="slv-admin-input"
+            />
+            <select
+              value={marketFilter}
+              onChange={(e) => setMarketFilter(e.target.value as 'all' | 'active' | 'inactive')}
+              className="slv-admin-select"
+            >
+              <option value="all">All Markets ({markets.length})</option>
+              <option value="active">Active Only ({markets.filter((m) => m.isActive).length})</option>
+              <option value="inactive">Inactive / Hidden ({markets.filter((m) => !m.isActive).length})</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="slv-admin-table-wrap">
+          <table className="slv-admin-table">
+            <thead>
+              <tr>
+                <th>Market Name</th>
+                <th>Type</th>
+                <th>Schedule</th>
+                <th>Latest Result</th>
+                <th>Status</th>
+                <th>Visibility</th>
+              </tr>
+            </thead>
+            <tbody>
+              {markets
+                .filter((m) => {
+                  if (marketFilter === 'active' && !m.isActive) return false;
+                  if (marketFilter === 'inactive' && m.isActive) return false;
+                  if (marketSearch.trim()) {
+                    return String(m.name || '')
+                      .toLowerCase()
+                      .includes(marketSearch.trim().toLowerCase());
+                  }
+                  return true;
+                })
+                .map((m) => (
+                  <tr key={m._id}>
+                    <td style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>{m.name}</td>
+                    <td style={{ whiteSpace: 'nowrap' }}>{m.type}</td>
+                    <td style={{ whiteSpace: 'nowrap' }}>{m.openTime} - {m.closeTime}</td>
+                    <td style={{ fontWeight: 800, color: '#8f1111', whiteSpace: 'nowrap' }}>{m.latestResult}</td>
+                    <td>
+                      <button type="button" onClick={() => toggleMarket(m, 'status')}>
+                        {statusBadge(m.status)}
+                      </button>
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        onClick={() => toggleMarket(m, 'isActive')}
+                        className={m.isActive ? 'slv-admin-btn-gold' : 'slv-admin-btn-outline'}
+                        style={{ padding: '4px 10px', fontSize: '11px' }}
+                      >
+                        {m.isActive ? 'Active' : 'Hidden (Activate)'}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
             </tbody>
           </table>
         </div>
@@ -1185,6 +1291,89 @@ export const SettingsSection: React.FC<SectionProps> = ({ onToast }) => {
                   </tr>
                 ))
               )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Markets Activation & Schedule */}
+      <div className="slv-admin-card">
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
+          <div>
+            <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#540909' }}>
+              Manage Markets (Activate / Hide &amp; Open / Close) — {markets.length}
+            </h3>
+            <p style={{ fontSize: '11.5px', color: '#7b604d' }}>
+              Inactive/Hidden markets ని Active చేయడానికి Visibility button click చేయండి.
+            </p>
+          </div>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            <input
+              type="text"
+              value={marketSearch}
+              onChange={(e) => setMarketSearch(e.target.value)}
+              placeholder="Search market name..."
+              className="slv-admin-input"
+            />
+            <select
+              value={marketFilter}
+              onChange={(e) => setMarketFilter(e.target.value as 'all' | 'active' | 'inactive')}
+              className="slv-admin-select"
+            >
+              <option value="all">All Markets ({markets.length})</option>
+              <option value="active">Active Only ({markets.filter((m) => m.isActive).length})</option>
+              <option value="inactive">Inactive / Hidden ({markets.filter((m) => !m.isActive).length})</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="slv-admin-table-wrap">
+          <table className="slv-admin-table">
+            <thead>
+              <tr>
+                <th>Market Name</th>
+                <th>Type</th>
+                <th>Schedule</th>
+                <th>Latest Result</th>
+                <th>Status</th>
+                <th>Visibility</th>
+              </tr>
+            </thead>
+            <tbody>
+              {markets
+                .filter((m) => {
+                  if (marketFilter === 'active' && !m.isActive) return false;
+                  if (marketFilter === 'inactive' && m.isActive) return false;
+                  if (marketSearch.trim()) {
+                    return String(m.name || '')
+                      .toLowerCase()
+                      .includes(marketSearch.trim().toLowerCase());
+                  }
+                  return true;
+                })
+                .map((m) => (
+                  <tr key={m._id}>
+                    <td style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>{m.name}</td>
+                    <td style={{ whiteSpace: 'nowrap' }}>{m.type}</td>
+                    <td style={{ whiteSpace: 'nowrap' }}>{m.openTime} - {m.closeTime}</td>
+                    <td style={{ fontWeight: 800, color: '#8f1111', whiteSpace: 'nowrap' }}>{m.latestResult}</td>
+                    <td>
+                      <button type="button" onClick={() => toggleMarket(m, 'status')}>
+                        {statusBadge(m.status)}
+                      </button>
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        onClick={() => toggleMarket(m, 'isActive')}
+                        className={m.isActive ? 'slv-admin-btn-gold' : 'slv-admin-btn-outline'}
+                        style={{ padding: '4px 10px', fontSize: '11px' }}
+                      >
+                        {m.isActive ? 'Active' : 'Hidden (Activate)'}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
             </tbody>
           </table>
         </div>
