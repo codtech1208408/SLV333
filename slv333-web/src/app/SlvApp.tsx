@@ -547,6 +547,10 @@ export const SlvApp: React.FC = () => {
                 setSelectedMarket(m);
                 navigate('market-details');
               }}
+              onSelectChart={(m) => {
+                setSelectedMarket(m);
+                navigate('charts');
+              }}
             />
           )}
 
@@ -557,6 +561,10 @@ export const SlvApp: React.FC = () => {
               onSelectMarket={(m) => {
                 setSelectedMarket(m);
                 navigate('market-details');
+              }}
+              onSelectChart={(m) => {
+                setSelectedMarket(m);
+                navigate('charts');
               }}
             />
           )}
@@ -671,7 +679,13 @@ export const SlvApp: React.FC = () => {
           {route === 'refer' && (
             <ReferEarnPage referralCode={referralCode} onToast={(m) => setToast(m)} />
           )}
-          {route === 'charts' && <ResultChartsPage />}
+          {route === 'charts' && (
+            <ResultChartsPage
+              markets={markets}
+              initialMarketName={selectedMarket?.name}
+              onBack={() => navigate('home')}
+            />
+          )}
           {route === 'game-rate' && <GameRateInfoPage />}
           {route === 'timetable' && <TimeTablePage markets={markets} />}
           {route === 'rules' && <NoticeBoardRulesPage />}

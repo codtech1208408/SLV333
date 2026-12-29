@@ -25,6 +25,7 @@ interface AppHomeProps {
   markets?: MarketItem[];
   onNavigate: (route: AppRoute) => void;
   onSelectMarket: (market: MarketItem) => void;
+  onSelectChart?: (market: MarketItem) => void;
 }
 
 const MarketThumb: React.FC<{ marketId: string }> = ({ marketId }) => {
@@ -119,6 +120,7 @@ export const AppHome: React.FC<AppHomeProps> = ({
   markets = ALL_MARKETS,
   onNavigate,
   onSelectMarket,
+  onSelectChart,
 }) => {
   const t = APP_TRANSLATIONS[language];
   const [activeTab, setActiveTab] = useState<'Main Market' | 'Starline' | 'Jackpot'>('Main Market');
@@ -242,7 +244,10 @@ export const AppHome: React.FC<AppHomeProps> = ({
                       type="button"
                       className="app-chart-btn"
                       style={{ padding: '3px 7px', fontSize: '10px' }}
-                      onClick={() => onNavigate('charts')}
+                      onClick={() => {
+                        if (onSelectChart) onSelectChart(market);
+                        else onNavigate('charts');
+                      }}
                     >
                       <TrendingUp size={10} /> {t.chart}
                     </button>
