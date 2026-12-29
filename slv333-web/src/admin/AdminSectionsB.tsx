@@ -1025,6 +1025,39 @@ export const SettingsSection: React.FC<SectionProps> = ({ onToast }) => {
             />
           </div>
           <div>
+            <label style={{ fontSize: '11.5px', fontWeight: 700 }}>Withdrawal Timing Start</label>
+            <input
+              type="text"
+              value={settings.withdrawalStart || '11:00'}
+              onChange={(e) => setSettings({ ...settings, withdrawalStart: e.target.value })}
+              placeholder="e.g. 11:00"
+              className="slv-admin-input"
+              style={{ width: '100%' }}
+            />
+          </div>
+          <div>
+            <label style={{ fontSize: '11.5px', fontWeight: 700 }}>Withdrawal Timing End</label>
+            <input
+              type="text"
+              value={settings.withdrawalEnd || '16:00'}
+              onChange={(e) => setSettings({ ...settings, withdrawalEnd: e.target.value })}
+              placeholder="e.g. 16:00"
+              className="slv-admin-input"
+              style={{ width: '100%' }}
+            />
+          </div>
+          <div>
+            <label style={{ fontSize: '11.5px', fontWeight: 700 }}>Max Withdrawals / Day</label>
+            <input
+              type="number"
+              min={1}
+              value={settings.maxWithdrawalsPerDay || 2}
+              onChange={(e) => setSettings({ ...settings, maxWithdrawalsPerDay: Number(e.target.value) })}
+              className="slv-admin-input"
+              style={{ width: '100%' }}
+            />
+          </div>
+          <div>
             <label style={{ fontSize: '11.5px', fontWeight: 700 }}>Minimum Age Eligibility</label>
             <input
               type="number"

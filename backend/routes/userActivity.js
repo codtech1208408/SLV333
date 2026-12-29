@@ -13,16 +13,32 @@ const router = express.Router();
 
 router.get('/settings', async (req, res, next) => {
   try {
-    const settings = await AppSetting.findOne({ key: 'global' });
+    const settings = await AppSetting.findOne({ key: 'global' }).lean();
+    const defaultPacks = [
+      { coins: 100, label: '100 Gold Coins', reward: '+ 100 Reward Coins', price: 100, active: true },
+      { coins: 200, label: '200 Gold Coins', reward: '+ 200 Reward Coins', price: 200, active: true },
+      { coins: 500, label: '500 Gold Coins', reward: '+ 500 Reward Coins', price: 500, active: true },
+      { coins: 1000, label: '1,000 Gold Coins', reward: '+ 1,000 Reward Coins', price: 1000, active: true },
+      { coins: 2000, label: '2,000 Gold Coins', reward: '+ 2,000 Reward Coins', price: 2000, active: true },
+    ];
     return res.json({
-      settings: settings || {
-        minWithdrawal: 500,
-        withdrawalStart: '11:00',
-        withdrawalEnd: '16:00',
-        maxWithdrawalsPerDay: 2,
-        bankVerificationMandatory: true,
-        announcements: [],
-      },
+      settings: settings
+        ? {
+            ...settings,
+            coinPacks:
+              Array.isArray(settings.coinPacks) && settings.coinPacks.length
+                ? settings.coinPacks
+                : defaultPacks,
+          }
+        : {
+            minWithdrawal: 500,
+            withdrawalStart: '11:00',
+            withdrawalEnd: '16:00',
+            maxWithdrawalsPerDay: 2,
+            bankVerificationMandatory: true,
+            announcements: [],
+            coinPacks: defaultPacks,
+          },
     });
   } catch (err) {
     return next(err);
@@ -152,9 +168,11 @@ router.post('/wallet/deposit', protect, async (req, res, next) => {
 
 router.post('/wallet/withdraw', protect, async (req, res, next) => {
   try {
+    const setting = await AppSetting.findOne({ key: 'global' }).lean();
+    const minWithdrawal = setting?.minWithdrawal ?? 500;
     const amount = Number(req.body.amount) || 0;
-    if (amount < 500) {
-      return res.status(400).json({ error: 'Minimum withdrawal is ₹500.' });
+    if (amount < minWithdrawal) {
+      return res.status(400).json({ error: `Minimum withdrawal is ₹${minWithdrawal}.` });
     }
 
     const method = ['UPI', 'Bank', 'QR'].includes(req.body.method) ? req.body.method : 'UPI';

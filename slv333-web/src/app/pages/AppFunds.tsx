@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Wallet,
   PlusCircle,
@@ -28,8 +28,10 @@ import { GoldCoinArt } from '../components/GoldCoinArt';
 import type { AppRoute, TransactionItem } from '../types';
 import {
   createRazorpayOrderApi,
+  fetchAppSettingsApi,
   loadRazorpayScript,
   verifyRazorpayPaymentApi,
+  type CoinPackItem,
   type WithdrawRequestPayload,
 } from '../services/api';
 
@@ -94,6 +96,35 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
     else setLocalCartCoins([]);
   };
   const [paying, setPaying] = useState(false);
+
+  // Live settings & Buy Gold Coins packs from Admin
+  const [coinPacks, setCoinPacks] = useState<CoinPackItem[]>(GOLD_COIN_PACKS);
+  const [minWithdrawal, setMinWithdrawal] = useState(500);
+  const [withdrawTiming, setWithdrawTiming] = useState('11:00 AM – 4:00 PM');
+  const [maxWithdrawalsPerDay, setMaxWithdrawalsPerDay] = useState(2);
+
+  useEffect(() => {
+    const fmt24to12 = (t: string) => {
+      const [hh, mm] = String(t || '').split(':').map(Number);
+      if (Number.isNaN(hh)) return t;
+      const suffix = hh >= 12 ? 'PM' : 'AM';
+      const h12 = hh % 12 || 12;
+      return `${h12}:${String(mm || 0).padStart(2, '0')} ${suffix}`;
+    };
+    fetchAppSettingsApi()
+      .then((s) => {
+        if (s.coinPacks?.length) {
+          const activeOnly = s.coinPacks.filter((p) => p.active !== false);
+          if (activeOnly.length) setCoinPacks(activeOnly);
+        }
+        if (s.minWithdrawal) setMinWithdrawal(s.minWithdrawal);
+        if (s.withdrawalStart && s.withdrawalEnd) {
+          setWithdrawTiming(`${fmt24to12(s.withdrawalStart)} – ${fmt24to12(s.withdrawalEnd)}`);
+        }
+        if (s.maxWithdrawalsPerDay) setMaxWithdrawalsPerDay(s.maxWithdrawalsPerDay);
+      })
+      .catch(() => {});
+  }, []);
 
   // Withdrawal form states (UPI / Bank / QR)
   const [withdrawMethod, setWithdrawMethod] = useState<'UPI' | 'Bank' | 'QR'>('UPI');
@@ -355,9 +386,9 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
           </div>
         )}
 
-        {/* 5 Coin Pack Cards */}
+        {/* Coin Pack Cards */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '9px', padding: '0 12px' }}>
-          {GOLD_COIN_PACKS.map((pack) => (
+          {coinPacks.map((pack) => (
             <div
               key={pack.coins}
               className="app-cream-card"
@@ -581,8 +612,8 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
                   marginBottom: '12px',
                 }}
               >
-                <div>• Min Withdrawal: <strong>₹500</strong> &bull; Timing: <strong>11:00 AM – 4:00 PM</strong></div>
-                <div>• Max Requests/Day: <strong>2</strong> &bull; Status: <strong>Pending → Paid / Rejected</strong></div>
+                <div>• Min Withdrawal: <strong>₹{minWithdrawal}</strong> &bull; Timing: <strong>{withdrawTiming}</strong></div>
+                <div>• Max Requests/Day: <strong>{maxWithdrawalsPerDay}</strong> &bull; Status: <strong>Pending → Paid / Rejected</strong></div>
               </div>
 
               <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#540909', marginBottom: '4px' }}>
@@ -777,8 +808,8 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
                 className="gold-gradient"
                 onClick={() => {
                   const num = Number(amount);
-                  if (num < 500) {
-                    onToast('Minimum withdrawal amount is ₹500.');
+                  if (num < minWithdrawal) {
+                    onToast(`Minimum withdrawal amount is ₹${minWithdrawal}.`);
                     return;
                   }
                   if (withdrawMethod === 'UPI' && !upiId.trim().includes('@')) {
@@ -1081,21 +1112,21 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
             <Wallet size={13} color="#ffd046" />
             <div>
               <div style={{ color: '#fde8c8' }}>Min Withdraw</div>
-              <strong>₹500</strong>
+              <strong>₹{minWithdrawal}</strong>
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '5px', borderLeft: '1px solid rgba(255,255,255,0.16)', paddingLeft: '6px' }}>
             <Clock size={13} color="#ffd046" />
             <div>
               <div style={{ color: '#fde8c8' }}>Withdraw Time</div>
-              <strong>11:00 AM – 4:00 PM</strong>
+              <strong>{withdrawTiming}</strong>
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '5px', borderLeft: '1px solid rgba(255,255,255,0.16)', paddingLeft: '6px' }}>
             <RefreshCw size={13} color="#ffd046" />
             <div>
               <div style={{ color: '#fde8c8' }}>Max Withdrawals</div>
-              <strong>2 / Day</strong>
+              <strong>{maxWithdrawalsPerDay} / Day</strong>
             </div>
           </div>
         </div>

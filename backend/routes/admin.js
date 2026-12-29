@@ -767,6 +767,7 @@ router.patch('/settings', async (req, res, next) => {
       'privacyText',
       'razorpayEnabled',
       'notificationsEnabled',
+      'coinPacks',
       'apiProviderName',
       'apiBaseUrl',
       'apiSyncIntervalMinutes',

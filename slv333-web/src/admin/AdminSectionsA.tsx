@@ -23,6 +23,8 @@ import {
   Info,
   TrendingUp,
   Wallet,
+  Trash2,
+  Save,
 } from 'lucide-react';
 import { GoldCoinArt } from '../app/components/GoldCoinArt';
 import {
@@ -33,6 +35,8 @@ import {
   fetchAdminCoinsApi,
   adjustAdminWalletApi,
   fetchAdminBidsApi,
+  fetchAdminSettingsApi,
+  updateAdminSettingsApi,
   updateAdminBidApi,
   fetchAdminRevenueApi,
   exportRowsToCsv,
@@ -579,6 +583,12 @@ export const CoinsSection: React.FC<SectionProps> = ({ onToast }) => {
   const [data, setData] = useState<any>(null);
 
   const [showAdjust, setShowAdjust] = useState(false);
+  const [showPacks, setShowPacks] = useState(false);
+  const [coinPacks, setCoinPacks] = useState<Array<{ coins: number; label: string; reward: string; price: number; active: boolean }>>([]);
+  const [newPackCoins, setNewPackCoins] = useState('');
+  const [newPackPrice, setNewPackPrice] = useState('');
+  const [savingPacks, setSavingPacks] = useState(false);
+
   const [adjUserId, setAdjUserId] = useState('');
   const [adjType, setAdjType] = useState<'credit' | 'debit'>('credit');
   const [adjAmount, setAdjAmount] = useState('');
@@ -587,11 +597,38 @@ export const CoinsSection: React.FC<SectionProps> = ({ onToast }) => {
 
   const load = async () => {
     try {
-      const res = await fetchAdminCoinsApi('', 'All');
+      const [res, settingsRes] = await Promise.all([
+        fetchAdminCoinsApi('', 'All'),
+        fetchAdminSettingsApi().catch(() => null),
+      ]);
       setData(res);
       if (!adjUserId && res.users?.length) setAdjUserId(res.users[0]._id);
+      if (settingsRes?.settings?.coinPacks?.length) {
+        setCoinPacks(settingsRes.settings.coinPacks);
+      } else {
+        setCoinPacks([
+          { coins: 100, label: '100 Gold Coins', reward: '+ 100 Reward Coins', price: 100, active: true },
+          { coins: 200, label: '200 Gold Coins', reward: '+ 200 Reward Coins', price: 200, active: true },
+          { coins: 500, label: '500 Gold Coins', reward: '+ 500 Reward Coins', price: 500, active: true },
+          { coins: 1000, label: '1,000 Gold Coins', reward: '+ 1,000 Reward Coins', price: 1000, active: true },
+          { coins: 2000, label: '2,000 Gold Coins', reward: '+ 2,000 Reward Coins', price: 2000, active: true },
+        ]);
+      }
     } catch (err: any) {
       onToast(err.message || 'Failed to load coins history');
+    }
+  };
+
+  const handleSavePacks = async (updatedPacks = coinPacks) => {
+    setSavingPacks(true);
+    try {
+      await updateAdminSettingsApi({ coinPacks: updatedPacks });
+      setCoinPacks(updatedPacks);
+      onToast('Buy Gold Coins packs saved & live in App');
+    } catch (err: any) {
+      onToast(err.message || 'Failed to save packs');
+    } finally {
+      setSavingPacks(false);
     }
   };
 
@@ -804,15 +841,169 @@ export const CoinsSection: React.FC<SectionProps> = ({ onToast }) => {
           ))}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setShowAdjust((v) => !v)}
-          className="slv-admin-btn-gold no-print"
-          style={{ padding: '7px 11px', fontSize: '12px' }}
-        >
-          <PlusCircle size={14} /> {showAdjust ? 'Close Correction' : 'Wallet Correction'}
-        </button>
+        <div className="slv-one-line-row no-print" style={{ gap: '6px' }}>
+          <button
+            type="button"
+            onClick={() => setShowPacks((v) => !v)}
+            className="slv-admin-btn-outline"
+            style={{ padding: '7px 11px', fontSize: '12px' }}
+          >
+            <GoldCoinArt variant="single" size={15} /> {showPacks ? 'Close Packs' : 'Manage Buy Coins'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowAdjust((v) => !v)}
+            className="slv-admin-btn-gold"
+            style={{ padding: '7px 11px', fontSize: '12px' }}
+          >
+            <PlusCircle size={14} /> {showAdjust ? 'Close Correction' : 'Wallet Correction'}
+          </button>
+        </div>
       </div>
+
+      {/* Collapsible Buy Gold Coins Pack Manager */}
+      {showPacks && (
+        <div className="slv-admin-card" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+            <h3 style={{ fontSize: '14.5px', fontWeight: 800, color: '#540909' }}>
+              Manage Buy Gold Coins Packs (App)
+            </h3>
+            <button
+              type="button"
+              disabled={savingPacks}
+              onClick={() => handleSavePacks(coinPacks)}
+              className="slv-admin-btn-gold"
+            >
+              <Save size={14} /> {savingPacks ? 'Saving...' : 'Save Packs'}
+            </button>
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            {coinPacks.map((p, idx) => (
+              <div
+                key={idx}
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'auto 1fr 1fr 90px auto auto',
+                  gap: '8px',
+                  alignItems: 'center',
+                  background: '#fdf6e9',
+                  padding: '8px 10px',
+                  borderRadius: '10px',
+                  border: '1px solid #ebd3aa',
+                }}
+              >
+                <GoldCoinArt variant={p.coins >= 2000 ? 'bag' : 'stack'} coins={p.coins} size={34} />
+                <input
+                  type="text"
+                  value={p.label}
+                  onChange={(e) => {
+                    const next = [...coinPacks];
+                    next[idx] = { ...p, label: e.target.value };
+                    setCoinPacks(next);
+                  }}
+                  className="slv-admin-input"
+                  placeholder="Pack Label"
+                />
+                <input
+                  type="text"
+                  value={p.reward}
+                  onChange={(e) => {
+                    const next = [...coinPacks];
+                    next[idx] = { ...p, reward: e.target.value };
+                    setCoinPacks(next);
+                  }}
+                  className="slv-admin-input"
+                  placeholder="Reward text"
+                />
+                <input
+                  type="number"
+                  min={1}
+                  value={p.price}
+                  onChange={(e) => {
+                    const val = Number(e.target.value) || 0;
+                    const next = [...coinPacks];
+                    next[idx] = { ...p, price: val, coins: val };
+                    setCoinPacks(next);
+                  }}
+                  className="slv-admin-input"
+                  placeholder="Price ₹"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = [...coinPacks];
+                    next[idx] = { ...p, active: !p.active };
+                    setCoinPacks(next);
+                  }}
+                  className={p.active ? 'slv-admin-btn-gold' : 'slv-admin-btn-outline'}
+                  style={{ padding: '5px 9px', fontSize: '11px' }}
+                >
+                  {p.active ? 'Active' : 'Hidden'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCoinPacks(coinPacks.filter((_, i) => i !== idx))}
+                  style={{ color: '#991b1b', padding: '4px' }}
+                  aria-label="Delete pack"
+                >
+                  <Trash2 size={15} />
+                </button>
+              </div>
+            ))}
+          </div>
+
+          {/* Add New Pack */}
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', paddingTop: '4px' }}>
+            <input
+              type="number"
+              min={1}
+              placeholder="Coins (e.g. 5000)"
+              value={newPackCoins}
+              onChange={(e) => {
+                setNewPackCoins(e.target.value);
+                if (!newPackPrice) setNewPackPrice(e.target.value);
+              }}
+              className="slv-admin-input"
+            />
+            <input
+              type="number"
+              min={1}
+              placeholder="Price ₹ (e.g. 5000)"
+              value={newPackPrice}
+              onChange={(e) => setNewPackPrice(e.target.value)}
+              className="slv-admin-input"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                const c = Number(newPackCoins);
+                const pr = Number(newPackPrice || newPackCoins);
+                if (!c || c < 1 || !pr || pr < 1) {
+                  onToast('Enter valid coins and price');
+                  return;
+                }
+                const next = [
+                  ...coinPacks,
+                  {
+                    coins: c,
+                    label: `${c.toLocaleString('en-IN')} Gold Coins`,
+                    reward: `+ ${c.toLocaleString('en-IN')} Reward Coins`,
+                    price: pr,
+                    active: true,
+                  },
+                ];
+                setNewPackCoins('');
+                setNewPackPrice('');
+                handleSavePacks(next);
+              }}
+              className="slv-admin-btn-maroon"
+            >
+              <PlusCircle size={14} /> Add Pack
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Collapsible Authorized Wallet Correction */}
       {showAdjust && (

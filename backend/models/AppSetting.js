@@ -50,6 +50,24 @@ const appSettingSchema = new mongoose.Schema(
     },
     razorpayEnabled: { type: Boolean, default: true },
     notificationsEnabled: { type: Boolean, default: true },
+    coinPacks: {
+      type: [
+        {
+          coins: { type: Number, required: true, min: 1 },
+          label: { type: String, required: true, trim: true },
+          reward: { type: String, required: true, trim: true },
+          price: { type: Number, required: true, min: 1 },
+          active: { type: Boolean, default: true },
+        },
+      ],
+      default: [
+        { coins: 100, label: '100 Gold Coins', reward: '+ 100 Reward Coins', price: 100, active: true },
+        { coins: 200, label: '200 Gold Coins', reward: '+ 200 Reward Coins', price: 200, active: true },
+        { coins: 500, label: '500 Gold Coins', reward: '+ 500 Reward Coins', price: 500, active: true },
+        { coins: 1000, label: '1,000 Gold Coins', reward: '+ 1,000 Reward Coins', price: 1000, active: true },
+        { coins: 2000, label: '2,000 Gold Coins', reward: '+ 2,000 Reward Coins', price: 2000, active: true },
+      ],
+    },
     apiProviderName: { type: String, default: 'SLV333 Live Matka Feed', trim: true },
     apiBaseUrl: { type: String, default: 'https://api.matkaresults.live/v1', trim: true },
     apiSyncIntervalMinutes: { type: Number, default: 5, min: 1 },

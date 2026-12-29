@@ -233,6 +233,27 @@ export async function depositWalletApi(
   });
 }
 
+export interface CoinPackItem {
+  coins: number;
+  label: string;
+  reward: string;
+  price: number;
+  active?: boolean;
+}
+
+export interface PublicAppSettings {
+  minWithdrawal: number;
+  withdrawalStart: string;
+  withdrawalEnd: string;
+  maxWithdrawalsPerDay: number;
+  coinPacks: CoinPackItem[];
+}
+
+export async function fetchAppSettingsApi(): Promise<PublicAppSettings> {
+  const data = await apiRequest<{ settings: PublicAppSettings }>('/api/app/settings');
+  return data.settings;
+}
+
 export interface WithdrawRequestPayload {
   amount: number;
   method: 'UPI' | 'Bank' | 'QR';
