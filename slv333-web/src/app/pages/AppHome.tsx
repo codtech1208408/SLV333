@@ -63,6 +63,45 @@ const MarketThumb: React.FC<{ marketId: string }> = ({ marketId }) => {
   );
 };
 
+const MARKET_SEQUENCE = [
+  'sita morning',
+  'sridevi day',
+  'time bazar',
+  'madhur day',
+  'rajdhani day',
+  'milan day',
+  'supreme day',
+  'kalyan',
+  'sridevi night',
+  'madhur night',
+  'supreme night',
+  'milan night',
+  'rajdhani night',
+  'kalyan night',
+  'main bazar',
+];
+
+function getMarketOrderIndex(name: string): number {
+  const norm = name
+    .toLowerCase()
+    .replace(/sitha/g, 'sita')
+    .replace(/madur/g, 'madhur')
+    .replace(/razadani|rajadani/g, 'rajdhani')
+    .replace(/supreem/g, 'supreme')
+    .replace(/kalyani/g, 'kalyan')
+    .replace(/\s+day$/, (m, offset, str) => (str.startsWith('kalyan') ? '' : m))
+    .trim();
+
+  const exactIdx = MARKET_SEQUENCE.indexOf(norm);
+  if (exactIdx !== -1) return exactIdx;
+
+  // Handle "kalyan day" -> "kalyan"
+  if (norm === 'kalyan day') return MARKET_SEQUENCE.indexOf('kalyan');
+  // Partial fallback
+  const partial = MARKET_SEQUENCE.findIndex((key) => norm === key);
+  return partial !== -1 ? partial : 999;
+}
+
 export const AppHome: React.FC<AppHomeProps> = ({
   language,
   markets = ALL_MARKETS,
@@ -72,7 +111,10 @@ export const AppHome: React.FC<AppHomeProps> = ({
   const t = APP_TRANSLATIONS[language];
   const [activeTab, setActiveTab] = useState<'Main Market' | 'Starline' | 'Jackpot'>('Main Market');
 
-  const mainMarkets = markets.filter((m) => !m.type || m.type === 'Main Market');
+  const mainMarkets = markets
+    .filter((m) => !m.type || m.type === 'Main Market')
+    .slice()
+    .sort((a, b) => getMarketOrderIndex(a.name) - getMarketOrderIndex(b.name));
 
   return (
     <div style={{ paddingBottom: '8px' }}>
