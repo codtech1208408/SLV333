@@ -394,6 +394,7 @@
   align-items: center;
   gap: 10px;
   min-width: 0;
+  overflow: hidden;
 }
 
 .slv-kpi-compact-icon {
@@ -406,25 +407,38 @@
   flex-shrink: 0;
 }
 
+.slv-results-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
 @media (max-width: 640px) {
   .slv-kpi-row-3,
   .slv-kpi-row-4,
   .slv-kpi-row-2 {
     gap: 6px;
   }
+  .slv-results-quick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
   .slv-kpi-compact {
-    padding: 8px 7px !important;
-    gap: 6px;
+    padding: 8px 6px !important;
+    gap: 5px;
     border-radius: 12px !important;
+    flex-direction: column;
+    align-items: flex-start;
   }
   .slv-kpi-compact-icon {
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
   }
   .slv-kpi-compact-label {
     font-size: 9.5px !important;
     line-height: 1.15;
+    word-break: break-word;
   }
   .slv-kpi-compact-val {
     font-size: 15px !important;

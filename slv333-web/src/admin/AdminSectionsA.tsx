@@ -340,18 +340,17 @@ export const UsersSection: React.FC<SectionProps> = ({ onToast }) => {
           <div className="slv-kpi-compact-icon" style={{ background: '#ffe4e6', color: '#9f1239' }}>
             <Calendar size={17} />
           </div>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div className="slv-kpi-compact-label" style={{ fontSize: '11px', fontWeight: 700, color: '#9f1239' }}>Date-wise</div>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '4px', flexWrap: 'wrap' }}>
-              <span className="slv-kpi-compact-val" style={{ fontSize: '20px', fontWeight: 900, color: '#881337' }}>{dateWiseUsersCount}</span>
-              <input
-                type="date"
-                value={selectedDate}
-                onChange={(e) => setSelectedDate(e.target.value)}
-                className="slv-admin-input"
-                style={{ padding: '2px 4px', fontSize: '10px', maxWidth: '94px' }}
-              />
+          <div style={{ flex: 1, minWidth: 0, width: '100%' }}>
+            <div className="slv-kpi-compact-label" style={{ fontSize: '11px', fontWeight: 700, color: '#9f1239' }}>
+              Date-wise: <strong style={{ color: '#881337' }}>{dateWiseUsersCount}</strong>
             </div>
+            <input
+              type="date"
+              value={selectedDate}
+              onChange={(e) => setSelectedDate(e.target.value)}
+              className="slv-admin-input"
+              style={{ width: '100%', maxWidth: '100%', marginTop: '3px', padding: '2px 4px', fontSize: '10px' }}
+            />
           </div>
         </div>
       </div>
@@ -412,15 +411,15 @@ export const UsersSection: React.FC<SectionProps> = ({ onToast }) => {
                 users.map((u, idx) => (
                   <tr key={u._id}>
                     <td style={{ fontWeight: 700 }}>{idx + 1}</td>
-                    <td>
+                    <td style={{ whiteSpace: 'nowrap' }}>
                       <div style={{ fontWeight: 700 }}>{u.fullName}</div>
                       <div style={{ fontSize: '11px', color: '#7b604d' }}>{u.phone}</div>
                       <div style={{ fontSize: '11px', color: '#7b604d' }}>{u.email || '—'}</div>
                     </td>
-                    <td style={{ fontWeight: 800, color: '#540909' }}>{fmtCurrency(u.walletBalance)}</td>
+                    <td style={{ fontWeight: 800, color: '#540909', whiteSpace: 'nowrap' }}>{fmtCurrency(u.walletBalance)}</td>
                     <td>{statusBadge(u.kycStatus || (u.isVerified ? 'Verified' : 'Pending'))}</td>
                     <td>{statusBadge(u.accountStatus || 'Active')}</td>
-                    <td>{fmtDate(u.lastLoginAt || u.updatedAt)}</td>
+                    <td style={{ whiteSpace: 'nowrap' }}>{fmtDate(u.lastLoginAt || u.updatedAt)}</td>
                     <td>
                       <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                         <button type="button" onClick={() => openProfile(u._id)} className="slv-admin-btn-outline" style={{ padding: '4px 8px', fontSize: '11px' }}>
@@ -1377,7 +1376,7 @@ export const BidsSection: React.FC<SectionProps> = ({ onToast }) => {
                     pagedBids.map((b, idx) => (
                       <tr key={b._id}>
                         <td style={{ fontWeight: 700 }}>{(safePage - 1) * pageSize + idx + 1}</td>
-                        <td>
+                        <td style={{ whiteSpace: 'nowrap' }}>
                           <div style={{ display: 'inline-block', background: '#fef3c7', color: '#92400e', fontWeight: 800, fontSize: '11px', padding: '2px 7px', borderRadius: '6px', marginBottom: '3px' }}>
                             {b.bidNo}
                           </div>
@@ -1386,14 +1385,14 @@ export const BidsSection: React.FC<SectionProps> = ({ onToast }) => {
                             {b.category} &bull; Digit: <strong>{b.bidNumber}</strong>
                           </div>
                         </td>
-                        <td style={{ fontWeight: 800, fontSize: '14px' }}>{fmtCurrency(b.amount)}</td>
-                        <td>
+                        <td style={{ fontWeight: 800, fontSize: '14px', whiteSpace: 'nowrap' }}>{fmtCurrency(b.amount)}</td>
+                        <td style={{ whiteSpace: 'nowrap' }}>
                           {statusBadge(b.result)}
                           <div style={{ fontSize: '12px', fontWeight: 800, color: b.payout > 0 ? '#166534' : '#7b604d', marginTop: '3px' }}>
                             {b.payout > 0 ? `+ ${fmtCurrency(b.payout)}` : '—'}
                           </div>
                         </td>
-                        <td>
+                        <td style={{ whiteSpace: 'nowrap' }}>
                           {statusBadge(b.result === 'Pending' ? 'Pending' : 'Settled')}
                           <div style={{ fontSize: '11px', color: '#7b604d', marginTop: '3px' }}>{fmtDate(b.createdAt)}</div>
                         </td>
@@ -1642,7 +1641,7 @@ export const RevenueSection: React.FC<SectionProps> = ({ onToast }) => {
             <Layers size={18} />
           </div>
           <div style={{ minWidth: 0 }}>
-            <div className="slv-kpi-compact-label" style={{ fontSize: '11px', fontWeight: 700, color: '#6b21a8' }}>Gateway Charges (Est 2%)</div>
+            <div className="slv-kpi-compact-label" style={{ fontSize: '11px', fontWeight: 700, color: '#6b21a8' }}>Gateway Fee (2%)</div>
             <div className="slv-kpi-compact-val" style={{ fontSize: '20px', fontWeight: 900, color: '#6b21a8' }}>{fmtCurrency(sum.gatewayCharges)}</div>
           </div>
         </div>

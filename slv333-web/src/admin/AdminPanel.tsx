@@ -189,33 +189,33 @@ export const AdminPanel: React.FC = () => {
       {/* Main Content Area */}
       <div className="slv-admin-main">
         <header className="slv-admin-topbar">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: 1 }}>
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
               className="slv-admin-mobile-menu-btn"
-              style={{ color: '#ffe484', padding: '4px' }}
+              style={{ color: '#ffe484', padding: '4px', flexShrink: 0 }}
               aria-label="Open Menu"
             >
               <Menu size={22} />
             </button>
-            <h1 style={{ fontSize: '17px', fontWeight: 800, color: '#ffe484' }}>
+            <h1 style={{ fontSize: '15.5px', fontWeight: 800, color: '#ffe484', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {currentNav?.label || 'Dashboard'}
             </h1>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
             <a
               href="/app"
               className="slv-admin-btn-outline"
-              style={{ padding: '5px 10px', fontSize: '11.5px' }}
+              style={{ padding: '5px 10px', fontSize: '11.5px', whiteSpace: 'nowrap' }}
             >
               Open App
             </a>
             <a
               href="/"
               className="slv-admin-btn-gold"
-              style={{ padding: '5px 10px', fontSize: '11.5px' }}
+              style={{ padding: '5px 10px', fontSize: '11.5px', whiteSpace: 'nowrap' }}
             >
               Website
             </a>

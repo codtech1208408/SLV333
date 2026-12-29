@@ -260,30 +260,24 @@ export const ResultsSection: React.FC<SectionProps> = ({ onToast }) => {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-      {/* Top 4 Sub-Tabs + Publish in ONE row */}
-      <div className="slv-one-line-row" style={{ justifyContent: 'space-between' }}>
-        <div className="slv-one-line-row" style={{ gap: '6px' }}>
-          {[
-            { id: 'results', label: 'Results', Icon: Trophy },
-            { id: 'bidding', label: 'Bidding History', Icon: Gavel },
-            { id: 'market', label: 'Market History', Icon: TrendingUp },
-            { id: 'total', label: 'Total Results', Icon: Calendar },
-          ].map(({ id, label, Icon }) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setSubTab(id as any)}
-              className={subTab === id ? 'slv-admin-btn-maroon' : 'slv-admin-btn-outline'}
-              style={{ padding: '7px 11px', fontSize: '12px' }}
-            >
-              <Icon size={14} /> {label}
-            </button>
-          ))}
-        </div>
-
-        <button type="button" onClick={() => setShowPublish((v) => !v)} className="slv-admin-btn-gold" style={{ padding: '7px 11px', fontSize: '12px' }}>
-          {showPublish ? 'Close Form' : 'Publish / Correct Result'}
-        </button>
+      {/* Top 4 Sub-Tabs in ONE row */}
+      <div className="slv-one-line-row" style={{ gap: '6px' }}>
+        {[
+          { id: 'results', label: 'Results', Icon: Trophy },
+          { id: 'bidding', label: 'Bidding History', Icon: Gavel },
+          { id: 'market', label: 'Market History', Icon: TrendingUp },
+          { id: 'total', label: 'Total Results', Icon: Calendar },
+        ].map(({ id, label, Icon }) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => setSubTab(id as any)}
+            className={subTab === id ? 'slv-admin-btn-maroon' : 'slv-admin-btn-outline'}
+            style={{ padding: '7px 11px', fontSize: '12px' }}
+          >
+            <Icon size={14} /> {label}
+          </button>
+        ))}
       </div>
 
       {/* Collapsible Publish Form */}
@@ -353,21 +347,26 @@ export const ResultsSection: React.FC<SectionProps> = ({ onToast }) => {
       </div>
 
       {/* API Results Status Banner */}
-      <div className="slv-admin-card" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '10px', padding: '12px 16px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div style={{ width: '36px', height: '36px', borderRadius: '9999px', background: '#dcfce7', color: '#166534', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '11px' }}>
+      <div className="slv-admin-card" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', padding: '12px 14px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+          <div style={{ width: '34px', height: '34px', borderRadius: '9999px', background: '#dcfce7', color: '#166534', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '11px', flexShrink: 0 }}>
             API
           </div>
-          <div>
-            <div style={{ fontWeight: 800, fontSize: '13.5px', color: '#166534' }}>API Results (Auto Update)</div>
-            <div style={{ fontSize: '11.5px', color: '#7b604d' }}>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontWeight: 800, fontSize: '13px', color: '#166534' }}>API Results (Auto Update)</div>
+            <div style={{ fontSize: '11px', color: '#7b604d' }}>
               Results are automatically updated from the connected API.
             </div>
           </div>
         </div>
-        <span className="slv-badge slv-badge-green" style={{ padding: '5px 12px' }}>
-          <CheckCircle2 size={14} /> API Status: Active
-        </span>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px', flexShrink: 0 }}>
+          <span className="slv-badge slv-badge-green" style={{ padding: '4px 10px' }}>
+            <CheckCircle2 size={13} /> API Status: Active
+          </span>
+          <button type="button" onClick={() => setShowPublish((v) => !v)} className="slv-admin-btn-gold" style={{ padding: '4px 9px', fontSize: '10.5px' }}>
+            {showPublish ? 'Close Form' : 'Publish Result'}
+          </button>
+        </div>
       </div>
 
       {/* Content by SubTab */}
@@ -505,8 +504,8 @@ export const ResultsSection: React.FC<SectionProps> = ({ onToast }) => {
         </div>
       )}
 
-      {/* Bottom 4 Quick Switch Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '10px' }}>
+      {/* Bottom 4 Quick Switch Cards: 2 per row on mobile, 4 on desktop */}
+      <div className="slv-results-quick-grid">
         {[
           { id: 'total', title: 'Total Results', sub: '(Date-wise)', Icon: TrendingUp },
           { id: 'market', title: 'Market History', sub: '(All Results)', Icon: Store },
@@ -766,25 +765,25 @@ export const WithdrawalsSection: React.FC<SectionProps> = ({ onToast }) => {
                 paged.map((w, idx) => (
                   <tr key={w._id}>
                     <td style={{ fontWeight: 700 }}>{(safePage - 1) * pageSize + idx + 1}</td>
-                    <td>
+                    <td style={{ whiteSpace: 'nowrap' }}>
                       <div style={{ fontWeight: 700 }}>{w.userId?.fullName || 'User'}</div>
                       <div style={{ fontSize: '11px', color: '#7b604d' }}>{w.userId?.phone}</div>
                       <div style={{ fontSize: '11px', color: '#540909', fontWeight: 600 }}>Req ID: {w.referenceNo}</div>
                       <div style={{ fontSize: '10.5px', color: '#7b604d' }}>{fmtDate(w.createdAt)}</div>
                     </td>
-                    <td style={{ fontWeight: 800, fontSize: '14px', color: '#540909' }}>
+                    <td style={{ fontWeight: 800, fontSize: '14px', color: '#540909', whiteSpace: 'nowrap' }}>
                       {Number(w.amount || 0).toLocaleString('en-IN')}
                       <div style={{ fontSize: '11px', color: '#7b604d', fontWeight: 600 }}>({fmtCurrency(w.amount)})</div>
                     </td>
-                    <td>
+                    <td style={{ whiteSpace: 'nowrap' }}>
                       <div style={{ fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                         <Landmark size={13} /> {w.maskedBank?.bankName || 'N/A'}
                       </div>
                       <div style={{ fontSize: '11px', color: '#7b604d' }}>A/C: {w.maskedBank?.accountNumber}</div>
                       <div style={{ fontSize: '11px', color: '#7b604d' }}>IFSC: {w.maskedBank?.ifscCode}</div>
                     </td>
-                    <td>{statusBadge(w.status === 'Success' ? 'Paid' : w.status)}</td>
-                    <td>
+                    <td style={{ whiteSpace: 'nowrap' }}>{statusBadge(w.status === 'Success' ? 'Paid' : w.status)}</td>
+                    <td style={{ whiteSpace: 'nowrap' }}>
                       {w.status === 'Pending' ? (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
                           <button type="button" onClick={() => handleAction(w._id, 'approve')} className="slv-admin-btn-maroon" style={{ padding: '5px 10px', fontSize: '11px', justifyContent: 'center' }}>
