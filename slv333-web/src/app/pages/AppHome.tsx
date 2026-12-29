@@ -81,6 +81,17 @@ const MARKET_SEQUENCE = [
   'main bazar',
 ];
 
+function parseTimeMinutes(t: string): number {
+  const m = String(t || '').trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
+  if (!m) return 9999;
+  let hh = Number(m[1]);
+  const mm = Number(m[2]);
+  const ap = (m[3] || '').toUpperCase();
+  if (ap === 'PM' && hh < 12) hh += 12;
+  if (ap === 'AM' && hh === 12) hh = 0;
+  return hh * 60 + mm;
+}
+
 function getMarketOrderIndex(name: string): number {
   const norm = name
     .toLowerCase()
@@ -91,7 +102,12 @@ function getMarketOrderIndex(name: string): number {
     .replace(/kalyani/g, 'kalyan')
     .trim();
 
-  const normalized = norm === 'kalyan day' ? 'kalyan' : norm;
+  const normalized =
+    norm === 'kalyan day'
+      ? 'kalyan'
+      : norm === 'sridevi'
+      ? 'sridevi day'
+      : norm;
   const exactIdx = MARKET_SEQUENCE.indexOf(normalized);
   if (exactIdx !== -1) return exactIdx;
 
@@ -110,7 +126,12 @@ export const AppHome: React.FC<AppHomeProps> = ({
   const mainMarkets = markets
     .filter((m) => !m.type || m.type === 'Main Market')
     .slice()
-    .sort((a, b) => getMarketOrderIndex(a.name) - getMarketOrderIndex(b.name));
+    .sort((a, b) => {
+      const idxA = getMarketOrderIndex(a.name);
+      const idxB = getMarketOrderIndex(b.name);
+      if (idxA !== idxB) return idxA - idxB;
+      return parseTimeMinutes(a.openTime) - parseTimeMinutes(b.openTime);
+    });
 
   return (
     <div style={{ paddingBottom: '8px' }}>
