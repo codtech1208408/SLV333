@@ -58,6 +58,8 @@ export interface ApiUser {
   phone: string;
   email?: string;
   referralCode?: string;
+  referralCount?: number;
+  referralEarnings?: number;
   walletBalance?: number;
   language?: string;
 }

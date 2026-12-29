@@ -749,6 +749,8 @@ router.patch('/settings', async (req, res, next) => {
     const allowedFields = [
       'platformName',
       'minWithdrawal',
+      'signupBonusAmount',
+      'referralBonusAmount',
       'withdrawalStart',
       'withdrawalEnd',
       'maxWithdrawalsPerDay',

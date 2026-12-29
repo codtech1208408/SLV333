@@ -4,6 +4,8 @@ const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const User = require('../models/User');
 const EmailOtp = require('../models/EmailOtp');
+const AppSetting = require('../models/AppSetting');
+const Transaction = require('../models/Transaction');
 const { protect, getJwtSecret } = require('../middleware/auth');
 const { sendOtpEmail } = require('../config/mailer');
 
@@ -133,6 +135,9 @@ router.post('/register', async (req, res, next) => {
       if (inviter) referredBy = inviter._id;
     }
 
+    const settings = await AppSetting.findOne({ key: 'global' }).lean();
+    const signupBonus = Math.max(0, Number(settings?.signupBonusAmount) || 0);
+
     const passwordHash = await bcrypt.hash(password, 10);
     const user = await User.create({
       fullName: fullName.trim(),
@@ -142,9 +147,23 @@ router.post('/register', async (req, res, next) => {
       isVerified: true,
       ageVerified: true,
       language: language || 'English',
+      walletBalance: signupBonus,
       referralCode: generateReferralCode(),
       referredBy,
     });
+
+    if (signupBonus > 0) {
+      await Transaction.create({
+        referenceNo: `BON${crypto.randomBytes(4).toString('hex').toUpperCase()}`,
+        userId: user._id,
+        category: 'Rewards',
+        title: 'Welcome Signup Bonus',
+        subtitle: 'One-time new user signup bonus',
+        amount: signupBonus,
+        isCredit: true,
+        status: 'Credited',
+      });
+    }
 
     await EmailOtp.deleteOne({ _id: otpRecord._id });
 
@@ -244,7 +263,14 @@ router.get('/me', protect, async (req, res, next) => {
     if (!user) {
       return res.status(404).json({ error: 'User not found.' });
     }
-    return res.json({ user });
+    const referralCount = await User.countDocuments({ referredBy: user._id });
+    return res.json({
+      user: {
+        ...user.toObject(),
+        referralCount,
+        referralEarnings: user.referralEarnings || 0,
+      },
+    });
   } catch (err) {
     return next(err);
   }

@@ -99,8 +99,18 @@ interface AuthScreensProps {
 
 type AuthMode = 'login-password' | 'register' | 'forgot';
 
+function extractReferralCodeFromUrl(): string {
+  if (typeof window === 'undefined') return '';
+  const params = new URLSearchParams(window.location.search);
+  const queryRef = params.get('ref') || params.get('referralCode');
+  if (queryRef && queryRef.trim()) return queryRef.trim().toUpperCase();
+  const pathMatch = /\/invite\/([A-Za-z0-9]+)/i.exec(window.location.pathname);
+  return pathMatch?.[1] ? pathMatch[1].toUpperCase() : '';
+}
+
 export const AuthScreens: React.FC<AuthScreensProps> = ({ onSuccess }) => {
-  const [mode, setMode] = useState<AuthMode>('login-password');
+  const initialRefCode = extractReferralCodeFromUrl();
+  const [mode, setMode] = useState<AuthMode>(initialRefCode ? 'register' : 'login-password');
 
   // Login state (Email + Password)
   const [identifier, setIdentifier] = useState('');
@@ -118,7 +128,7 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ onSuccess }) => {
   const [regOtp, setRegOtp] = useState('');
   const [regEmailVerified, setRegEmailVerified] = useState(false);
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [referral, setReferral] = useState('');
+  const [referral, setReferral] = useState(initialRefCode);
   const [acceptTerms, setAcceptTerms] = useState(true);
   const [ageVerified, setAgeVerified] = useState(true);
 
@@ -580,6 +590,17 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ onSuccess }) => {
                 </div>
               )}
 
+              <div style={{ position: 'relative' }}>
+                <Gift size={15} style={{ position: 'absolute', left: '12px', top: '13px', color: '#8f6b4e' }} />
+                <input
+                  className="app-input"
+                  style={{ paddingLeft: '36px' }}
+                  placeholder="Referral Code (Optional)"
+                  value={referral}
+                  onChange={(e) => setReferral(e.target.value.toUpperCase())}
+                />
+              </div>
+
               {regEmailVerified && (
                 <>
                   <div
@@ -632,16 +653,6 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ onSuccess }) => {
                     >
                       {showConfirmPass ? <EyeOff size={16} /> : <Eye size={16} />}
                     </button>
-                  </div>
-                  <div style={{ position: 'relative' }}>
-                    <Gift size={15} style={{ position: 'absolute', left: '12px', top: '13px', color: '#8f6b4e' }} />
-                    <input
-                      className="app-input"
-                      style={{ paddingLeft: '36px' }}
-                      placeholder="Referral Code (Optional)"
-                      value={referral}
-                      onChange={(e) => setReferral(e.target.value)}
-                    />
                   </div>
 
                   <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px' }}>

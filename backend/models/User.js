@@ -52,6 +52,8 @@ const userSchema = new mongoose.Schema(
     rewardPoints: { type: Number, default: 0, min: 0 },
     referralCode: { type: String, unique: true, trim: true, uppercase: true, index: true },
     referredBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null, index: true },
+    referralRewardGranted: { type: Boolean, default: false },
+    referralEarnings: { type: Number, default: 0, min: 0 },
     bankDetails: { type: bankDetailsSchema, default: () => ({}) },
     notificationPrefs: {
       results: { type: Boolean, default: true },

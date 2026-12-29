@@ -4,6 +4,7 @@ const jwt = require('jsonwebtoken');
 const Razorpay = require('razorpay');
 const User = require('../models/User');
 const Transaction = require('../models/Transaction');
+const { grantReferralRewardIfEligible } = require('../utils/referralReward');
 const { extractToken, getJwtSecret } = require('../middleware/auth');
 
 const router = express.Router();
@@ -94,6 +95,7 @@ router.post('/verify', async (req, res, next) => {
         isCredit: true,
         status: 'Success',
       });
+      await grantReferralRewardIfEligible(userId);
     }
 
     return res.json({

@@ -1233,6 +1233,28 @@ export const SettingsSection: React.FC<SectionProps> = ({ onToast }) => {
             />
           </div>
           <div>
+            <label style={{ fontSize: '11.5px', fontWeight: 700 }}>New User Signup Bonus (₹)</label>
+            <input
+              type="number"
+              min={0}
+              value={settings.signupBonusAmount ?? 0}
+              onChange={(e) => setSettings({ ...settings, signupBonusAmount: Math.max(0, Number(e.target.value) || 0) })}
+              className="slv-admin-input"
+              style={{ width: '100%' }}
+            />
+          </div>
+          <div>
+            <label style={{ fontSize: '11.5px', fontWeight: 700 }}>Referral Reward Bonus (₹)</label>
+            <input
+              type="number"
+              min={0}
+              value={settings.referralBonusAmount ?? 0}
+              onChange={(e) => setSettings({ ...settings, referralBonusAmount: Math.max(0, Number(e.target.value) || 0) })}
+              className="slv-admin-input"
+              style={{ width: '100%' }}
+            />
+          </div>
+          <div>
             <label style={{ fontSize: '11.5px', fontWeight: 700 }}>Minimum Age Eligibility</label>
             <input
               type="number"

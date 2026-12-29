@@ -8,6 +8,7 @@ const AppSetting = require('../models/AppSetting');
 const User = require('../models/User');
 const Market = require('../models/Market');
 const { protect } = require('../middleware/auth');
+const { grantReferralRewardIfEligible } = require('../utils/referralReward');
 
 const router = express.Router();
 
@@ -56,6 +57,8 @@ router.get('/settings', async (req, res, next) => {
           }
         : {
             minWithdrawal: 500,
+            signupBonusAmount: 0,
+            referralBonusAmount: 0,
             withdrawalStart: '11:00',
             withdrawalEnd: '16:00',
             maxWithdrawalsPerDay: 2,
@@ -184,6 +187,10 @@ router.post('/wallet/deposit', protect, async (req, res, next) => {
       isCredit: !isFailed,
       status: isFailed ? 'Failed' : 'Success',
     });
+
+    if (!isFailed) {
+      await grantReferralRewardIfEligible(req.user.id);
+    }
 
     return res.status(201).json({ walletBalance: user.walletBalance, transaction: tx });
   } catch (err) {

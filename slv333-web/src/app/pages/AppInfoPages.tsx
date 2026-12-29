@@ -27,9 +27,17 @@ import { fetchAppSettingsApi, fetchResultChartsApi, type LiveChartRecord } from 
 
 export const ReferEarnPage: React.FC<{
   referralCode: string;
+  referralCount?: number;
+  referralEarnings?: number;
   onToast: (msg: string) => void;
-}> = ({ referralCode, onToast }) => {
-  const refLink = `https://slv333.app/invite/${referralCode}`;
+}> = ({ referralCode, referralCount = 0, referralEarnings = 0, onToast }) => {
+  const origin =
+    typeof window !== 'undefined' && window.location.origin
+      ? window.location.origin
+      : 'https://slv333.in';
+  const refLink = `${origin}/app?ref=${referralCode}`;
+  const shareText = `Join SLV333 using my referral link and get a welcome bonus! Sign up here: ${refLink} (Code: ${referralCode})`;
+
   return (
     <div style={{ padding: '14px 12px 24px' }}>
       <div className="app-hero-banner" style={{ borderRadius: '16px', marginBottom: '14px' }}>
@@ -38,7 +46,7 @@ export const ReferEarnPage: React.FC<{
           <div>
             <h1 style={{ fontSize: '20px', fontWeight: 800 }}>Refer &amp; Earn</h1>
             <p style={{ fontSize: '11.5px', color: '#fde8c8', lineHeight: 1.35 }}>
-              Invite friends &amp; earn eligible reward points
+              Invite friends &amp; earn bonus rewards when they buy coins
             </p>
           </div>
         </div>
@@ -70,19 +78,60 @@ export const ReferEarnPage: React.FC<{
               onToast(`Copied referral code ${referralCode}`);
             }}
             style={{ color: '#d97706' }}
+            title="Copy referral code"
           >
             <Copy size={18} />
           </button>
         </div>
 
-        <div style={{ fontSize: '11px', color: '#523b2c', marginBottom: '12px', wordBreak: 'break-all' }}>
-          {refLink}
+        <div style={{ fontSize: '11px', color: '#7b604d', marginBottom: '4px' }}>
+          Your Referral Link
+        </div>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '8px',
+            background: '#fffaf0',
+            border: '1px solid #e6cca0',
+            borderRadius: '10px',
+            padding: '8px 10px',
+            marginBottom: '12px',
+          }}
+        >
+          <span style={{ fontSize: '11px', color: '#523b2c', wordBreak: 'break-all', textAlign: 'left', flex: 1 }}>
+            {refLink}
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              navigator.clipboard?.writeText(refLink);
+              onToast('Referral link copied!');
+            }}
+            style={{
+              background: '#750b0b',
+              color: '#ffd046',
+              borderRadius: '8px',
+              padding: '5px 10px',
+              fontSize: '11px',
+              fontWeight: 700,
+              flexShrink: 0,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '4px',
+            }}
+          >
+            <Copy size={13} /> Copy Link
+          </button>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
           <button
             type="button"
-            onClick={() => onToast('Shared via WhatsApp (Preview)')}
+            onClick={() => {
+              window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank', 'noopener,noreferrer');
+            }}
             style={{
               padding: '10px',
               borderRadius: '12px',
@@ -100,7 +149,13 @@ export const ReferEarnPage: React.FC<{
           </button>
           <button
             type="button"
-            onClick={() => onToast('Shared via Telegram (Preview)')}
+            onClick={() => {
+              window.open(
+                `https://t.me/share/url?url=${encodeURIComponent(refLink)}&text=${encodeURIComponent(shareText)}`,
+                '_blank',
+                'noopener,noreferrer'
+              );
+            }}
             style={{
               padding: '10px',
               borderRadius: '12px',
@@ -125,17 +180,16 @@ export const ReferEarnPage: React.FC<{
       >
         <div>
           <div style={{ fontSize: '11px', color: '#7b604d' }}>Total Referrals</div>
-          <div style={{ fontSize: '20px', fontWeight: 900 }}>8 Friends</div>
+          <div style={{ fontSize: '20px', fontWeight: 900 }}>{referralCount} Friends</div>
         </div>
         <div style={{ borderLeft: '1px solid #e6cca0', paddingLeft: '12px' }}>
-          <div style={{ fontSize: '11px', color: '#7b604d' }}>Reward Points</div>
-          <div style={{ fontSize: '20px', fontWeight: 900, color: '#15803d' }}>408 Pts</div>
+          <div style={{ fontSize: '11px', color: '#7b604d' }}>Referral Earnings</div>
+          <div style={{ fontSize: '20px', fontWeight: 900, color: '#15803d' }}>₹{referralEarnings.toFixed(0)}</div>
         </div>
       </div>
 
       <div className="app-cream-card" style={{ padding: '14px', fontSize: '12px', lineHeight: 1.6 }}>
-        <strong>Referral Instructions:</strong> Share your referral code or link. When your friend
-        registers and completes verification, eligible reward points are credited to your Passbook.
+        <strong>Referral Instructions:</strong> Share your referral link or code with friends. When your friend signs up using your link/code and completes their first coin purchase, your referral reward is credited directly to your wallet!
       </div>
     </div>
   );

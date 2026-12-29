@@ -51,7 +51,10 @@ export const SlvApp: React.FC = () => {
   const [stage, setStage] = useState<'splash' | 'auth' | 'app'>(() => {
     if (
       typeof window !== 'undefined' &&
-      new URLSearchParams(window.location.search).get('login') === '1'
+      (new URLSearchParams(window.location.search).get('login') === '1' ||
+        Boolean(new URLSearchParams(window.location.search).get('ref')) ||
+        Boolean(new URLSearchParams(window.location.search).get('referralCode')) ||
+        /\/invite\/[A-Za-z0-9]+/i.test(window.location.pathname))
     ) {
       return 'auth';
     }
@@ -72,6 +75,8 @@ export const SlvApp: React.FC = () => {
   const [bids, setBids] = useState<BidItem[]>([]);
   const [transactions, setTransactions] = useState<TransactionItem[]>([]);
   const [referralCode, setReferralCode] = useState('P695726');
+  const [referralCount, setReferralCount] = useState(0);
+  const [referralEarnings, setReferralEarnings] = useState(0);
   const [cartCoins, setCartCoins] = useState<number[]>([]);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -397,6 +402,8 @@ export const SlvApp: React.FC = () => {
         setWalletAmount(u.walletBalance);
       }
       if (u.referralCode) setReferralCode(u.referralCode);
+      if (typeof u.referralCount === 'number') setReferralCount(u.referralCount);
+      if (typeof u.referralEarnings === 'number') setReferralEarnings(u.referralEarnings);
       if (serverBids) setBids(serverBids);
       if (serverTxs) setTransactions(serverTxs);
       return true;
@@ -673,7 +680,12 @@ export const SlvApp: React.FC = () => {
             />
           )}
           {route === 'refer' && (
-            <ReferEarnPage referralCode={referralCode} onToast={(m) => setToast(m)} />
+            <ReferEarnPage
+              referralCode={referralCode}
+              referralCount={referralCount}
+              referralEarnings={referralEarnings}
+              onToast={(m) => setToast(m)}
+            />
           )}
           {route === 'charts' && (
             <ResultChartsPage
