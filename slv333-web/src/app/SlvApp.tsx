@@ -562,10 +562,6 @@ export const SlvApp: React.FC = () => {
                 setSelectedMarket(m);
                 navigate('market-details');
               }}
-              onSelectChart={(m) => {
-                setSelectedMarket(m);
-                navigate('charts');
-              }}
             />
           )}
 

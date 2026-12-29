@@ -3,7 +3,6 @@ import {
   Gift,
   Copy,
   Share2,
-  BarChart3,
   Coins,
   CalendarDays,
   Megaphone,
