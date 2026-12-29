@@ -160,6 +160,21 @@ export async function actOnWithdrawalApi(
   });
 }
 
+export async function fetchAdminManualDepositsApi(status = 'All') {
+  const qs = status && status !== 'All' ? `?status=${encodeURIComponent(status)}` : '';
+  return adminRequest<{ deposits: any[] }>(`/api/admin/manual-deposits${qs}`);
+}
+
+export async function actOnManualDepositApi(
+  id: string,
+  payload: { action: 'approve' | 'reject'; reason?: string }
+) {
+  return adminRequest<{ deposit: any }>(`/api/admin/manual-deposits/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}
+
 export async function fetchAdminSettingsApi() {
   return adminRequest<{ settings: any; adminProfile: any; razorpayKeyId: string }>('/api/admin/settings');
 }

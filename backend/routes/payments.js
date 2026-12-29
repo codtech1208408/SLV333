@@ -4,7 +4,9 @@ const jwt = require('jsonwebtoken');
 const Razorpay = require('razorpay');
 const User = require('../models/User');
 const Transaction = require('../models/Transaction');
+const AppSetting = require('../models/AppSetting');
 const { grantReferralRewardIfEligible } = require('../utils/referralReward');
+const { grantDepositBonusIfEligible } = require('../utils/depositBonus');
 const { extractToken, getJwtSecret } = require('../middleware/auth');
 
 const router = express.Router();
@@ -35,6 +37,13 @@ function getOptionalUserId(req) {
 
 router.post('/create-order', async (req, res, next) => {
   try {
+    const settings = await AppSetting.findOne({ key: 'global' }).lean();
+    if (settings && settings.razorpayEnabled === false) {
+      return res.status(400).json({
+        error: 'Razorpay online payment is currently disabled by Admin. Please use Manual Payment.',
+      });
+    }
+
     const amountInr = Number(req.body.amount);
     if (!Number.isFinite(amountInr) || amountInr < 1) {
       return res.status(400).json({ error: 'Valid amount (minimum ₹1) is required.' });
@@ -95,6 +104,7 @@ router.post('/verify', async (req, res, next) => {
         isCredit: true,
         status: 'Success',
       });
+      await grantDepositBonusIfEligible(userId, amountInr);
       await grantReferralRewardIfEligible(userId);
     }
 

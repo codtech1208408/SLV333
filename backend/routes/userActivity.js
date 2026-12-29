@@ -9,6 +9,7 @@ const User = require('../models/User');
 const Market = require('../models/Market');
 const { protect } = require('../middleware/auth');
 const { grantReferralRewardIfEligible } = require('../utils/referralReward');
+const { grantDepositBonusIfEligible } = require('../utils/depositBonus');
 
 const router = express.Router();
 
@@ -189,10 +190,51 @@ router.post('/wallet/deposit', protect, async (req, res, next) => {
     });
 
     if (!isFailed) {
+      await grantDepositBonusIfEligible(req.user.id, amount);
       await grantReferralRewardIfEligible(req.user.id);
     }
 
     return res.status(201).json({ walletBalance: user.walletBalance, transaction: tx });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/wallet/manual-deposit', protect, async (req, res, next) => {
+  try {
+    const amount = Number(req.body.amount) || 0;
+    const utr = String(req.body.utr || '').trim();
+    const screenshot = String(req.body.screenshot || '').trim();
+    if (amount <= 0) {
+      return res.status(400).json({ error: 'Valid deposit amount is required.' });
+    }
+    if (utr.length < 6) {
+      return res.status(400).json({ error: 'Valid UTR / Transaction ID (min 6 chars) is required.' });
+    }
+
+    const settings = await AppSetting.findOne({ key: 'global' }).lean();
+    if (!settings?.manualPaymentEnabled) {
+      return res.status(400).json({ error: 'Manual payment mode is currently disabled.' });
+    }
+
+    const ref = `MAN${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+    const tx = await Transaction.create({
+      referenceNo: ref,
+      userId: req.user.id,
+      category: 'Deposits',
+      title: 'Manual Deposit (UPI/QR)',
+      subtitle: `UTR: ${utr}`,
+      amount,
+      isCredit: true,
+      status: 'Pending',
+      payoutDetails: {
+        method: 'UPI',
+        upiId: utr,
+        qrImage: screenshot,
+      },
+    });
+
+    return res.status(201).json({ transaction: tx, message: 'Manual deposit request submitted for Admin approval.' });
   } catch (err) {
     return next(err);
   }

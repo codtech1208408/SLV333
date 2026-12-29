@@ -699,36 +699,59 @@ export const TimeTablePage: React.FC<{ markets?: MarketItem[] }> = ({
   );
 };
 
-export const NoticeBoardRulesPage: React.FC = () => (
-  <div style={{ padding: '14px 12px 24px' }}>
-    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-      <Megaphone size={22} color="#ffd046" />
-      <h1 style={{ fontSize: '20px', fontWeight: 800 }}>Notice Board &amp; Rules</h1>
-    </div>
+export const NoticeBoardRulesPage: React.FC = () => {
+  const [notices, setNotices] = useState<string[]>([]);
 
-    <div className="app-cream-card" style={{ padding: '14px', marginBottom: '12px' }}>
-      <h2 style={{ fontSize: '15px', fontWeight: 800, marginBottom: '6px' }}>
-        Important Announcements
-      </h2>
-      <p style={{ fontSize: '12.5px', color: '#523b2c', lineHeight: 1.6 }}>
-        • All market results shown in SLV333 are verified before publishing.
-        <br />• Withdrawal window operates from 11:00 AM to 4:00 PM (Min ₹500, Max 2 per day).
-        <br />• Bank verification is mandatory for account safety.
-      </p>
-    </div>
+  useEffect(() => {
+    fetchAppSettingsApi()
+      .then((s) => {
+        if (Array.isArray(s.announcements) && s.announcements.length > 0) {
+          setNotices(s.announcements);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
-    <div className="app-cream-card" style={{ padding: '14px' }}>
-      <h2 style={{ fontSize: '15px', fontWeight: 800, marginBottom: '6px' }}>
-        Platform Guidelines
-      </h2>
-      <p style={{ fontSize: '12.5px', color: '#523b2c', lineHeight: 1.6 }}>
-        1. Users must be 18+ years old.
-        <br />2. Keep your login password and OTP private.
-        <br />3. Contact 24×7 Customer Support for any account or timing queries.
-      </p>
+  const displayNotices =
+    notices.length > 0
+      ? notices
+      : [
+          'All market results shown in SLV333 are verified before publishing.',
+          'Withdrawal window operates from 11:00 AM to 4:00 PM (Min ₹500, Max 2 per day).',
+          'Bank verification is mandatory for account safety.',
+        ];
+
+  return (
+    <div style={{ padding: '14px 12px 24px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
+        <Megaphone size={22} color="#ffd046" />
+        <h1 style={{ fontSize: '20px', fontWeight: 800 }}>Notice Board &amp; Rules</h1>
+      </div>
+
+      <div className="app-cream-card" style={{ padding: '14px', marginBottom: '12px' }}>
+        <h2 style={{ fontSize: '15px', fontWeight: 800, marginBottom: '6px' }}>
+          Important Announcements
+        </h2>
+        <div style={{ fontSize: '12.5px', color: '#523b2c', lineHeight: 1.65 }}>
+          {displayNotices.map((item, idx) => (
+            <div key={idx}>• {item}</div>
+          ))}
+        </div>
+      </div>
+
+      <div className="app-cream-card" style={{ padding: '14px' }}>
+        <h2 style={{ fontSize: '15px', fontWeight: 800, marginBottom: '6px' }}>
+          Platform Guidelines
+        </h2>
+        <p style={{ fontSize: '12.5px', color: '#523b2c', lineHeight: 1.6 }}>
+          1. Users must be 18+ years old.
+          <br />2. Keep your login password and OTP private.
+          <br />3. Contact 24×7 Customer Support for any account or timing queries.
+        </p>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export const NotificationsPage: React.FC<{ onToast: (msg: string) => void }> = ({
   onToast,

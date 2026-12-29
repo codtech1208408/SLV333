@@ -250,11 +250,33 @@ export interface PublicAppSettings {
   maxWithdrawalsPerDay: number;
   coinPacks: CoinPackItem[];
   gameRates?: Array<{ id: string; name: string; rate: number }>;
+  depositBonusPercent?: number;
+  razorpayEnabled?: boolean;
+  manualPaymentEnabled?: boolean;
+  manualUpiId?: string;
+  manualQrImage?: string;
+  manualPaymentNote?: string;
+  homePopupEnabled?: boolean;
+  homePopupTitle?: string;
+  homePopupMessage?: string;
+  sliderImages?: Array<{ title?: string; imageUrl: string; active?: boolean }>;
+  announcements?: string[];
 }
 
 export async function fetchAppSettingsApi(): Promise<PublicAppSettings> {
   const data = await apiRequest<{ settings: PublicAppSettings }>('/api/app/settings');
   return data.settings;
+}
+
+export async function submitManualDepositApi(payload: {
+  amount: number;
+  utr: string;
+  screenshot?: string;
+}): Promise<{ message: string; transaction: any }> {
+  return apiRequest('/api/app/wallet/manual-deposit', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
 }
 
 export interface WithdrawRequestPayload {

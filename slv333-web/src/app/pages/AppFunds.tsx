@@ -30,6 +30,7 @@ import {
   createRazorpayOrderApi,
   fetchAppSettingsApi,
   loadRazorpayScript,
+  submitManualDepositApi,
   verifyRazorpayPaymentApi,
   type CoinPackItem,
   type WithdrawRequestPayload,
@@ -102,6 +103,16 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
   const [minWithdrawal, setMinWithdrawal] = useState(500);
   const [withdrawTiming, setWithdrawTiming] = useState('11:00 AM – 4:00 PM');
   const [maxWithdrawalsPerDay, setMaxWithdrawalsPerDay] = useState(2);
+  const [depositBonusPercent, setDepositBonusPercent] = useState(0);
+  const [razorpayEnabled, setRazorpayEnabled] = useState(true);
+  const [manualPaymentEnabled, setManualPaymentEnabled] = useState(false);
+  const [manualUpiId, setManualUpiId] = useState('');
+  const [manualQrImage, setManualQrImage] = useState('');
+  const [manualPaymentNote, setManualPaymentNote] = useState('');
+  const [addTab, setAddTab] = useState<'online' | 'manual'>('online');
+  const [manualUtr, setManualUtr] = useState('');
+  const [manualScreenshot, setManualScreenshot] = useState('');
+  const [submittingManual, setSubmittingManual] = useState(false);
 
   useEffect(() => {
     const fmt24to12 = (t: string) => {
@@ -122,6 +133,15 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
           setWithdrawTiming(`${fmt24to12(s.withdrawalStart)} – ${fmt24to12(s.withdrawalEnd)}`);
         }
         if (s.maxWithdrawalsPerDay) setMaxWithdrawalsPerDay(s.maxWithdrawalsPerDay);
+        if (typeof s.depositBonusPercent === 'number') setDepositBonusPercent(s.depositBonusPercent);
+        if (typeof s.razorpayEnabled === 'boolean') setRazorpayEnabled(s.razorpayEnabled);
+        if (typeof s.manualPaymentEnabled === 'boolean') {
+          setManualPaymentEnabled(s.manualPaymentEnabled);
+          if (s.manualPaymentEnabled && s.razorpayEnabled === false) setAddTab('manual');
+        }
+        if (s.manualUpiId) setManualUpiId(s.manualUpiId);
+        if (s.manualQrImage) setManualQrImage(s.manualQrImage);
+        if (s.manualPaymentNote) setManualPaymentNote(s.manualPaymentNote);
       })
       .catch(() => {});
   }, []);
@@ -133,6 +153,10 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
   const [qrFileName, setQrFileName] = useState('');
 
   const handleRazorpayPay = async (overrideAmount?: number) => {
+    if (!razorpayEnabled) {
+      onToast('Razorpay is currently disabled by Admin. Please use Manual UPI/QR Payment.');
+      return;
+    }
     const num = Number(overrideAmount ?? amount);
     if (!num || num < 1) {
       onToast('Enter a valid amount (minimum ₹1)');
@@ -541,11 +565,64 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
           {subView === 'add' && (
             <>
               <h2 style={{ fontSize: '19px', fontWeight: 800, marginBottom: '4px' }}>
-                Add Fund (Conditional UI Preview)
+                Add Funds
               </h2>
-              <p style={{ fontSize: '12px', color: '#7b604d', marginBottom: '14px' }}>
-                Real-money processing is disabled pending legal &amp; payment-provider authorization.
-              </p>
+              {depositBonusPercent > 0 && (
+                <div
+                  style={{
+                    background: '#dcfce7',
+                    color: '#166534',
+                    border: '1px solid #86efac',
+                    borderRadius: '10px',
+                    padding: '6px 10px',
+                    fontSize: '12px',
+                    fontWeight: 800,
+                    marginBottom: '10px',
+                  }}
+                >
+                  🎉 {depositBonusPercent}% Extra Deposit Bonus Active!
+                </div>
+              )}
+
+              {manualPaymentEnabled && (
+                <div style={{ display: 'flex', gap: '6px', marginBottom: '12px' }}>
+                  {razorpayEnabled && (
+                    <button
+                      type="button"
+                      onClick={() => setAddTab('online')}
+                      style={{
+                        flex: 1,
+                        padding: '8px',
+                        borderRadius: '10px',
+                        fontWeight: 800,
+                        fontSize: '12px',
+                        background: addTab === 'online' ? '#750b0b' : '#fff0d4',
+                        color: addTab === 'online' ? '#ffd046' : '#540909',
+                        border: '1px solid #e6c690',
+                      }}
+                    >
+                      Online (Razorpay)
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setAddTab('manual')}
+                    style={{
+                      flex: 1,
+                      padding: '8px',
+                      borderRadius: '10px',
+                      fontWeight: 800,
+                      fontSize: '12px',
+                      background: addTab === 'manual' ? '#750b0b' : '#fff0d4',
+                      color: addTab === 'manual' ? '#ffd046' : '#540909',
+                      border: '1px solid #e6c690',
+                    }}
+                  >
+                    Manual (UPI / QR)
+                  </button>
+                </div>
+              )}
+
               <input
                 className="app-input"
                 type="number"
@@ -574,21 +651,121 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
                   </button>
                 ))}
               </div>
-              <button
-                type="button"
-                disabled={paying}
-                className="gold-gradient"
-                onClick={() => handleRazorpayPay()}
-                style={{
-                  width: '100%',
-                  padding: '12px',
-                  borderRadius: '9999px',
-                  fontWeight: 800,
-                  opacity: paying ? 0.7 : 1,
-                }}
-              >
-                {paying ? 'Opening Razorpay...' : `Pay ₹${amount || 0} via Razorpay (Test)`}
-              </button>
+
+              {addTab === 'manual' && manualPaymentEnabled ? (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  <div style={{ background: '#fff9ec', border: '1px solid #e6c690', borderRadius: '12px', padding: '10px', textAlign: 'center' }}>
+                    {manualPaymentNote && (
+                      <p style={{ fontSize: '11.5px', color: '#523b2c', marginBottom: '8px' }}>{manualPaymentNote}</p>
+                    )}
+                    {manualQrImage && (
+                      <img
+                        src={manualQrImage}
+                        alt="UPI QR"
+                        style={{ width: '160px', height: '160px', objectFit: 'contain', margin: '0 auto 8px', borderRadius: '8px', background: '#fff', border: '1px solid #ebd3aa' }}
+                      />
+                    )}
+                    {manualUpiId && (
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontSize: '13px', fontWeight: 800, color: '#540909' }}>
+                        <span>UPI: {manualUpiId}</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard?.writeText(manualUpiId);
+                            onToast('UPI ID copied!');
+                          }}
+                          style={{ background: '#750b0b', color: '#ffd046', padding: '3px 8px', borderRadius: '6px', fontSize: '11px' }}
+                        >
+                          Copy
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  <input
+                    className="app-input"
+                    type="text"
+                    placeholder="Enter 12-digit UTR / Ref Number *"
+                    value={manualUtr}
+                    onChange={(e) => setManualUtr(e.target.value)}
+                  />
+                  <div>
+                    <label style={{ fontSize: '11.5px', fontWeight: 700, color: '#540909', display: 'block', marginBottom: '4px' }}>
+                      Payment Screenshot (Optional)
+                    </label>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = () => setManualScreenshot(String(reader.result || ''));
+                        reader.readAsDataURL(file);
+                      }}
+                      className="app-input"
+                      style={{ padding: '6px' }}
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    disabled={submittingManual}
+                    className="gold-gradient"
+                    onClick={async () => {
+                      const num = Number(amount);
+                      if (!num || num < 1) {
+                        onToast('Enter a valid amount');
+                        return;
+                      }
+                      if (manualUtr.trim().length < 6) {
+                        onToast('Enter valid UTR / Transaction ID (min 6 chars)');
+                        return;
+                      }
+                      setSubmittingManual(true);
+                      try {
+                        const res = await submitManualDepositApi({
+                          amount: num,
+                          utr: manualUtr.trim(),
+                          screenshot: manualScreenshot || undefined,
+                        });
+                        onToast(res.message || 'Manual deposit request submitted!');
+                        setManualUtr('');
+                        setManualScreenshot('');
+                        setSubView('overview');
+                      } catch (err) {
+                        onToast(err instanceof Error ? err.message : 'Failed to submit manual deposit');
+                      } finally {
+                        setSubmittingManual(false);
+                      }
+                    }}
+                    style={{
+                      width: '100%',
+                      padding: '12px',
+                      borderRadius: '9999px',
+                      fontWeight: 800,
+                      opacity: submittingManual ? 0.7 : 1,
+                    }}
+                  >
+                    {submittingManual ? 'Submitting...' : `Submit ₹${amount || 0} Manual Deposit`}
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  disabled={paying}
+                  className="gold-gradient"
+                  onClick={() => handleRazorpayPay()}
+                  style={{
+                    width: '100%',
+                    padding: '12px',
+                    borderRadius: '9999px',
+                    fontWeight: 800,
+                    opacity: paying ? 0.7 : 1,
+                  }}
+                >
+                  {paying ? 'Opening Razorpay...' : `Pay ₹${amount || 0} via Razorpay`}
+                </button>
+              )}
             </>
           )}
 

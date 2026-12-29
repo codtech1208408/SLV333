@@ -33,6 +33,8 @@ import {
   fetchAdminUserDetailApi,
   updateAdminUserStatusApi,
   fetchAdminCoinsApi,
+  fetchAdminManualDepositsApi,
+  actOnManualDepositApi,
   fetchAdminBidsApi,
   fetchAdminSettingsApi,
   updateAdminSettingsApi,
@@ -575,14 +577,17 @@ export const CoinsSection: React.FC<SectionProps> = ({ onToast }) => {
   const [newPackCoins, setNewPackCoins] = useState('');
   const [newPackPrice, setNewPackPrice] = useState('');
   const [savingPacks, setSavingPacks] = useState(false);
+  const [manualDeposits, setManualDeposits] = useState<any[]>([]);
 
   const load = async () => {
     try {
-      const [res, settingsRes] = await Promise.all([
+      const [res, settingsRes, manualRes] = await Promise.all([
         fetchAdminCoinsApi('', 'All'),
         fetchAdminSettingsApi().catch(() => null),
+        fetchAdminManualDepositsApi('All').catch(() => ({ deposits: [] })),
       ]);
       setData(res);
+      setManualDeposits(manualRes?.deposits || []);
       if (settingsRes?.settings?.coinPacks?.length) {
         setCoinPacks(settingsRes.settings.coinPacks);
       } else {
@@ -773,6 +778,112 @@ export const CoinsSection: React.FC<SectionProps> = ({ onToast }) => {
           <GoldCoinArt variant="stack" coins={200} size={52} className="slv-coins-summary-art" />
         </div>
       </div>
+
+      {/* Manual Deposit Requests (UPI / QR) */}
+      {manualDeposits.length > 0 && (
+        <div className="slv-admin-card" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+            <div>
+              <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#540909' }}>
+                Manual Deposit Requests (UPI / QR)
+              </h3>
+              <p style={{ fontSize: '12px', color: '#7b604d' }}>
+                Verify UTR / payment screenshot and approve to credit user wallet (+ Deposit Bonus &amp; Referral Reward if eligible).
+              </p>
+            </div>
+            <button type="button" onClick={load} className="slv-admin-btn-outline" style={{ fontSize: '12px' }}>
+              <RefreshCw size={13} /> Refresh
+            </button>
+          </div>
+          <div className="slv-admin-table-wrap">
+            <table className="slv-admin-table">
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Amount</th>
+                  <th>UTR / Ref</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {manualDeposits.slice(0, 20).map((d: any) => (
+                  <tr key={d._id}>
+                    <td>
+                      <div style={{ fontWeight: 700 }}>{d.userId?.fullName || 'User'}</div>
+                      <div style={{ fontSize: '11px', color: '#7b604d' }}>{d.userId?.phone}</div>
+                    </td>
+                    <td style={{ fontWeight: 800, color: '#15803d' }}>₹{d.amount}</td>
+                    <td>
+                      <div style={{ fontWeight: 700 }}>{d.payoutDetails?.upiId || d.subtitle}</div>
+                      {d.payoutDetails?.qrImage && (
+                        <a href={d.payoutDetails.qrImage} target="_blank" rel="noreferrer" style={{ fontSize: '11px', color: '#0284c7', textDecoration: 'underline' }}>
+                          View Screenshot
+                        </a>
+                      )}
+                    </td>
+                    <td>
+                      <span
+                        className={`slv-badge ${
+                          d.status === 'Success'
+                            ? 'slv-badge-green'
+                            : d.status === 'Rejected'
+                              ? 'slv-badge-red'
+                              : 'slv-badge-gold'
+                        }`}
+                      >
+                        {d.status}
+                      </span>
+                    </td>
+                    <td>
+                      {d.status === 'Pending' ? (
+                        <div style={{ display: 'flex', gap: '6px' }}>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              try {
+                                await actOnManualDepositApi(d._id, { action: 'approve' });
+                                onToast(`Approved ₹${d.amount} manual deposit!`);
+                                load();
+                              } catch (err: any) {
+                                onToast(err.message || 'Approval failed');
+                              }
+                            }}
+                            className="slv-admin-btn-gold"
+                            style={{ padding: '4px 10px', fontSize: '11.5px' }}
+                          >
+                            Approve
+                          </button>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const reason = window.prompt('Rejection reason:', 'Invalid UTR / Payment not received');
+                              if (!reason) return;
+                              try {
+                                await actOnManualDepositApi(d._id, { action: 'reject', reason });
+                                onToast('Manual deposit rejected.');
+                                load();
+                              } catch (err: any) {
+                                onToast(err.message || 'Rejection failed');
+                              }
+                            }}
+                            className="slv-admin-btn-outline"
+                            style={{ padding: '4px 10px', fontSize: '11.5px', color: '#dc2626', borderColor: '#fca5a5' }}
+                          >
+                            Reject
+                          </button>
+                        </div>
+                      ) : (
+                        <span style={{ fontSize: '11.5px', color: '#7b604d' }}>Processed</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       {/* 4 Sub-Tabs */}
       <div className="slv-one-line-row" style={{ justifyContent: 'space-between' }}>

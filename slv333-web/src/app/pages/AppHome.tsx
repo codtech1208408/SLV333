@@ -23,6 +23,7 @@ import { ALL_MARKETS, APP_TRANSLATIONS, JACKPOT_SLOTS, STARLINE_SLOTS } from '..
 interface AppHomeProps {
   language: AppLanguage;
   markets?: MarketItem[];
+  sliderImages?: Array<{ title?: string; imageUrl: string; active?: boolean }>;
   onNavigate: (route: AppRoute) => void;
   onSelectMarket: (market: MarketItem) => void;
   onSelectChart?: (market: MarketItem) => void;
@@ -118,12 +119,23 @@ function getMarketOrderIndex(name: string): number {
 export const AppHome: React.FC<AppHomeProps> = ({
   language,
   markets = ALL_MARKETS,
+  sliderImages = [],
   onNavigate,
   onSelectMarket,
   onSelectChart,
 }) => {
   const t = APP_TRANSLATIONS[language];
   const [activeTab, setActiveTab] = useState<'Main Market' | 'Starline' | 'Jackpot'>('Main Market');
+  const activeSlides = sliderImages.filter((s) => s.active !== false && s.imageUrl);
+  const [slideIdx, setSlideIdx] = useState(0);
+
+  React.useEffect(() => {
+    if (activeSlides.length <= 1) return;
+    const timer = window.setInterval(() => {
+      setSlideIdx((prev) => (prev + 1) % activeSlides.length);
+    }, 4000);
+    return () => window.clearInterval(timer);
+  }, [activeSlides.length]);
 
   const mainMarkets = markets
     .filter((m) => !m.type || m.type === 'Main Market')
@@ -137,13 +149,51 @@ export const AppHome: React.FC<AppHomeProps> = ({
 
   return (
     <div style={{ paddingBottom: '8px' }}>
-      {/* Hero Banner (Exact Continuous Full-Width Image matching image copy 8.png) */}
-      <section style={{ borderBottom: '1px solid rgba(255, 208, 70, 0.25)' }}>
-        <img
-          src="/hero-strip-bg.jpg"
-          alt="Welcome to SLV333 - India's Trusted Matka Platform"
-          style={{ width: '100%', height: 'auto', display: 'block' }}
-        />
+      {/* Hero Banner / Dynamic Image Slider */}
+      <section style={{ position: 'relative', borderBottom: '1px solid rgba(255, 208, 70, 0.25)' }}>
+        {activeSlides.length > 0 ? (
+          <>
+            <img
+              src={activeSlides[slideIdx % activeSlides.length].imageUrl}
+              alt={activeSlides[slideIdx % activeSlides.length].title || 'SLV333 Banner'}
+              style={{ width: '100%', height: '140px', objectFit: 'cover', display: 'block' }}
+            />
+            {activeSlides.length > 1 && (
+              <div
+                style={{
+                  position: 'absolute',
+                  bottom: '6px',
+                  left: '50%',
+                  transform: 'translateX(-50%)',
+                  display: 'flex',
+                  gap: '5px',
+                }}
+              >
+                {activeSlides.map((_, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => setSlideIdx(i)}
+                    aria-label={`Slide ${i + 1}`}
+                    style={{
+                      width: i === slideIdx % activeSlides.length ? '16px' : '7px',
+                      height: '7px',
+                      borderRadius: '9999px',
+                      background: i === slideIdx % activeSlides.length ? '#ffd046' : 'rgba(255,255,255,0.55)',
+                      transition: 'all 0.2s',
+                    }}
+                  />
+                ))}
+              </div>
+            )}
+          </>
+        ) : (
+          <img
+            src="/hero-strip-bg.jpg"
+            alt="Welcome to SLV333 - India's Trusted Matka Platform"
+            style={{ width: '100%', height: 'auto', display: 'block' }}
+          />
+        )}
       </section>
 
       {/* 5 Quick Action Tiles */}

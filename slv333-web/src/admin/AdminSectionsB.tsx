@@ -68,6 +68,10 @@ export const MatkaApiSection: React.FC<SectionProps> = ({ onToast }) => {
   const [marketFilter, setMarketFilter] = useState<'all' | 'active' | 'inactive'>('all');
   const [syncing, setSyncing] = useState(false);
 
+  const [newNotice, setNewNotice] = useState('');
+  const [newSlideTitle, setNewSlideTitle] = useState('');
+  const [newSlideUrl, setNewSlideUrl] = useState('');
+
   const load = async () => {
     try {
       const [res, mRes] = await Promise.all([
@@ -336,6 +340,10 @@ export const ResultsSection: React.FC<SectionProps> = ({ onToast }) => {
   const [openPanna, setOpenPanna] = useState('');
   const [jodi, setJodi] = useState('');
   const [closePanna, setClosePanna] = useState('');
+
+  const [newNotice, setNewNotice] = useState('');
+  const [newSlideTitle, setNewSlideTitle] = useState('');
+  const [newSlideUrl, setNewSlideUrl] = useState('');
 
   const load = async () => {
     try {
@@ -672,6 +680,10 @@ export const WithdrawalsSection: React.FC<SectionProps> = ({ onToast }) => {
   const [page, setPage] = useState(1);
   const [withdrawals, setWithdrawals] = useState<any[]>([]);
   const [previewPayout, setPreviewPayout] = useState<any>(null);
+
+  const [newNotice, setNewNotice] = useState('');
+  const [newSlideTitle, setNewSlideTitle] = useState('');
+  const [newSlideUrl, setNewSlideUrl] = useState('');
 
   const load = async () => {
     try {
@@ -1079,6 +1091,10 @@ export const SettingsSection: React.FC<SectionProps> = ({ onToast }) => {
   const [currPass, setCurrPass] = useState('');
   const [newPass, setNewPass] = useState('');
 
+  const [newNotice, setNewNotice] = useState('');
+  const [newSlideTitle, setNewSlideTitle] = useState('');
+  const [newSlideUrl, setNewSlideUrl] = useState('');
+
   const load = async () => {
     try {
       const res = await fetchAdminSettingsApi();
@@ -1255,6 +1271,19 @@ export const SettingsSection: React.FC<SectionProps> = ({ onToast }) => {
             />
           </div>
           <div>
+            <label style={{ fontSize: '11.5px', fontWeight: 700 }}>Deposit Bonus (%)</label>
+            <input
+              type="number"
+              min={0}
+              max={100}
+              step="0.5"
+              value={settings.depositBonusPercent ?? 0}
+              onChange={(e) => setSettings({ ...settings, depositBonusPercent: Math.min(100, Math.max(0, Number(e.target.value) || 0)) })}
+              className="slv-admin-input"
+              style={{ width: '100%' }}
+            />
+          </div>
+          <div>
             <label style={{ fontSize: '11.5px', fontWeight: 700 }}>Minimum Age Eligibility</label>
             <input
               type="number"
@@ -1322,6 +1351,278 @@ export const SettingsSection: React.FC<SectionProps> = ({ onToast }) => {
               style={{ width: '100%' }}
             />
           </div>
+        </div>
+      </form>
+
+      {/* Payment Gateway & Manual Payment Mode */}
+      <form onSubmit={saveAll} className="slv-admin-card" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+          <div>
+            <h3 style={{ fontSize: '15.5px', fontWeight: 800, color: '#540909' }}>Payment Gateway &amp; Manual Payment Mode</h3>
+            <p style={{ fontSize: '12px', color: '#7b604d' }}>
+              Toggle Razorpay online payments and configure Manual UPI / QR deposit mode.
+            </p>
+          </div>
+          <button type="submit" className="slv-admin-btn-gold">
+            <Save size={15} /> Save Payment Settings
+          </button>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px' }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', background: '#fff9ec', border: '1px solid #ebd3aa', borderRadius: '10px', padding: '10px', fontWeight: 700, fontSize: '13px', cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={settings.razorpayEnabled !== false}
+              onChange={(e) => setSettings({ ...settings, razorpayEnabled: e.target.checked })}
+            />
+            Razorpay Gateway Enabled (ON / OFF)
+          </label>
+          <label style={{ display: 'flex', alignItems: 'center', gap: '8px', background: '#fff9ec', border: '1px solid #ebd3aa', borderRadius: '10px', padding: '10px', fontWeight: 700, fontSize: '13px', cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={Boolean(settings.manualPaymentEnabled)}
+              onChange={(e) => setSettings({ ...settings, manualPaymentEnabled: e.target.checked })}
+            />
+            Manual Payment Mode Enabled (UPI / QR)
+          </label>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px' }}>
+          <div>
+            <label style={{ fontSize: '11.5px', fontWeight: 700 }}>Manual UPI ID</label>
+            <input
+              type="text"
+              placeholder="e.g. slv333@okaxis"
+              value={settings.manualUpiId || ''}
+              onChange={(e) => setSettings({ ...settings, manualUpiId: e.target.value })}
+              className="slv-admin-input"
+              style={{ width: '100%' }}
+            />
+          </div>
+          <div>
+            <label style={{ fontSize: '11.5px', fontWeight: 700 }}>Manual Payment Instructions</label>
+            <input
+              type="text"
+              value={settings.manualPaymentNote || ''}
+              onChange={(e) => setSettings({ ...settings, manualPaymentNote: e.target.value })}
+              className="slv-admin-input"
+              style={{ width: '100%' }}
+            />
+          </div>
+          <div>
+            <label style={{ fontSize: '11.5px', fontWeight: 700 }}>Manual QR Code (Upload or Image URL)</label>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => setSettings({ ...settings, manualQrImage: String(reader.result || '') });
+                reader.readAsDataURL(file);
+              }}
+              className="slv-admin-input"
+              style={{ width: '100%', padding: '6px' }}
+            />
+          </div>
+        </div>
+        {settings.manualQrImage && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <img src={settings.manualQrImage} alt="Manual QR" style={{ width: '80px', height: '80px', objectFit: 'contain', border: '1px solid #ebd3aa', borderRadius: '8px', background: '#fff' }} />
+            <button type="button" onClick={() => setSettings({ ...settings, manualQrImage: '' })} className="slv-admin-btn-outline" style={{ fontSize: '11.5px' }}>
+              Remove QR
+            </button>
+          </div>
+        )}
+      </form>
+
+      {/* Home Popup Message */}
+      <form onSubmit={saveAll} className="slv-admin-card" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+          <div>
+            <h3 style={{ fontSize: '15.5px', fontWeight: 800, color: '#540909' }}>Home Popup Message</h3>
+            <p style={{ fontSize: '12px', color: '#7b604d' }}>
+              Show an announcement or offer popup when users open the App.
+            </p>
+          </div>
+          <button type="submit" className="slv-admin-btn-gold">
+            <Save size={15} /> Save Popup
+          </button>
+        </div>
+
+        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 700, fontSize: '13px', cursor: 'pointer' }}>
+          <input
+            type="checkbox"
+            checked={Boolean(settings.homePopupEnabled)}
+            onChange={(e) => setSettings({ ...settings, homePopupEnabled: e.target.checked })}
+          />
+          Enable Home Popup Message in App
+        </label>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px' }}>
+          <div>
+            <label style={{ fontSize: '11.5px', fontWeight: 700 }}>Popup Title</label>
+            <input
+              type="text"
+              value={settings.homePopupTitle || ''}
+              onChange={(e) => setSettings({ ...settings, homePopupTitle: e.target.value })}
+              className="slv-admin-input"
+              style={{ width: '100%' }}
+            />
+          </div>
+          <div>
+            <label style={{ fontSize: '11.5px', fontWeight: 700 }}>Popup Message</label>
+            <textarea
+              rows={2}
+              placeholder="e.g. Today 10% Deposit Bonus Offer!"
+              value={settings.homePopupMessage || ''}
+              onChange={(e) => setSettings({ ...settings, homePopupMessage: e.target.value })}
+              className="slv-admin-input"
+              style={{ width: '100%' }}
+            />
+          </div>
+        </div>
+      </form>
+
+      {/* Notice Management */}
+      <form onSubmit={saveAll} className="slv-admin-card" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+          <div>
+            <h3 style={{ fontSize: '15.5px', fontWeight: 800, color: '#540909' }}>Notice Management</h3>
+            <p style={{ fontSize: '12px', color: '#7b604d' }}>
+              Manage notices displayed in the App&apos;s Notice Board page.
+            </p>
+          </div>
+          <button type="submit" className="slv-admin-btn-gold">
+            <Save size={15} /> Save Notices
+          </button>
+        </div>
+
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <input
+            type="text"
+            placeholder="Enter new notice text..."
+            value={newNotice}
+            onChange={(e) => setNewNotice(e.target.value)}
+            className="slv-admin-input"
+            style={{ flex: 1, minWidth: '220px' }}
+          />
+          <button
+            type="button"
+            onClick={() => {
+              const txt = newNotice.trim();
+              if (!txt) return;
+              setSettings({ ...settings, announcements: [...(settings.announcements || []), txt] });
+              setNewNotice('');
+            }}
+            className="slv-admin-btn-outline"
+          >
+            + Add Notice
+          </button>
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+          {(settings.announcements || []).map((n: string, idx: number) => (
+            <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', background: '#fff9ec', border: '1px solid #ebd3aa', borderRadius: '8px', padding: '8px 10px' }}>
+              <span style={{ fontSize: '12.5px', color: '#540909', fontWeight: 600 }}>{n}</span>
+              <button
+                type="button"
+                onClick={() =>
+                  setSettings({
+                    ...settings,
+                    announcements: (settings.announcements || []).filter((_: string, i: number) => i !== idx),
+                  })
+                }
+                style={{ color: '#dc2626', fontSize: '12px', fontWeight: 700 }}
+              >
+                Delete
+              </button>
+            </div>
+          ))}
+        </div>
+      </form>
+
+      {/* App Image Slider */}
+      <form onSubmit={saveAll} className="slv-admin-card" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+          <div>
+            <h3 style={{ fontSize: '15.5px', fontWeight: 800, color: '#540909' }}>Image Slider (App Home Banner)</h3>
+            <p style={{ fontSize: '12px', color: '#7b604d' }}>
+              Add promotional banner images shown as a slider on App Home.
+            </p>
+          </div>
+          <button type="submit" className="slv-admin-btn-gold">
+            <Save size={15} /> Save Slider
+          </button>
+        </div>
+
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+          <input
+            type="text"
+            placeholder="Banner Title (optional)"
+            value={newSlideTitle}
+            onChange={(e) => setNewSlideTitle(e.target.value)}
+            className="slv-admin-input"
+            style={{ width: '180px' }}
+          />
+          <input
+            type="text"
+            placeholder="Image URL (or upload below)"
+            value={newSlideUrl}
+            onChange={(e) => setNewSlideUrl(e.target.value)}
+            className="slv-admin-input"
+            style={{ flex: 1, minWidth: '200px' }}
+          />
+          <input
+            type="file"
+            accept="image/*"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
+              const reader = new FileReader();
+              reader.onload = () => setNewSlideUrl(String(reader.result || ''));
+              reader.readAsDataURL(file);
+            }}
+            className="slv-admin-input"
+            style={{ width: '190px', padding: '5px' }}
+          />
+          <button
+            type="button"
+            onClick={() => {
+              const url = newSlideUrl.trim();
+              if (!url) return;
+              const next = [...(settings.sliderImages || []), { title: newSlideTitle.trim(), imageUrl: url, active: true }];
+              setSettings({ ...settings, sliderImages: next });
+              setNewSlideTitle('');
+              setNewSlideUrl('');
+            }}
+            className="slv-admin-btn-outline"
+          >
+            + Add Slide
+          </button>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px' }}>
+          {(settings.sliderImages || []).map((slide: any, idx: number) => (
+            <div key={idx} style={{ background: '#fff9ec', border: '1px solid #ebd3aa', borderRadius: '10px', padding: '8px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <img src={slide.imageUrl} alt={slide.title || 'Slide'} style={{ width: '100%', height: '84px', objectFit: 'cover', borderRadius: '6px' }} />
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px' }}>
+                <span style={{ fontWeight: 700, color: '#540909' }}>{slide.title || `Slide ${idx + 1}`}</span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSettings({
+                      ...settings,
+                      sliderImages: (settings.sliderImages || []).filter((_: any, i: number) => i !== idx),
+                    })
+                  }
+                  style={{ color: '#dc2626', fontWeight: 700 }}
+                >
+                  Remove
+                </button>
+              </div>
+            </div>
+          ))}
         </div>
       </form>
 

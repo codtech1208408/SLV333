@@ -6,6 +6,7 @@ const appSettingSchema = new mongoose.Schema(
     minWithdrawal: { type: Number, default: 500, min: 0 },
     signupBonusAmount: { type: Number, default: 0, min: 0 },
     referralBonusAmount: { type: Number, default: 0, min: 0 },
+    depositBonusPercent: { type: Number, default: 0, min: 0, max: 100 },
     withdrawalStart: { type: String, default: '11:00', trim: true },
     withdrawalEnd: { type: String, default: '16:00', trim: true },
     maxWithdrawalsPerDay: { type: Number, default: 2, min: 1 },
@@ -51,6 +52,27 @@ const appSettingSchema = new mongoose.Schema(
       trim: true,
     },
     razorpayEnabled: { type: Boolean, default: true },
+    manualPaymentEnabled: { type: Boolean, default: false },
+    manualUpiId: { type: String, default: '', trim: true },
+    manualQrImage: { type: String, default: '' },
+    manualPaymentNote: {
+      type: String,
+      default: 'Pay via UPI or QR Code and enter your 12-digit UTR / Ref number below.',
+      trim: true,
+    },
+    homePopupEnabled: { type: Boolean, default: false },
+    homePopupTitle: { type: String, default: 'Welcome to SLV333!', trim: true },
+    homePopupMessage: { type: String, default: '', trim: true },
+    sliderImages: {
+      type: [
+        {
+          title: { type: String, default: '', trim: true },
+          imageUrl: { type: String, required: true, trim: true },
+          active: { type: Boolean, default: true },
+        },
+      ],
+      default: [],
+    },
     notificationsEnabled: { type: Boolean, default: true },
     gameRates: {
       type: [

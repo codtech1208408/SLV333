@@ -8,6 +8,8 @@ const Market = require('../models/Market');
 const ResultChart = require('../models/ResultChart');
 const AppSetting = require('../models/AppSetting');
 const { protect, requireAdmin } = require('../middleware/auth');
+const { grantReferralRewardIfEligible } = require('../utils/referralReward');
+const { grantDepositBonusIfEligible } = require('../utils/depositBonus');
 
 const router = express.Router();
 
@@ -727,6 +729,68 @@ router.patch('/withdrawals/:id', async (req, res, next) => {
   }
 });
 
+// 9B. Manual Deposits (UPI / QR)
+router.get('/manual-deposits', async (req, res, next) => {
+  try {
+    const filter = { category: 'Deposits', title: 'Manual Deposit (UPI/QR)' };
+    if (req.query.status && req.query.status !== 'All') {
+      filter.status = req.query.status;
+    }
+    const deposits = await Transaction.find(filter)
+      .sort({ createdAt: -1 })
+      .limit(150)
+      .populate('userId', 'fullName phone email walletBalance')
+      .lean();
+    return res.json({ deposits });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.patch('/manual-deposits/:id', async (req, res, next) => {
+  try {
+    const { action, reason } = req.body;
+    if (!['approve', 'reject'].includes(action)) {
+      return res.status(400).json({ error: 'Action must be approve or reject.' });
+    }
+
+    const tx = await Transaction.findById(req.params.id);
+    if (!tx || tx.category !== 'Deposits' || tx.title !== 'Manual Deposit (UPI/QR)') {
+      return res.status(404).json({ error: 'Manual deposit request not found.' });
+    }
+    if (tx.status !== 'Pending') {
+      return res.status(400).json({ error: `Manual deposit is already ${tx.status}.` });
+    }
+
+    if (action === 'approve') {
+      tx.status = 'Success';
+      tx.subtitle = `${tx.subtitle} • Approved by Admin`;
+      await tx.save();
+      await User.findByIdAndUpdate(tx.userId, { $inc: { walletBalance: tx.amount } });
+      await grantDepositBonusIfEligible(tx.userId, tx.amount);
+      await grantReferralRewardIfEligible(tx.userId);
+      await logAdminActivity(
+        req.user.id,
+        'Manual Deposit Approved',
+        `Approved ₹${tx.amount} (${tx.referenceNo})`
+      );
+    } else {
+      tx.status = 'Rejected';
+      tx.subtitle = `${tx.subtitle} • Rejected: ${String(reason || 'Invalid UTR').trim()}`;
+      await tx.save();
+      await logAdminActivity(
+        req.user.id,
+        'Manual Deposit Rejected',
+        `Rejected ₹${tx.amount} (${tx.referenceNo})`
+      );
+    }
+
+    return res.json({ deposit: tx });
+  } catch (err) {
+    return next(err);
+  }
+});
+
 // 10. Settings
 router.get('/settings', async (req, res, next) => {
   try {
@@ -751,6 +815,7 @@ router.patch('/settings', async (req, res, next) => {
       'minWithdrawal',
       'signupBonusAmount',
       'referralBonusAmount',
+      'depositBonusPercent',
       'withdrawalStart',
       'withdrawalEnd',
       'maxWithdrawalsPerDay',
@@ -768,6 +833,14 @@ router.patch('/settings', async (req, res, next) => {
       'termsText',
       'privacyText',
       'razorpayEnabled',
+      'manualPaymentEnabled',
+      'manualUpiId',
+      'manualQrImage',
+      'manualPaymentNote',
+      'homePopupEnabled',
+      'homePopupTitle',
+      'homePopupMessage',
+      'sliderImages',
       'notificationsEnabled',
       'coinPacks',
       'gameRates',

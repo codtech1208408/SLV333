@@ -12,6 +12,7 @@ import { ALL_MARKETS } from './data/mockData';
 import { CategoryPlayView } from './components/CategoryPlayView';
 import {
   depositWalletApi,
+  fetchAppSettingsApi,
   fetchLiveMarketsApi,
   fetchMeApi,
   fetchMyBidsApi,
@@ -20,6 +21,7 @@ import {
   setAuthToken,
   submitBidApi,
   withdrawWalletApi,
+  type PublicAppSettings,
 } from './services/api';
 import { AppHeader } from './components/AppHeader';
 import { AppBottomNav } from './components/AppBottomNav';
@@ -77,6 +79,8 @@ export const SlvApp: React.FC = () => {
   const [referralCode, setReferralCode] = useState('P695726');
   const [referralCount, setReferralCount] = useState(0);
   const [referralEarnings, setReferralEarnings] = useState(0);
+  const [appSettings, setAppSettings] = useState<PublicAppSettings | null>(null);
+  const [showHomePopup, setShowHomePopup] = useState(false);
   const [cartCoins, setCartCoins] = useState<number[]>([]);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -464,6 +468,18 @@ export const SlvApp: React.FC = () => {
   }, [stage, splashDone, authChecked, isAuthenticated]);
 
   useEffect(() => {
+    if (stage !== 'app') return;
+    fetchAppSettingsApi()
+      .then((s) => {
+        setAppSettings(s);
+        if (s.homePopupEnabled && s.homePopupMessage && !sessionStorage.getItem('slv_home_popup_seen')) {
+          setShowHomePopup(true);
+        }
+      })
+      .catch(() => {});
+  }, [stage]);
+
+  useEffect(() => {
     if (!toast) return;
     const t = window.setTimeout(() => setToast(null), 3000);
     return () => window.clearTimeout(t);
@@ -549,6 +565,7 @@ export const SlvApp: React.FC = () => {
             <AppHome
               language={language}
               markets={markets}
+              sliderImages={appSettings?.sliderImages}
               onNavigate={navigate}
               onSelectMarket={(m) => {
                 setSelectedMarket(m);
@@ -731,6 +748,68 @@ export const SlvApp: React.FC = () => {
           onNavigate={navigate}
           language={language}
         />
+
+        {showHomePopup && appSettings?.homePopupMessage && (
+          <div
+            style={{
+              position: 'fixed',
+              inset: 0,
+              background: 'rgba(0,0,0,0.65)',
+              zIndex: 9999,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '18px',
+            }}
+          >
+            <div
+              style={{
+                background: '#fffaf0',
+                border: '2px solid #ffd046',
+                borderRadius: '18px',
+                maxWidth: '340px',
+                width: '100%',
+                overflow: 'hidden',
+                boxShadow: '0 14px 36px rgba(0,0,0,0.45)',
+              }}
+            >
+              <div
+                style={{
+                  background: 'linear-gradient(135deg, #4a0000 0%, #750b0b 100%)',
+                  color: '#ffd046',
+                  padding: '12px 16px',
+                  fontWeight: 800,
+                  fontSize: '15px',
+                  textAlign: 'center',
+                }}
+              >
+                {appSettings.homePopupTitle || 'Announcement'}
+              </div>
+              <div style={{ padding: '16px', textAlign: 'center', color: '#3d0808', fontSize: '13.5px', lineHeight: 1.55, whiteSpace: 'pre-line' }}>
+                {appSettings.homePopupMessage}
+              </div>
+              <div style={{ padding: '0 16px 16px', textAlign: 'center' }}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    sessionStorage.setItem('slv_home_popup_seen', '1');
+                    setShowHomePopup(false);
+                  }}
+                  className="gold-gradient"
+                  style={{
+                    width: '100%',
+                    padding: '10px',
+                    borderRadius: '9999px',
+                    fontWeight: 800,
+                    fontSize: '13px',
+                  }}
+                >
+                  OK, Got It
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
