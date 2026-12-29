@@ -919,15 +919,15 @@ export const CoinsSection: React.FC<SectionProps> = ({ onToast }) => {
             />
           </div>
 
-          <div className="slv-one-line-row" style={{ gap: '6px' }}>
-            <select value={dateRange} onChange={(e) => { setDateRange(e.target.value as any); setPage(1); }} className="slv-admin-select" style={{ padding: '7px 10px', fontSize: '12px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '8px' }}>
+            <select value={dateRange} onChange={(e) => { setDateRange(e.target.value as any); setPage(1); }} className="slv-admin-select" style={{ width: '100%', padding: '7px 10px', fontSize: '12px' }}>
               <option value="all">All Dates</option>
               <option value="today">Today</option>
               <option value="7d">Last 7 Days</option>
               <option value="30d">Last 30 Days</option>
             </select>
 
-            <select value={txType} onChange={(e) => { setTxType(e.target.value); setPage(1); }} className="slv-admin-select" style={{ padding: '7px 10px', fontSize: '12px' }}>
+            <select value={txType} onChange={(e) => { setTxType(e.target.value); setPage(1); }} className="slv-admin-select" style={{ width: '100%', padding: '7px 10px', fontSize: '12px' }}>
               <option value="All">All Transactions</option>
               <option value="Deposits">Coins Purchased</option>
               <option value="Withdrawals">Coins Withdrawn</option>
@@ -935,7 +935,7 @@ export const CoinsSection: React.FC<SectionProps> = ({ onToast }) => {
               <option value="Rewards">Rewards / Admin</option>
             </select>
 
-            <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className="slv-admin-select" style={{ padding: '7px 10px', fontSize: '12px' }}>
+            <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className="slv-admin-select" style={{ width: '100%', padding: '7px 10px', fontSize: '12px' }}>
               <option value="All">All Status</option>
               <option value="Success">Successful</option>
               <option value="Pending">Pending</option>
@@ -943,7 +943,7 @@ export const CoinsSection: React.FC<SectionProps> = ({ onToast }) => {
               <option value="Rejected">Rejected</option>
             </select>
 
-            <select value={method} onChange={(e) => { setMethod(e.target.value); setPage(1); }} className="slv-admin-select" style={{ padding: '7px 10px', fontSize: '12px' }}>
+            <select value={method} onChange={(e) => { setMethod(e.target.value); setPage(1); }} className="slv-admin-select" style={{ width: '100%', padding: '7px 10px', fontSize: '12px' }}>
               <option value="All">All Methods</option>
               <option value="Razorpay">Razorpay</option>
               <option value="Admin">Admin</option>
@@ -951,7 +951,7 @@ export const CoinsSection: React.FC<SectionProps> = ({ onToast }) => {
               <option value="Bid">Game Bid</option>
             </select>
 
-            <button type="button" onClick={load} className="slv-admin-btn-maroon" style={{ justifyContent: 'center', padding: '7px 12px', fontSize: '12px' }}>
+            <button type="button" onClick={load} className="slv-admin-btn-maroon" style={{ gridColumn: '1 / -1', justifyContent: 'center', padding: '8px 12px', fontSize: '12.5px' }}>
               <Filter size={13} /> Apply Filter
             </button>
           </div>
