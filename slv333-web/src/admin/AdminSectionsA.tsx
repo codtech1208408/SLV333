@@ -845,18 +845,10 @@ export const CoinsSection: React.FC<SectionProps> = ({ onToast }) => {
           <button
             type="button"
             onClick={() => setShowPacks((v) => !v)}
-            className="slv-admin-btn-outline"
-            style={{ padding: '7px 11px', fontSize: '12px' }}
-          >
-            <GoldCoinArt variant="single" size={15} /> {showPacks ? 'Close Packs' : 'Manage Buy Coins'}
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowAdjust((v) => !v)}
             className="slv-admin-btn-gold"
             style={{ padding: '7px 11px', fontSize: '12px' }}
           >
-            <PlusCircle size={14} /> {showAdjust ? 'Close Correction' : 'Wallet Correction'}
+            <GoldCoinArt variant="single" size={15} /> {showPacks ? 'Close Packs' : 'Manage Buy Coins'}
           </button>
         </div>
       </div>
@@ -1003,48 +995,6 @@ export const CoinsSection: React.FC<SectionProps> = ({ onToast }) => {
             </button>
           </div>
         </div>
-      )}
-
-      {/* Collapsible Authorized Wallet Correction */}
-      {showAdjust && (
-        <form onSubmit={handleAdjust} className="slv-admin-card" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          <h3 style={{ fontSize: '14.5px', fontWeight: 800, color: '#540909' }}>
-            Authorized Wallet Correction (With Mandatory Audit Reason)
-          </h3>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '10px' }}>
-            <select value={adjUserId} onChange={(e) => setAdjUserId(e.target.value)} className="slv-admin-select">
-              {allUsers.map((u: any) => (
-                <option key={u._id} value={u._id}>
-                  {u.fullName} ({fmtCurrency(u.walletBalance)})
-                </option>
-              ))}
-            </select>
-            <select value={adjType} onChange={(e) => setAdjType(e.target.value as 'credit' | 'debit')} className="slv-admin-select">
-              <option value="credit">Credit (+ Coins)</option>
-              <option value="debit">Debit (- Coins)</option>
-            </select>
-            <input
-              type="number"
-              min={1}
-              required
-              placeholder="Coins amount"
-              value={adjAmount}
-              onChange={(e) => setAdjAmount(e.target.value)}
-              className="slv-admin-input"
-            />
-            <input
-              type="text"
-              required
-              placeholder="Mandatory audit reason..."
-              value={adjReason}
-              onChange={(e) => setAdjReason(e.target.value)}
-              className="slv-admin-input"
-            />
-            <button type="submit" disabled={submitting} className="slv-admin-btn-gold" style={{ justifyContent: 'center' }}>
-              {submitting ? 'Applying...' : 'Apply Correction'}
-            </button>
-          </div>
-        </form>
       )}
 
       {/* Main Coins History Card */}
