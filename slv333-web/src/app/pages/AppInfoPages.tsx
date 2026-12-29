@@ -537,19 +537,7 @@ export const GameRateInfoPage: React.FC = () => {
   }, []);
 
   const resolveRate = (id: string, fallback: string) => {
-    const baseId =
-      id === 'single-digit-bulk'
-        ? 'single-digit'
-        : id === 'jodi-digit-bulk' || id === 'red-bracket' || id === 'jodi-1-100'
-          ? 'jodi-digit'
-          : id === 'single-panna-bulk' || id === 'sp-motor'
-            ? 'single-panna'
-            : id === 'double-panna-bulk' || id === 'dp-motor'
-              ? 'double-panna'
-              : id === 'triple-panna-bulk'
-                ? 'triple-panna'
-                : id;
-    const val = liveRates[baseId];
+    const val = liveRates[id];
     return typeof val === 'number' ? `₹ ${val.toFixed(2)}` : fallback;
   };
 

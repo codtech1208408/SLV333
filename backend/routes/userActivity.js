@@ -29,7 +29,21 @@ router.get('/settings', async (req, res, next) => {
       { id: 'triple-panna', name: 'Triple Panna', rate: 600 },
       { id: 'half-sangam', name: 'Half Sangam', rate: 1000 },
       { id: 'full-sangam', name: 'Full Sangam', rate: 10000 },
+      { id: 'single-digit-bulk', name: 'Single Digit Bulk', rate: 9.5 },
+      { id: 'jodi-digit-bulk', name: 'Jodi Digit Bulk', rate: 95 },
+      { id: 'single-panna-bulk', name: 'Single Panna Bulk', rate: 140 },
+      { id: 'double-panna-bulk', name: 'Double Panna Bulk', rate: 280 },
+      { id: 'triple-panna-bulk', name: 'Triple Panna Bulk', rate: 600 },
+      { id: 'sp-motor', name: 'SP Motor', rate: 140 },
+      { id: 'dp-motor', name: 'DP Motor', rate: 280 },
+      { id: 'red-bracket', name: 'Red Bracket', rate: 95 },
+      { id: 'jodi-1-100', name: 'Jodi 1–100', rate: 95 },
     ];
+    const existingRates = Array.isArray(settings?.gameRates) ? settings.gameRates : [];
+    const mergedGameRates = defaultGameRates.map((def) => {
+      const found = existingRates.find((r) => r.id === def.id);
+      return found ? { ...def, rate: found.rate } : def;
+    });
     return res.json({
       settings: settings
         ? {
@@ -38,10 +52,7 @@ router.get('/settings', async (req, res, next) => {
               Array.isArray(settings.coinPacks) && settings.coinPacks.length
                 ? settings.coinPacks
                 : defaultPacks,
-            gameRates:
-              Array.isArray(settings.gameRates) && settings.gameRates.length
-                ? settings.gameRates
-                : defaultGameRates,
+            gameRates: mergedGameRates,
           }
         : {
             minWithdrawal: 500,

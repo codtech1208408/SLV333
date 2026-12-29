@@ -1060,6 +1060,15 @@ const DEFAULT_GAME_RATES = [
   { id: 'triple-panna', name: 'Triple Panna', rate: 600 },
   { id: 'half-sangam', name: 'Half Sangam', rate: 1000 },
   { id: 'full-sangam', name: 'Full Sangam', rate: 10000 },
+  { id: 'single-digit-bulk', name: 'Single Digit Bulk', rate: 9.5 },
+  { id: 'jodi-digit-bulk', name: 'Jodi Digit Bulk', rate: 95 },
+  { id: 'single-panna-bulk', name: 'Single Panna Bulk', rate: 140 },
+  { id: 'double-panna-bulk', name: 'Double Panna Bulk', rate: 280 },
+  { id: 'triple-panna-bulk', name: 'Triple Panna Bulk', rate: 600 },
+  { id: 'sp-motor', name: 'SP Motor', rate: 140 },
+  { id: 'dp-motor', name: 'DP Motor', rate: 280 },
+  { id: 'red-bracket', name: 'Red Bracket', rate: 95 },
+  { id: 'jodi-1-100', name: 'Jodi 1–100', rate: 95 },
 ];
 
 export const SettingsSection: React.FC<SectionProps> = ({ onToast }) => {
@@ -1076,7 +1085,11 @@ export const SettingsSection: React.FC<SectionProps> = ({ onToast }) => {
       const s = res.settings || {};
       setSettings(s);
       if (Array.isArray(s.gameRates) && s.gameRates.length > 0) {
-        setGameRates(s.gameRates);
+        const merged = DEFAULT_GAME_RATES.map((def) => {
+          const found = s.gameRates.find((r: any) => r.id === def.id);
+          return found ? { ...def, rate: Number(found.rate) } : def;
+        });
+        setGameRates(merged);
       }
       setAdminProfile(res.adminProfile || {});
       setRazorpayKeyId(res.razorpayKeyId || '');
