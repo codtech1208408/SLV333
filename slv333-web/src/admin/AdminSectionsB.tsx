@@ -61,6 +61,7 @@ const statusBadge = (status: string) => {
  * 7. MATKA API MANAGEMENT
  * ========================================================================== */
 export const MatkaApiSection: React.FC<SectionProps> = ({ onToast }) => {
+  const [subTab, setSubTab] = useState<'status' | 'markets'>('status');
   const [data, setData] = useState<any>(null);
   const [markets, setMarkets] = useState<any[]>([]);
   const [marketSearch, setMarketSearch] = useState('');
@@ -116,7 +117,28 @@ export const MatkaApiSection: React.FC<SectionProps> = ({ onToast }) => {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-      <div className="slv-admin-card" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
+      <div className="slv-one-line-row" style={{ gap: '8px' }}>
+        <button
+          type="button"
+          onClick={() => setSubTab('status')}
+          className={subTab === 'status' ? 'slv-admin-btn-maroon' : 'slv-admin-btn-outline'}
+          style={{ padding: '8px 14px', fontSize: '12.5px' }}
+        >
+          <Wifi size={14} /> API Status &amp; Sync
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubTab('markets')}
+          className={subTab === 'markets' ? 'slv-admin-btn-maroon' : 'slv-admin-btn-outline'}
+          style={{ padding: '8px 14px', fontSize: '12.5px' }}
+        >
+          <Store size={14} /> Manage Markets ({markets.length})
+        </button>
+      </div>
+
+      {subTab === 'status' && (
+        <>
+          <div className="slv-admin-card" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
         <div>
           <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#540909' }}>
             {p.name || 'SLV333 Live Matka Feed'}
@@ -202,8 +224,11 @@ export const MatkaApiSection: React.FC<SectionProps> = ({ onToast }) => {
           </table>
         </div>
       </div>
+        </>
+      )}
 
       {/* Markets Activation & Schedule */}
+      {subTab === 'markets' && (
       <div className="slv-admin-card">
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
           <div>
@@ -285,6 +310,7 @@ export const MatkaApiSection: React.FC<SectionProps> = ({ onToast }) => {
           </table>
         </div>
       </div>
+      )}
     </div>
   );
 };
@@ -1295,6 +1321,7 @@ export const SettingsSection: React.FC<SectionProps> = ({ onToast }) => {
           </table>
         </div>
       </div>
+      )}
     </div>
   );
 };
