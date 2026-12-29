@@ -285,7 +285,7 @@ export const ResultChartsPage: React.FC<{
   }
 
   return (
-    <div ref={topRef} style={{ padding: '10px 8px 26px', background: '#fffaf0', minHeight: '100%' }}>
+    <div ref={topRef} style={{ padding: '10px 8px 26px', background: '#fff9ed', minHeight: '100%' }}>
       {/* Top Bar */}
       <div
         style={{
@@ -293,28 +293,35 @@ export const ResultChartsPage: React.FC<{
           alignItems: 'center',
           justifyContent: 'space-between',
           padding: '6px 4px 10px',
-          borderBottom: '1px solid #ebd3aa',
+          borderBottom: '1px solid #e5cfa3',
           marginBottom: '10px',
         }}
       >
         <button
           type="button"
           onClick={() => onBack && onBack()}
-          style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: '#3d0808', fontWeight: 700, fontSize: '13px' }}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: '#4a0000', fontWeight: 700, fontSize: '13px' }}
         >
           <ArrowLeft size={18} />
         </button>
-        <span style={{ fontSize: '16px', fontWeight: 800, color: '#3d0808' }}>Panel Chart</span>
+        <span style={{ fontSize: '16px', fontWeight: 800, color: '#4a0000' }}>Panel Chart</span>
         <span style={{ width: '24px' }} />
       </div>
 
       {/* Market Selector + Year Selector (2011 - Present) */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 110px', gap: '8px', marginBottom: '10px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 96px', gap: '8px', marginBottom: '10px' }}>
         <select
           className="app-input"
           value={selectedMarket}
           onChange={(e) => setSelectedMarket(e.target.value)}
-          style={{ fontWeight: 700, fontSize: '13px', padding: '7px 10px' }}
+          style={{
+            fontWeight: 700,
+            fontSize: '13px',
+            padding: '7px 10px',
+            background: '#fffdf7',
+            color: '#4a0000',
+            border: '1.5px solid #d9b87c',
+          }}
         >
           {marketNames.map((m) => (
             <option key={m} value={m}>
@@ -327,7 +334,14 @@ export const ResultChartsPage: React.FC<{
           className="app-input"
           value={selectedYear}
           onChange={(e) => setSelectedYear(Number(e.target.value))}
-          style={{ fontWeight: 700, fontSize: '13px', padding: '7px 8px' }}
+          style={{
+            fontWeight: 700,
+            fontSize: '13px',
+            padding: '7px 8px',
+            background: '#fffdf7',
+            color: '#4a0000',
+            border: '1.5px solid #d9b87c',
+          }}
         >
           {years.map((y) => (
             <option key={y} value={y}>
@@ -337,7 +351,7 @@ export const ResultChartsPage: React.FC<{
         </select>
       </div>
 
-      <h1 style={{ textAlign: 'center', fontSize: '18px', fontWeight: 900, color: '#111827', marginBottom: '10px' }}>
+      <h1 style={{ textAlign: 'center', fontSize: '18px', fontWeight: 900, color: '#4a0000', marginBottom: '10px' }}>
         {selectedMarket.toUpperCase()} Panel Chart
       </h1>
 
@@ -346,9 +360,11 @@ export const ResultChartsPage: React.FC<{
           type="button"
           onClick={() => bottomRef.current?.scrollIntoView({ behavior: 'smooth' })}
           style={{
-            background: '#2f4550',
-            color: '#ffffff',
-            padding: '8px 20px',
+            background: 'linear-gradient(135deg, #5e0808 0%, #3d0404 100%)',
+            color: '#ffd046',
+            border: '1px solid #d49b00',
+            boxShadow: '0 2px 6px rgba(74, 0, 0, 0.25)',
+            padding: '8px 22px',
             borderRadius: '9999px',
             fontWeight: 800,
             fontSize: '11.5px',
@@ -359,42 +375,55 @@ export const ResultChartsPage: React.FC<{
         </button>
       </div>
 
-      {/* Gold Banner Header */}
+      {/* Maroon & Gold Banner Header */}
       <div
         style={{
-          background: '#f5b800',
-          color: '#111827',
+          background: 'linear-gradient(135deg, #4a0000 0%, #6b0c0c 100%)',
+          color: '#ffd046',
           textAlign: 'center',
           fontWeight: 800,
-          fontSize: '14px',
+          fontSize: '13.5px',
           padding: '10px 8px',
-          border: '1px solid #d49b00',
+          border: '1px solid #c78d00',
+          borderTopLeftRadius: '10px',
+          borderTopRightRadius: '10px',
         }}
       >
         {selectedMarket} Panel Chart Records (2011 - {currentYear})
       </div>
 
       {/* Panel Table: Date | Mon | Tue | Wed | Thu | Fri | Sat */}
-      <div style={{ width: '100%', overflowX: 'auto' }}>
+      <div
+        style={{
+          width: '100%',
+          overflowX: 'auto',
+          border: '1px solid #c78d00',
+          borderTop: 'none',
+          borderBottomLeftRadius: '10px',
+          borderBottomRightRadius: '10px',
+        }}
+      >
         <table
           style={{
             width: '100%',
+            tableLayout: 'fixed',
             borderCollapse: 'collapse',
-            background: '#ffffff',
+            background: '#fffdf7',
             fontSize: '10px',
           }}
         >
           <thead>
-            <tr style={{ background: '#f5b800', color: '#111827' }}>
+            <tr style={{ background: 'linear-gradient(180deg, #f7c331 0%, #e5a400 100%)', color: '#3d0808' }}>
               {['Date', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((h) => (
                 <th
                   key={h}
                   style={{
-                    border: '1px solid #b8860b',
-                    padding: '4px 2px',
+                    border: '1px solid #c78d00',
+                    padding: '5px 2px',
                     textAlign: 'center',
                     fontWeight: 800,
                     fontSize: '10.5px',
+                    width: h === 'Date' ? '56px' : undefined,
                   }}
                 >
                   {h}
@@ -404,33 +433,33 @@ export const ResultChartsPage: React.FC<{
           </thead>
           <tbody>
             {weeks.map((w, wIdx) => (
-              <tr key={wIdx}>
+              <tr key={wIdx} style={{ background: wIdx % 2 === 0 ? '#fffdf7' : '#fff6e3' }}>
                 <td
                   style={{
-                    border: '1px solid #cbd5e1',
+                    border: '1px solid #e5cfa3',
+                    background: '#fdf0d1',
                     padding: '3px 2px',
                     textAlign: 'center',
                     fontWeight: 700,
-                    fontSize: '8.5px',
+                    fontSize: '8px',
                     lineHeight: 1.2,
-                    color: '#111827',
+                    color: '#4a0000',
                     whiteSpace: 'pre-line',
-                    minWidth: '54px',
                   }}
                 >
                   {w.rangeLabel}
                 </td>
                 {w.days.map((cell, dIdx) => {
                   const isRed = RED_JODIS.has(cell.jodi) || cell.jodi === '**';
-                  const cellColor = isRed ? '#dc2626' : '#111827';
+                  const cellColor = isRed ? '#dc2626' : '#3d0808';
                   const o = cell.open.padEnd(3, '*');
                   const c = cell.close.padEnd(3, '*');
                   return (
                     <td
                       key={dIdx}
                       style={{
-                        border: '1px solid #cbd5e1',
-                        padding: '2px',
+                        border: '1px solid #e5cfa3',
+                        padding: '2px 1px',
                         textAlign: 'center',
                         color: cellColor,
                       }}
@@ -438,10 +467,10 @@ export const ResultChartsPage: React.FC<{
                       <div
                         style={{
                           display: 'grid',
-                          gridTemplateColumns: '9px 1fr 9px',
+                          gridTemplateColumns: '8px 1fr 8px',
                           alignItems: 'center',
                           justifyItems: 'center',
-                          gap: '1px',
+                          gap: '0px',
                         }}
                       >
                         <div style={{ fontSize: '7.5px', fontWeight: 700, lineHeight: 1.05 }}>
@@ -449,7 +478,7 @@ export const ResultChartsPage: React.FC<{
                           <div>{o[1]}</div>
                           <div>{o[2]}</div>
                         </div>
-                        <div style={{ fontSize: '12px', fontWeight: 900, letterSpacing: '-0.02em' }}>
+                        <div style={{ fontSize: '11.5px', fontWeight: 900, letterSpacing: '-0.02em' }}>
                           {cell.jodi}
                         </div>
                         <div style={{ fontSize: '7.5px', fontWeight: 700, lineHeight: 1.05 }}>
@@ -472,12 +501,15 @@ export const ResultChartsPage: React.FC<{
           type="button"
           onClick={() => topRef.current?.scrollIntoView({ behavior: 'smooth' })}
           style={{
-            background: '#2f4550',
-            color: '#ffffff',
-            padding: '8px 20px',
+            background: 'linear-gradient(135deg, #5e0808 0%, #3d0404 100%)',
+            color: '#ffd046',
+            border: '1px solid #d49b00',
+            boxShadow: '0 2px 6px rgba(74, 0, 0, 0.25)',
+            padding: '8px 22px',
             borderRadius: '9999px',
             fontWeight: 800,
             fontSize: '11.5px',
+            letterSpacing: '0.04em',
           }}
         >
           GO TO TOP
