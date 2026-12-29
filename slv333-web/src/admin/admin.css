@@ -159,7 +159,7 @@
   padding: 10px 12px;
   border-top: 1px solid #f3dbb2;
   color: #3d0808;
-  vertical-align: middle;
+  vertical-align: top;
 }
 
 .slv-admin-table tr:hover td {

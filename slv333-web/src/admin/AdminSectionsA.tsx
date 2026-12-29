@@ -1022,19 +1022,23 @@ export const CoinsSection: React.FC<SectionProps> = ({ onToast }) => {
                     pagedTxs.map((t: any, idx: number) => (
                       <tr key={t._id}>
                         <td style={{ fontWeight: 700 }}>{(safePage - 1) * pageSize + idx + 1}</td>
-                        <td>
+                        <td style={{ whiteSpace: 'nowrap' }}>
                           <div style={{ fontWeight: 700 }}>{t.userId?.fullName || 'User'}</div>
                           <div style={{ fontSize: '11px', color: '#7b604d' }}>{t.userId?.phone || '—'}</div>
                         </td>
-                        <td>
+                        <td style={{ minWidth: '185px', maxWidth: '240px' }}>
                           {txTypeBadge(t)}
-                          <div style={{ fontSize: '11.5px', fontWeight: 700 }}>Txn ID: {t.referenceNo}</div>
-                          <div style={{ fontSize: '11px', color: '#7b604d' }}>{t.subtitle || t.title}</div>
+                          <div style={{ fontSize: '11.5px', fontWeight: 700, whiteSpace: 'nowrap' }}>
+                            Txn ID: {t.referenceNo}
+                          </div>
+                          <div style={{ fontSize: '11px', color: '#7b604d', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={t.subtitle || t.title}>
+                            {t.subtitle || t.title}
+                          </div>
                         </td>
-                        <td style={{ fontWeight: 800, fontSize: '14px', color: t.isCredit ? '#166534' : '#991b1b' }}>
+                        <td style={{ fontWeight: 800, fontSize: '14px', whiteSpace: 'nowrap', color: t.isCredit ? '#166534' : '#991b1b' }}>
                           {t.isCredit ? '+' : '-'}{Number(t.amount || 0).toLocaleString('en-IN')}
                         </td>
-                        <td style={{ fontWeight: 700 }}>
+                        <td style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
                           {fmtCurrency(t.userId?.walletBalance ?? 0)}
                         </td>
                         <td>{statusBadge(t.status === 'Success' ? 'Successful' : t.status)}</td>
