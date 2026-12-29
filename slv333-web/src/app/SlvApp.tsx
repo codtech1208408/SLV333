@@ -211,7 +211,18 @@ export const SlvApp: React.FC = () => {
     }
   };
 
-  const handleWithdrawDemoFunds = (amount: number): boolean => {
+  const handleWithdrawDemoFunds = (
+    amount: number,
+    details: {
+      method: 'UPI' | 'Bank' | 'QR';
+      upiId?: string;
+      accountHolder?: string;
+      bankName?: string;
+      accountNumber?: string;
+      ifscCode?: string;
+      qrImage?: string;
+    } = { method: 'UPI', upiId: '' }
+  ): boolean => {
     if (amount > walletAmount) {
       setToast('Insufficient wallet balance for withdrawal.');
       return false;
@@ -222,13 +233,21 @@ export const SlvApp: React.FC = () => {
       month: 'short',
       year: 'numeric',
     })}, ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+    const ref = `WTH${Math.floor(100000 + Math.random() * 900000)}`;
+    const subtitle =
+      details.method === 'UPI'
+        ? `UPI (${details.upiId || 'N/A'}) • Ref: ${ref}`
+        : details.method === 'QR'
+        ? `QR Code • Ref: ${ref}`
+        : `Bank (${details.bankName || 'A/C'}) • Ref: ${ref}`;
+
     setWalletAmount((prev) => Math.max(0, prev - amount));
     setTransactions((prev) => [
       {
         id: `wth-${Date.now()}`,
-        title: 'Withdrawal (Demo)',
+        title: `Withdrawal (${details.method})`,
         category: 'Withdrawals',
-        subtitle: `Bank Transfer • Ref: WTH${Math.floor(100000 + Math.random() * 900000)}`,
+        subtitle,
         dateTime: dt,
         amount: `-₹${amount}`,
         isCredit: false,
@@ -237,11 +256,11 @@ export const SlvApp: React.FC = () => {
       ...prev,
     ]);
     if (isAuthenticated) {
-      withdrawWalletApi(amount)
+      withdrawWalletApi({ amount, ...details })
         .then(() => syncUserAccountFromServer())
         .catch(() => {});
     }
-    setToast(`Withdrawal of ₹${amount} requested (Pending).`);
+    setToast(`Withdrawal of ₹${amount} via ${details.method} submitted (Pending).`);
     return true;
   };
 

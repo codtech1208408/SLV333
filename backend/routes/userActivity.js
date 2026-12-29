@@ -157,6 +157,24 @@ router.post('/wallet/withdraw', protect, async (req, res, next) => {
       return res.status(400).json({ error: 'Minimum withdrawal is ₹500.' });
     }
 
+    const method = ['UPI', 'Bank', 'QR'].includes(req.body.method) ? req.body.method : 'UPI';
+    const upiId = String(req.body.upiId || '').trim();
+    const accountHolder = String(req.body.accountHolder || '').trim();
+    const bankName = String(req.body.bankName || '').trim();
+    const accountNumber = String(req.body.accountNumber || '').trim();
+    const ifscCode = String(req.body.ifscCode || '').trim().toUpperCase();
+    const qrImage = String(req.body.qrImage || '').trim();
+
+    if (method === 'UPI' && !upiId.includes('@')) {
+      return res.status(400).json({ error: 'Please enter a valid UPI ID (e.g. name@upi).' });
+    }
+    if (method === 'Bank' && (!accountHolder || !accountNumber || !ifscCode)) {
+      return res.status(400).json({ error: 'Account holder, account number, and IFSC code are required.' });
+    }
+    if (method === 'QR' && !qrImage.startsWith('data:image/')) {
+      return res.status(400).json({ error: 'Please upload a valid payment QR code image.' });
+    }
+
     const user = await User.findById(req.user.id);
     if (!user) {
       return res.status(404).json({ error: 'User not found.' });
@@ -169,15 +187,31 @@ router.post('/wallet/withdraw', protect, async (req, res, next) => {
     await user.save();
 
     const ref = `WTH${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+    const methodSummary =
+      method === 'UPI'
+        ? `UPI (${upiId}) • Ref: ${ref}`
+        : method === 'QR'
+        ? `QR Code • Ref: ${ref}`
+        : `Bank (${bankName || 'A/C'} ${accountNumber.slice(-4)}) • Ref: ${ref}`;
+
     const tx = await Transaction.create({
       referenceNo: ref,
       userId: req.user.id,
       category: 'Withdrawals',
-      title: 'Withdrawal (Demo)',
-      subtitle: `Bank Transfer • Ref: ${ref}`,
+      title: `Withdrawal (${method})`,
+      subtitle: methodSummary,
       amount,
       isCredit: false,
       status: 'Pending',
+      payoutDetails: {
+        method,
+        upiId,
+        accountHolder,
+        bankName,
+        accountNumber,
+        ifscCode,
+        qrImage,
+      },
     });
 
     return res.status(201).json({ walletBalance: user.walletBalance, transaction: tx });

@@ -539,6 +539,7 @@ export const WithdrawalsSection: React.FC<SectionProps> = ({ onToast }) => {
   const [status, setStatus] = useState('All');
   const [page, setPage] = useState(1);
   const [withdrawals, setWithdrawals] = useState<any[]>([]);
+  const [previewPayout, setPreviewPayout] = useState<any>(null);
 
   const load = async () => {
     try {
@@ -776,11 +777,60 @@ export const WithdrawalsSection: React.FC<SectionProps> = ({ onToast }) => {
                       <div style={{ fontSize: '11px', color: '#7b604d', fontWeight: 600 }}>({fmtCurrency(w.amount)})</div>
                     </td>
                     <td style={{ whiteSpace: 'nowrap' }}>
-                      <div style={{ fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                        <Landmark size={13} /> {w.maskedBank?.bankName || 'N/A'}
-                      </div>
-                      <div style={{ fontSize: '11px', color: '#7b604d' }}>A/C: {w.maskedBank?.accountNumber}</div>
-                      <div style={{ fontSize: '11px', color: '#7b604d' }}>IFSC: {w.maskedBank?.ifscCode}</div>
+                      {w.payoutDetails?.method === 'UPI' ? (
+                        <div>
+                          <span className="slv-badge slv-badge-green" style={{ marginBottom: '3px' }}>UPI ID</span>
+                          <div style={{ fontWeight: 700, fontSize: '12px' }}>{w.payoutDetails.upiId}</div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              navigator.clipboard?.writeText(w.payoutDetails.upiId);
+                              onToast('UPI ID copied');
+                            }}
+                            className="slv-admin-btn-outline"
+                            style={{ padding: '2px 7px', fontSize: '10px', marginTop: '3px' }}
+                          >
+                            Copy UPI
+                          </button>
+                        </div>
+                      ) : w.payoutDetails?.method === 'QR' && w.payoutDetails?.qrImage ? (
+                        <div>
+                          <span className="slv-badge slv-badge-amber" style={{ marginBottom: '3px' }}>QR Code</span>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <img
+                              src={w.payoutDetails.qrImage}
+                              alt="User QR"
+                              style={{ width: '36px', height: '36px', objectFit: 'contain', borderRadius: '6px', border: '1px solid #d9b67e', background: '#fff' }}
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setPreviewPayout(w)}
+                              className="slv-admin-btn-outline"
+                              style={{ padding: '3px 8px', fontSize: '10.5px' }}
+                            >
+                              <Eye size={12} /> View QR
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div>
+                          <div style={{ fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                            <Landmark size={13} /> {w.maskedBank?.bankName || 'N/A'}
+                          </div>
+                          <div style={{ fontSize: '11px', color: '#7b604d' }}>A/C: {w.maskedBank?.accountNumber}</div>
+                          <div style={{ fontSize: '11px', color: '#7b604d' }}>IFSC: {w.maskedBank?.ifscCode}</div>
+                          {w.maskedBank?.fullAccountNumber && (
+                            <button
+                              type="button"
+                              onClick={() => setPreviewPayout(w)}
+                              className="slv-admin-btn-outline"
+                              style={{ padding: '2px 7px', fontSize: '10px', marginTop: '3px' }}
+                            >
+                              <Eye size={11} /> View Full Bank
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </td>
                     <td style={{ whiteSpace: 'nowrap' }}>{statusBadge(w.status === 'Success' ? 'Paid' : w.status)}</td>
                     <td style={{ whiteSpace: 'nowrap' }}>
@@ -817,6 +867,52 @@ export const WithdrawalsSection: React.FC<SectionProps> = ({ onToast }) => {
           </div>
         </div>
       </div>
+
+      {previewPayout && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(0,0,0,0.65)',
+            zIndex: 70,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '16px',
+          }}
+          onClick={() => setPreviewPayout(null)}
+        >
+          <div
+            className="slv-admin-card"
+            style={{ width: '100%', maxWidth: '380px', textAlign: 'center' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 style={{ fontSize: '16px', fontWeight: 800, color: '#540909', marginBottom: '6px' }}>
+              Payout Details — {previewPayout.userId?.fullName}
+            </h3>
+            <p style={{ fontSize: '12px', color: '#7b604d', marginBottom: '12px' }}>
+              Amount: <strong>{fmtCurrency(previewPayout.amount)}</strong> &bull; Ref: {previewPayout.referenceNo}
+            </p>
+            {previewPayout.payoutDetails?.qrImage ? (
+              <img
+                src={previewPayout.payoutDetails.qrImage}
+                alt="Client Payment QR"
+                style={{ width: '240px', height: '240px', objectFit: 'contain', margin: '0 auto 12px', borderRadius: '12px', border: '1px solid #d9b67e', background: '#fff' }}
+              />
+            ) : (
+              <div style={{ textAlign: 'left', background: '#fdf6e9', padding: '12px', borderRadius: '10px', fontSize: '12.5px', lineHeight: 1.7, marginBottom: '12px' }}>
+                <div><strong>Holder:</strong> {previewPayout.maskedBank?.accountHolder}</div>
+                <div><strong>Bank:</strong> {previewPayout.maskedBank?.bankName}</div>
+                <div><strong>A/C No:</strong> {previewPayout.maskedBank?.fullAccountNumber}</div>
+                <div><strong>IFSC:</strong> {previewPayout.maskedBank?.ifscCode}</div>
+              </div>
+            )}
+            <button type="button" onClick={() => setPreviewPayout(null)} className="slv-admin-btn-maroon" style={{ width: '100%', justifyContent: 'center' }}>
+              Close
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

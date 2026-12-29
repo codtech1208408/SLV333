@@ -20,6 +20,9 @@ import {
   ShoppingCart,
   Zap,
   Bell,
+  QrCode,
+  Smartphone,
+  Upload,
 } from 'lucide-react';
 import { GoldCoinArt } from '../components/GoldCoinArt';
 import type { AppRoute, TransactionItem } from '../types';
@@ -27,6 +30,7 @@ import {
   createRazorpayOrderApi,
   loadRazorpayScript,
   verifyRazorpayPaymentApi,
+  type WithdrawRequestPayload,
 } from '../services/api';
 
 interface AppFundsPageProps {
@@ -37,7 +41,7 @@ interface AppFundsPageProps {
   onClearCart?: () => void;
   onAddFunds?: (amount: number, fromRazorpay?: boolean) => void;
   onFailedDeposit?: (amount: number, reason: string) => void;
-  onWithdrawFunds?: (amount: number) => boolean;
+  onWithdrawFunds?: (amount: number, details: Omit<WithdrawRequestPayload, 'amount'>) => boolean;
   onNavigate: (route: AppRoute) => void;
   onToast: (msg: string) => void;
 }
@@ -90,6 +94,12 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
     else setLocalCartCoins([]);
   };
   const [paying, setPaying] = useState(false);
+
+  // Withdrawal form states (UPI / Bank / QR)
+  const [withdrawMethod, setWithdrawMethod] = useState<'UPI' | 'Bank' | 'QR'>('UPI');
+  const [upiId, setUpiId] = useState('');
+  const [qrImage, setQrImage] = useState('');
+  const [qrFileName, setQrFileName] = useState('');
 
   const handleRazorpayPay = async (overrideAmount?: number) => {
     const num = Number(overrideAmount ?? amount);
@@ -554,36 +564,214 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
           {subView === 'withdraw' && (
             <>
               <h2 style={{ fontSize: '19px', fontWeight: 800, marginBottom: '4px' }}>
-                Withdraw Fund &amp; Settings
+                Withdraw Funds
               </h2>
-              <p style={{ fontSize: '12px', color: '#7b604d', marginBottom: '12px' }}>
-                Reference withdrawal configuration (conditional preview):
+              <p style={{ fontSize: '12px', color: '#7b604d', marginBottom: '10px' }}>
+                Choose UPI ID, Bank Details, or QR Code to receive your payout:
               </p>
+
               <div
                 style={{
                   background: '#fff2d6',
                   border: '1px solid #e6c690',
                   borderRadius: '12px',
-                  padding: '10px 12px',
-                  fontSize: '12px',
-                  lineHeight: 1.7,
+                  padding: '8px 11px',
+                  fontSize: '11.5px',
+                  lineHeight: 1.55,
                   marginBottom: '12px',
                 }}
               >
-                <div>• Minimum withdrawal: <strong>₹500</strong></div>
-                <div>• Withdrawal timing: <strong>11:00 AM to 4:00 PM</strong></div>
-                <div>• Maximum withdrawals per day: <strong>2</strong></div>
-                <div>• Bank verification: <strong>Mandatory</strong></div>
-                <div>• Statuses: <strong>Pending, Completed, Rejected</strong></div>
+                <div>• Min Withdrawal: <strong>₹500</strong> &bull; Timing: <strong>11:00 AM – 4:00 PM</strong></div>
+                <div>• Max Requests/Day: <strong>2</strong> &bull; Status: <strong>Pending → Paid / Rejected</strong></div>
               </div>
+
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#540909', marginBottom: '4px' }}>
+                Withdrawal Amount (₹)
+              </label>
               <input
                 className="app-input"
                 type="number"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 placeholder="Enter withdrawal amount (Min ₹500)"
-                style={{ marginBottom: '12px' }}
+                style={{ marginBottom: '8px' }}
               />
+              <div style={{ display: 'flex', gap: '6px', marginBottom: '14px' }}>
+                {['500', '1000', '2000', '5000'].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setAmount(preset)}
+                    style={{
+                      flex: 1,
+                      padding: '5px',
+                      borderRadius: '9px',
+                      background: amount === preset ? '#590707' : '#fff0d4',
+                      color: amount === preset ? '#ffe484' : '#3d0808',
+                      border: '1px solid #e6c690',
+                      fontWeight: 700,
+                      fontSize: '11.5px',
+                    }}
+                  >
+                    ₹{preset}
+                  </button>
+                ))}
+              </div>
+
+              {/* 3 Payout Method Tabs */}
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#540909', marginBottom: '6px' }}>
+                Select Payout Method
+              </label>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px', marginBottom: '12px' }}>
+                {[
+                  { id: 'UPI', label: 'UPI ID', Icon: Smartphone },
+                  { id: 'Bank', label: 'Bank Details', Icon: Landmark },
+                  { id: 'QR', label: 'QR Code', Icon: QrCode },
+                ].map(({ id, label, Icon }) => {
+                  const active = withdrawMethod === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setWithdrawMethod(id as 'UPI' | 'Bank' | 'QR')}
+                      style={{
+                        padding: '8px 6px',
+                        borderRadius: '10px',
+                        border: active ? '2px solid #8f1111' : '1px solid #e6c690',
+                        background: active ? '#590707' : '#fffdf7',
+                        color: active ? '#ffe484' : '#3d0808',
+                        fontWeight: 700,
+                        fontSize: '11.5px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        gap: '3px',
+                      }}
+                    >
+                      <Icon size={16} />
+                      <span>{label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {withdrawMethod === 'UPI' && (
+                <div style={{ marginBottom: '14px' }}>
+                  <label style={{ display: 'block', fontSize: '11.5px', fontWeight: 700, color: '#540909', marginBottom: '4px' }}>
+                    Enter UPI ID
+                  </label>
+                  <input
+                    className="app-input"
+                    type="text"
+                    value={upiId}
+                    onChange={(e) => setUpiId(e.target.value)}
+                    placeholder="e.g. 9876543210@ybl or name@oksbi"
+                  />
+                </div>
+              )}
+
+              {withdrawMethod === 'Bank' && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '14px' }}>
+                  <input
+                    className="app-input"
+                    value={bankHolder}
+                    onChange={(e) => setBankHolder(e.target.value)}
+                    placeholder="Account Holder Name"
+                  />
+                  <input
+                    className="app-input"
+                    value={bankName}
+                    onChange={(e) => setBankName(e.target.value)}
+                    placeholder="Bank Name (e.g. SBI, HDFC)"
+                  />
+                  <input
+                    className="app-input"
+                    value={accountNo}
+                    onChange={(e) => setAccountNo(e.target.value)}
+                    placeholder="Account Number"
+                  />
+                  <input
+                    className="app-input"
+                    value={ifsc}
+                    onChange={(e) => setIfsc(e.target.value.toUpperCase())}
+                    placeholder="IFSC Code (e.g. SBIN0001234)"
+                  />
+                </div>
+              )}
+
+              {withdrawMethod === 'QR' && (
+                <div style={{ marginBottom: '14px' }}>
+                  <label
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '6px',
+                      padding: '14px',
+                      borderRadius: '12px',
+                      border: '2px dashed #d6b680',
+                      background: '#fffaf0',
+                      cursor: 'pointer',
+                      textAlign: 'center',
+                    }}
+                  >
+                    <Upload size={20} color="#750b0b" />
+                    <span style={{ fontSize: '12px', fontWeight: 700, color: '#540909' }}>
+                      {qrFileName || 'Tap to Upload Payment QR Code'}
+                    </span>
+                    <span style={{ fontSize: '10.5px', color: '#7b604d' }}>
+                      PhonePe / GPay / Paytm QR image (PNG/JPG)
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      style={{ display: 'none' }}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        setQrFileName(file.name);
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                          const img = new Image();
+                          img.onload = () => {
+                            const maxDim = 420;
+                            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+                            const canvas = document.createElement('canvas');
+                            canvas.width = Math.round(img.width * scale);
+                            canvas.height = Math.round(img.height * scale);
+                            const ctx = canvas.getContext('2d');
+                            if (ctx) {
+                              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                              setQrImage(canvas.toDataURL('image/jpeg', 0.82));
+                            }
+                          };
+                          img.src = String(reader.result || '');
+                        };
+                        reader.readAsDataURL(file);
+                      }}
+                    />
+                  </label>
+                  {qrImage && (
+                    <div style={{ marginTop: '10px', textAlign: 'center' }}>
+                      <img
+                        src={qrImage}
+                        alt="Uploaded QR Preview"
+                        style={{
+                          width: '130px',
+                          height: '130px',
+                          objectFit: 'contain',
+                          borderRadius: '10px',
+                          border: '1px solid #d6b680',
+                          margin: '0 auto',
+                          background: '#ffffff',
+                        }}
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
+
               <button
                 type="button"
                 className="gold-gradient"
@@ -593,11 +781,40 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
                     onToast('Minimum withdrawal amount is ₹500.');
                     return;
                   }
+                  if (withdrawMethod === 'UPI' && !upiId.trim().includes('@')) {
+                    onToast('Please enter a valid UPI ID (e.g. name@upi).');
+                    return;
+                  }
+                  if (
+                    withdrawMethod === 'Bank' &&
+                    (!bankHolder.trim() || !accountNo.trim() || !ifsc.trim())
+                  ) {
+                    onToast('Please fill Account Holder, Account Number, and IFSC.');
+                    return;
+                  }
+                  if (withdrawMethod === 'QR' && !qrImage) {
+                    onToast('Please upload your payment QR code image.');
+                    return;
+                  }
+
+                  const details: Omit<WithdrawRequestPayload, 'amount'> =
+                    withdrawMethod === 'UPI'
+                      ? { method: 'UPI', upiId: upiId.trim() }
+                      : withdrawMethod === 'QR'
+                      ? { method: 'QR', qrImage }
+                      : {
+                          method: 'Bank',
+                          accountHolder: bankHolder.trim(),
+                          bankName: bankName.trim(),
+                          accountNumber: accountNo.trim(),
+                          ifscCode: ifsc.trim().toUpperCase(),
+                        };
+
                   if (onWithdrawFunds) {
-                    const ok = onWithdrawFunds(num);
+                    const ok = onWithdrawFunds(num, details);
                     if (ok) setSubView('overview');
                   } else {
-                    onToast(`Conditional UI Preview: Withdrawal ₹${amount} (Pending)`);
+                    onToast(`Withdrawal ₹${amount} via ${withdrawMethod} submitted.`);
                   }
                 }}
                 style={{
@@ -607,7 +824,7 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
                   fontWeight: 800,
                 }}
               >
-                Submit Withdrawal Preview
+                Submit Withdrawal Request
               </button>
             </>
           )}

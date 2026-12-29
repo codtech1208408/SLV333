@@ -20,6 +20,15 @@ const transactionSchema = new mongoose.Schema(
       default: 'Pending',
       index: true,
     },
+    payoutDetails: {
+      method: { type: String, enum: ['UPI', 'Bank', 'QR', ''], default: '' },
+      upiId: { type: String, default: '', trim: true },
+      accountHolder: { type: String, default: '', trim: true },
+      bankName: { type: String, default: '', trim: true },
+      accountNumber: { type: String, default: '', trim: true },
+      ifscCode: { type: String, default: '', trim: true, uppercase: true },
+      qrImage: { type: String, default: '' },
+    },
   },
   { timestamps: true }
 );

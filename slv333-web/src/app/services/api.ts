@@ -233,10 +233,23 @@ export async function depositWalletApi(
   });
 }
 
-export async function withdrawWalletApi(amount: number): Promise<{ walletBalance: number }> {
+export interface WithdrawRequestPayload {
+  amount: number;
+  method: 'UPI' | 'Bank' | 'QR';
+  upiId?: string;
+  accountHolder?: string;
+  bankName?: string;
+  accountNumber?: string;
+  ifscCode?: string;
+  qrImage?: string;
+}
+
+export async function withdrawWalletApi(
+  payload: WithdrawRequestPayload
+): Promise<{ walletBalance: number }> {
   return apiRequest('/api/app/wallet/withdraw', {
     method: 'POST',
-    body: JSON.stringify({ amount }),
+    body: JSON.stringify(payload),
   });
 }
 

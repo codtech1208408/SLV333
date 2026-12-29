@@ -658,13 +658,17 @@ router.get('/withdrawals', async (req, res, next) => {
     const formatted = withdrawals.map((w) => {
       const u = w.userId || {};
       const bank = u.bankDetails || {};
+      const p = w.payoutDetails || {};
+      const effectiveBankNumber = p.accountNumber || bank.accountNumber || '';
       return {
         ...w,
+        payoutDetails: p,
         maskedBank: {
-          accountHolder: bank.accountHolder || u.fullName || 'N/A',
-          bankName: bank.bankName || 'N/A',
-          accountNumber: maskAccountNumber(bank.accountNumber),
-          ifscCode: bank.ifscCode || 'N/A',
+          accountHolder: p.accountHolder || bank.accountHolder || u.fullName || 'N/A',
+          bankName: p.bankName || bank.bankName || 'N/A',
+          accountNumber: maskAccountNumber(effectiveBankNumber),
+          fullAccountNumber: effectiveBankNumber,
+          ifscCode: p.ifscCode || bank.ifscCode || 'N/A',
           isVerified: Boolean(bank.isVerified),
         },
         kycStatus: u.kycStatus || 'Pending',
