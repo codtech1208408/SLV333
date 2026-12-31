@@ -10,6 +10,7 @@ const AppSetting = require('../models/AppSetting');
 const { protect, requireAdmin } = require('../middleware/auth');
 const { grantReferralRewardIfEligible } = require('../utils/referralReward');
 const { grantDepositBonusIfEligible } = require('../utils/depositBonus');
+const { settleBidsForResult } = require('../utils/settleBids');
 
 const router = express.Router();
 
@@ -631,6 +632,16 @@ router.post('/results', async (req, res, next) => {
     market.previousResult = market.latestResult;
     market.latestResult = fullResult;
     await market.save();
+
+    await settleBidsForResult({
+      marketId: market._id,
+      marketName: market.name,
+      resultDate,
+      openPanna: openPanna || '',
+      jodi: jodi || '',
+      closePanna: closePanna || '',
+      fullResult,
+    });
 
     await logAdminActivity(
       req.user.id,

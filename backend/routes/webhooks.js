@@ -2,6 +2,7 @@ const express = require('express');
 const Market = require('../models/Market');
 const ResultChart = require('../models/ResultChart');
 const Notification = require('../models/Notification');
+const { settleBidsForResult } = require('../utils/settleBids');
 
 const router = express.Router();
 
@@ -99,6 +100,16 @@ async function handleMarketWebhook(sourceLabel, req, res, next) {
         category: 'Market Result',
         title: `${market.name} Result Declared`,
         message: `${market.name} (${payload.resultDate}): ${payload.fullResult}`,
+      });
+
+      await settleBidsForResult({
+        marketId: market._id,
+        marketName: market.name,
+        resultDate: payload.resultDate,
+        openPanna: payload.openPanna,
+        jodi: payload.jodi,
+        closePanna: payload.closePanna,
+        fullResult: payload.fullResult,
       });
     }
 
