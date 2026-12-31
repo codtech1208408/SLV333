@@ -82,7 +82,7 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
   const totalWithdrawals = sumByCat('Withdrawals');
   const totalGameBets = sumByCat('Game Bets');
   const [subView, setSubView] = useState<FundsSubView>('overview');
-  const [amount, setAmount] = useState('500');
+  const [amount, setAmount] = useState('');
   const [localCartCoins, setLocalCartCoins] = useState<number[]>([]);
   const cartCoins = propCartCoins ?? localCartCoins;
   const addPackToCart = (coins: number) => {
@@ -605,34 +605,38 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
                 </div>
               )}
 
-              <input
-                className="app-input"
-                type="number"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                placeholder={`Enter amount (Min ₹${minDeposit})`}
-                style={{ marginBottom: '10px' }}
-              />
-              <div style={{ display: 'flex', gap: '8px', marginBottom: '14px' }}>
-                {['100', '500', '1000', '2000'].map((preset) => (
-                  <button
-                    key={preset}
-                    type="button"
-                    onClick={() => setAmount(preset)}
-                    style={{
-                      flex: 1,
-                      padding: '6px',
-                      borderRadius: '10px',
-                      background: '#fff0d4',
-                      border: '1px solid #e6c690',
-                      fontWeight: 700,
-                      fontSize: '12px',
-                    }}
-                  >
-                    ₹{preset}
-                  </button>
-                ))}
-              </div>
+              {!imbCheckout && (
+                <>
+                  <input
+                    className="app-input"
+                    type="number"
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value)}
+                    placeholder={`Enter amount (Min ₹${minDeposit})`}
+                    style={{ marginBottom: '10px' }}
+                  />
+                  <div style={{ display: 'flex', gap: '8px', marginBottom: '14px' }}>
+                    {['100', '500', '1000', '2000'].map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => setAmount(preset)}
+                        style={{
+                          flex: 1,
+                          padding: '6px',
+                          borderRadius: '10px',
+                          background: '#fff0d4',
+                          border: '1px solid #e6c690',
+                          fontWeight: 700,
+                          fontSize: '12px',
+                        }}
+                      >
+                        ₹{preset}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
 
               {imbCheckout ? (
                 (() => {
