@@ -501,7 +501,7 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
           {subView === 'add' && (
             <>
               <h2 style={{ fontSize: '19px', fontWeight: 800, marginBottom: '4px' }}>
-                Add Funds
+                Add Money to Wallet
               </h2>
               {depositBonusPercent > 0 && (
                 <div
@@ -699,7 +699,7 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
                     opacity: paying ? 0.7 : 1,
                   }}
                 >
-                  {paying ? 'Redirecting to IMB PG...' : `Pay ₹${amount || 0} via IMB PG`}
+                  {paying ? 'Redirecting to IMB PG...' : `Pay ₹${amount || 0} via IMB PG (UPI / QR)`}
                 </button>
               )}
             </>
@@ -1095,12 +1095,12 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
         </div>
       </div>
 
-      {/* Buy Coins Button (replaces Add Coins bar) */}
+      {/* Add Money to Wallet Button */}
       <div style={{ padding: '7px 12px 0' }}>
         <button
           type="button"
           className="gold-gradient"
-          onClick={() => setSubView('buy-coins')}
+          onClick={() => setSubView('add')}
           style={{
             width: '100%',
             padding: '10px 14px',
@@ -1113,7 +1113,7 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
             gap: '8px',
           }}
         >
-          <Coins size={17} /> Buy Coins
+          <PlusCircle size={17} /> Add Money to Wallet
         </button>
       </div>
 
