@@ -228,7 +228,8 @@ router.post('/login', async (req, res, next) => {
     await user.save();
 
     const token = signToken(user);
-    res.cookie('slv333_token', token, {
+    const cookieName = req.body.portal === 'admin' ? 'slv333_admin_http_token' : 'slv333_token';
+    res.cookie(cookieName, token, {
       httpOnly: true,
       sameSite: 'lax',
       maxAge: 7 * 24 * 60 * 60 * 1000,
@@ -253,7 +254,8 @@ router.post('/login', async (req, res, next) => {
 });
 
 router.post('/logout', (req, res) => {
-  res.clearCookie('slv333_token', { path: '/' });
+  const cookieName = req.body?.portal === 'admin' ? 'slv333_admin_http_token' : 'slv333_token';
+  res.clearCookie(cookieName, { path: '/' });
   return res.json({ ok: true });
 });
 

@@ -1,7 +1,30 @@
-import { getAuthToken, setAuthToken } from '../app/services/api';
+let inMemoryAdminToken: string | null = null;
+
+function getAdminToken(): string | null {
+  if (inMemoryAdminToken) return inMemoryAdminToken;
+  if (typeof document !== 'undefined') {
+    const match = document.cookie.match(/(?:^|;\s*)slv333_admin_token=([^;]+)/);
+    if (match) {
+      inMemoryAdminToken = decodeURIComponent(match[1]);
+      return inMemoryAdminToken;
+    }
+  }
+  return null;
+}
+
+function setAdminToken(token: string | null): void {
+  inMemoryAdminToken = token;
+  if (typeof document !== 'undefined') {
+    if (token) {
+      document.cookie = `slv333_admin_token=${encodeURIComponent(token)}; Path=/; SameSite=Lax; Max-Age=604800`;
+    } else {
+      document.cookie = 'slv333_admin_token=; Path=/; SameSite=Lax; Max-Age=0';
+    }
+  }
+}
 
 async function adminRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const token = getAuthToken();
+  const token = getAdminToken();
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     ...(options.headers as Record<string, string> | undefined),
@@ -22,12 +45,12 @@ export async function adminLoginApi(identifier: string, password: string) {
     user: { id: string; fullName: string; email?: string; phone: string; role?: string };
   }>('/api/auth/login', {
     method: 'POST',
-    body: JSON.stringify({ identifier, password }),
+    body: JSON.stringify({ identifier, password, portal: 'admin' }),
   });
   if (data.user?.role !== 'admin') {
     throw new Error('This account does not have Admin privileges.');
   }
-  setAuthToken(data.token);
+  setAdminToken(data.token);
   return data;
 }
 
@@ -38,8 +61,11 @@ export async function fetchAdminMeApi() {
 }
 
 export async function adminLogoutApi() {
-  setAuthToken(null);
-  await adminRequest('/api/auth/logout', { method: 'POST' }).catch(() => {});
+  setAdminToken(null);
+  await adminRequest('/api/auth/logout', {
+    method: 'POST',
+    body: JSON.stringify({ portal: 'admin' }),
+  }).catch(() => {});
 }
 
 export async function fetchAdminOverviewApi(range = 'all', from = '', to = '') {

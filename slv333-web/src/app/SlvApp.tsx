@@ -400,6 +400,11 @@ export const SlvApp: React.FC = () => {
         fetchTransactionsApi().catch(() => null),
       ]);
 
+      if ((u as { role?: string }).role === 'admin') {
+        setAuthToken(null);
+        setIsAuthenticated(false);
+        return false;
+      }
       setIsAuthenticated(true);
       if (u.fullName) setUserName(u.fullName);
       if (u.phone) setUserPhone(u.phone);
