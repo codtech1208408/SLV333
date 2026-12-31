@@ -107,19 +107,10 @@ router.post('/register', async (req, res, next) => {
     const cleanPhone = String(phone || '').trim();
 
     if (!fullName || !cleanPhone || !cleanEmail || !password) {
-      return res.status(400).json({ error: 'Full name, mobile, email, and password are required.' });
+      return res.status(400).json({ error: 'Username, mobile, email, and password are required.' });
     }
     if (!ageVerified) {
       return res.status(400).json({ error: 'Age verification (18+) is required.' });
-    }
-
-    const otpRecord = await EmailOtp.findOne({
-      email: cleanEmail,
-      purpose: 'register',
-      verified: true,
-    });
-    if (!otpRecord || otpRecord.expiresAt.getTime() < Date.now()) {
-      return res.status(400).json({ error: 'Please verify your email OTP before setting a password.' });
     }
 
     const existing = await User.findOne({
@@ -164,8 +155,6 @@ router.post('/register', async (req, res, next) => {
         status: 'Credited',
       });
     }
-
-    await EmailOtp.deleteOne({ _id: otpRecord._id });
 
     const token = signToken(user);
     return res.status(201).json({

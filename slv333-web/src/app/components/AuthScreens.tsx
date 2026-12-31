@@ -15,8 +15,6 @@ import {
   loginApi,
   registerApi,
   resetPasswordApi,
-  sendRegisterOtpApi,
-  verifyRegisterOtpApi,
   verifyResetOtpApi,
 } from '../services/api';
 
@@ -121,12 +119,9 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ onSuccess }) => {
   const [showResetPass, setShowResetPass] = useState(false);
   const [showResetConfirmPass, setShowResetConfirmPass] = useState(false);
 
-  // Registration state (Email OTP gated)
+  // Registration state
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
-  const [regOtpSent, setRegOtpSent] = useState(false);
-  const [regOtp, setRegOtp] = useState('');
-  const [regEmailVerified, setRegEmailVerified] = useState(false);
   const [confirmPassword, setConfirmPassword] = useState('');
   const [referral, setReferral] = useState(initialRefCode);
   const [acceptTerms, setAcceptTerms] = useState(true);
@@ -175,60 +170,20 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ onSuccess }) => {
     }
   };
 
-  const handleSendRegisterOtp = async () => {
-    setError('');
-    setInfo('');
-    if (!email.trim() || !email.includes('@')) {
-      setError('Please enter a valid email address first.');
-      return;
-    }
-    setBusy(true);
-    try {
-      const res = await sendRegisterOtpApi(email.trim(), fullName.trim());
-      setRegOtpSent(true);
-      setInfo(res.message);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to send verification OTP.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleVerifyRegisterOtp = async () => {
-    setError('');
-    setInfo('');
-    if (regOtp.trim().length < 6) {
-      setError('Enter the 6-digit OTP sent to your email.');
-      return;
-    }
-    setBusy(true);
-    try {
-      const res = await verifyRegisterOtpApi(email.trim(), regOtp.trim());
-      if (res.verified) {
-        setRegEmailVerified(true);
-        setInfo('Email verified! Now set your password below.');
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Invalid OTP.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setInfo('');
     if (fullName.trim().length < 2) {
-      setError('Please enter your full name.');
+      setError('Please enter a username (min 2 characters).');
       return;
     }
     if (!/^\d{10}$/.test(phone.trim())) {
       setError('Please enter a valid 10-digit mobile number.');
       return;
     }
-    if (!regEmailVerified) {
-      setError('Please verify your email OTP before setting a password.');
+    if (!email.trim() || !email.includes('@')) {
+      setError('Please enter a valid email address.');
       return;
     }
     if (password.length < 6) {
@@ -260,9 +215,6 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ onSuccess }) => {
       setFullName('');
       setPhone('');
       setEmail('');
-      setRegOtp('');
-      setRegOtpSent(false);
-      setRegEmailVerified(false);
       setReferral('');
       setMode('login-password');
       setInfo('Account registered successfully! Please sign in with your credentials.');
@@ -362,7 +314,7 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ onSuccess }) => {
           </h1>
           <p style={{ fontSize: '12px', color: '#fde8c8', textAlign: 'center' }}>
             {mode === 'register'
-              ? 'Verify your email to set a password & register'
+              ? 'Create your account to start playing'
               : mode === 'forgot'
                 ? 'Verify email OTP to set a new password'
                 : 'Sign in with your Email & Password'}
@@ -503,7 +455,7 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ onSuccess }) => {
                 <input
                   className="app-input"
                   style={{ paddingLeft: '36px' }}
-                  placeholder="Full Name *"
+                  placeholder="Username *"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                 />
@@ -522,73 +474,57 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ onSuccess }) => {
                 />
               </div>
 
-              {/* Email + OTP Verification Gate */}
-              <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-                <div style={{ position: 'relative', flex: 1 }}>
-                  <Mail size={15} style={{ position: 'absolute', left: '12px', top: '13px', color: '#8f6b4e' }} />
-                  <input
-                    className="app-input"
-                    style={{ paddingLeft: '36px' }}
-                    type="email"
-                    placeholder="Email Address *"
-                    value={email}
-                    disabled={regEmailVerified}
-                    onChange={(e) => {
-                      setEmail(e.target.value);
-                      setRegOtpSent(false);
-                    }}
-                  />
-                </div>
-                {!regEmailVerified && (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={handleSendRegisterOtp}
-                    style={{
-                      padding: '11px 12px',
-                      borderRadius: '12px',
-                      background: '#750b0b',
-                      color: '#ffd046',
-                      fontSize: '11.5px',
-                      fontWeight: 800,
-                      whiteSpace: 'nowrap',
-                      flexShrink: 0,
-                    }}
-                  >
-                    {regOtpSent ? 'Resend' : 'Send OTP'}
-                  </button>
-                )}
+              <div style={{ position: 'relative' }}>
+                <Mail size={15} style={{ position: 'absolute', left: '12px', top: '13px', color: '#8f6b4e' }} />
+                <input
+                  className="app-input"
+                  style={{ paddingLeft: '36px' }}
+                  type="email"
+                  placeholder="Email Address *"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
               </div>
 
-              {regOtpSent && !regEmailVerified && (
-                <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-                  <input
-                    className="app-input"
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={6}
-                    placeholder="Enter 6-digit Email OTP"
-                    value={regOtp}
-                    onChange={(e) => setRegOtp(e.target.value.replace(/\D/g, ''))}
-                  />
-                  <button
-                    type="button"
-                    disabled={busy}
-                    className="gold-gradient"
-                    onClick={handleVerifyRegisterOtp}
-                    style={{
-                      padding: '11px 14px',
-                      borderRadius: '12px',
-                      fontSize: '12px',
-                      fontWeight: 800,
-                      whiteSpace: 'nowrap',
-                      flexShrink: 0,
-                    }}
-                  >
-                    Verify
-                  </button>
-                </div>
-              )}
+              <div style={{ position: 'relative' }}>
+                <Lock size={15} style={{ position: 'absolute', left: '12px', top: '13px', color: '#8f6b4e' }} />
+                <input
+                  className="app-input"
+                  style={{ paddingLeft: '36px', paddingRight: '40px' }}
+                  type={showPass ? 'text' : 'password'}
+                  placeholder="Password * (min 6 chars)"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPass((p) => !p)}
+                  aria-label="Toggle password visibility"
+                  style={{ position: 'absolute', right: '12px', top: '12px', color: '#8f6b4e' }}
+                >
+                  {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+
+              <div style={{ position: 'relative' }}>
+                <Lock size={15} style={{ position: 'absolute', left: '12px', top: '13px', color: '#8f6b4e' }} />
+                <input
+                  className="app-input"
+                  style={{ paddingLeft: '36px', paddingRight: '40px' }}
+                  type={showConfirmPass ? 'text' : 'password'}
+                  placeholder="Confirm Password *"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPass((p) => !p)}
+                  aria-label="Toggle confirm password visibility"
+                  style={{ position: 'absolute', right: '12px', top: '12px', color: '#8f6b4e' }}
+                >
+                  {showConfirmPass ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
 
               <div style={{ position: 'relative' }}>
                 <Gift size={15} style={{ position: 'absolute', left: '12px', top: '13px', color: '#8f6b4e' }} />
@@ -601,95 +537,39 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ onSuccess }) => {
                 />
               </div>
 
-              {regEmailVerified && (
-                <>
-                  <div
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      fontSize: '12px',
-                      fontWeight: 700,
-                      color: '#15803d',
-                    }}
-                  >
-                    <CheckCircle2 size={14} /> Email Verified — Set your password
-                  </div>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px' }}>
+                <input
+                  type="checkbox"
+                  checked={acceptTerms}
+                  onChange={(e) => setAcceptTerms(e.target.checked)}
+                />
+                <span>I accept the Terms &amp; Conditions and Privacy Policy</span>
+              </label>
 
-                  <div style={{ position: 'relative' }}>
-                    <Lock size={15} style={{ position: 'absolute', left: '12px', top: '13px', color: '#8f6b4e' }} />
-                    <input
-                      className="app-input"
-                      style={{ paddingLeft: '36px', paddingRight: '40px' }}
-                      type={showPass ? 'text' : 'password'}
-                      placeholder="Password * (min 6 chars)"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPass((p) => !p)}
-                      aria-label="Toggle password visibility"
-                      style={{ position: 'absolute', right: '12px', top: '12px', color: '#8f6b4e' }}
-                    >
-                      {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
-                    </button>
-                  </div>
-                  <div style={{ position: 'relative' }}>
-                    <Lock size={15} style={{ position: 'absolute', left: '12px', top: '13px', color: '#8f6b4e' }} />
-                    <input
-                      className="app-input"
-                      style={{ paddingLeft: '36px', paddingRight: '40px' }}
-                      type={showConfirmPass ? 'text' : 'password'}
-                      placeholder="Confirm Password *"
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowConfirmPass((p) => !p)}
-                      aria-label="Toggle confirm password visibility"
-                      style={{ position: 'absolute', right: '12px', top: '12px', color: '#8f6b4e' }}
-                    >
-                      {showConfirmPass ? <EyeOff size={16} /> : <Eye size={16} />}
-                    </button>
-                  </div>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px' }}>
+                <input
+                  type="checkbox"
+                  checked={ageVerified}
+                  onChange={(e) => setAgeVerified(e.target.checked)}
+                />
+                <span>I confirm I am 18 years or older</span>
+              </label>
 
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px' }}>
-                    <input
-                      type="checkbox"
-                      checked={acceptTerms}
-                      onChange={(e) => setAcceptTerms(e.target.checked)}
-                    />
-                    <span>I accept the Terms &amp; Conditions and Privacy Policy</span>
-                  </label>
-
-                  <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px' }}>
-                    <input
-                      type="checkbox"
-                      checked={ageVerified}
-                      onChange={(e) => setAgeVerified(e.target.checked)}
-                    />
-                    <span>I confirm I am 18 years or older</span>
-                  </label>
-
-                  <button
-                    type="submit"
-                    disabled={busy}
-                    className="gold-gradient"
-                    style={{
-                      width: '100%',
-                      padding: '12px',
-                      borderRadius: '9999px',
-                      fontWeight: 800,
-                      fontSize: '14px',
-                      marginTop: '4px',
-                    }}
-                  >
-                    {busy ? 'Creating Account...' : 'Register Account'}
-                  </button>
-                </>
-              )}
+              <button
+                type="submit"
+                disabled={busy}
+                className="gold-gradient"
+                style={{
+                  width: '100%',
+                  padding: '12px',
+                  borderRadius: '9999px',
+                  fontWeight: 800,
+                  fontSize: '14px',
+                  marginTop: '4px',
+                }}
+              >
+                {busy ? 'Creating Account...' : 'Register Account'}
+              </button>
 
               <button
                 type="button"
