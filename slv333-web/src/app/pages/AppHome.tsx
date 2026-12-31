@@ -346,24 +346,26 @@ export const AppHome: React.FC<AppHomeProps> = ({
                   </div>
 
                   {isClosedForToday ? (
-                    <button
-                      type="button"
-                      disabled
-                      style={{
-                        padding: '4px 9px',
-                        fontSize: '10px',
-                        fontWeight: 800,
-                        flexShrink: 0,
-                        whiteSpace: 'nowrap',
-                        borderRadius: '9999px',
-                        background: '#fee2e2',
-                        color: '#991b1b',
-                        border: '1px solid #fca5a5',
-                        cursor: 'not-allowed',
-                      }}
-                    >
-                      Closed for Today
-                    </button>
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px', flexShrink: 0 }}>
+                      <button
+                        type="button"
+                        disabled
+                        className="app-play-btn"
+                        style={{
+                          padding: '4px 9px',
+                          fontSize: '10.5px',
+                          whiteSpace: 'nowrap',
+                          opacity: 0.45,
+                          cursor: 'not-allowed',
+                          filter: 'grayscale(40%)',
+                        }}
+                      >
+                        <Play size={10} fill="#fff" /> {t.playNow}
+                      </button>
+                      <span style={{ fontSize: '9px', fontWeight: 800, color: '#b91c1c', whiteSpace: 'nowrap' }}>
+                        Closed for Today
+                      </span>
+                    </div>
                   ) : (
                     <button
                       type="button"
