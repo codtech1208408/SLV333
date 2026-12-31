@@ -1,7 +1,6 @@
 const express = require('express');
 const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
-const Razorpay = require('razorpay');
 const User = require('../models/User');
 const Transaction = require('../models/Transaction');
 const AppSetting = require('../models/AppSetting');
@@ -11,16 +10,10 @@ const { extractToken, getJwtSecret } = require('../middleware/auth');
 
 const router = express.Router();
 
-function getRazorpayClient() {
-  const keyId = process.env.RAZORPAY_KEY_ID;
-  const keySecret = process.env.RAZORPAY_KEY_SECRET;
-  if (!keyId || !keySecret) {
-    throw new Error('RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET must be configured in .env.');
-  }
+function getImbConfig() {
   return {
-    keyId,
-    keySecret,
-    client: new Razorpay({ key_id: keyId, key_secret: keySecret }),
+    token: process.env.IMB_API_TOKEN || '532d7e44e6adc15ebb82e92ff8051b8e',
+    baseUrl: (process.env.IMB_API_BASE_URL || 'https://api.imbpay.in').replace(/\/+$/, ''),
   };
 }
 
@@ -35,13 +28,88 @@ function getOptionalUserId(req) {
   }
 }
 
-router.post('/create-order', async (req, res, next) => {
-  try {
-    const settings = await AppSetting.findOne({ key: 'global' }).lean();
-    if (settings && settings.razorpayEnabled === false) {
-      return res.status(400).json({
-        error: 'Razorpay online payment is currently disabled by Admin. Please use Manual Payment.',
+function normalizeTenDigitPhone(phone) {
+  const digits = String(phone || '').replace(/\D/g, '');
+  if (digits.length >= 10) return digits.slice(-10);
+  return '9999999999';
+}
+
+async function syncImbOrderStatus(orderId) {
+  const cleanOrderId = String(orderId || '').trim();
+  if (!cleanOrderId) {
+    throw new Error('orderId is required.');
+  }
+
+  const tx = await Transaction.findOne({ referenceNo: cleanOrderId });
+  if (!tx) {
+    throw new Error('Order not found.');
+  }
+  if (tx.status === 'Success') {
+    return { status: 'SUCCESS', amount: tx.amount, orderId: cleanOrderId, utr: '' };
+  }
+
+  const { token, baseUrl } = getImbConfig();
+  const body = new URLSearchParams({
+    user_token: token,
+    order_id: cleanOrderId,
+  });
+
+  const resp = await fetch(`${baseUrl}/api/check-order-status`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: body.toString(),
+  });
+  const data = await resp.json().catch(() => ({}));
+
+  const rawStatus = String(
+    data?.result?.txnStatus || data?.result?.status || data?.status || ''
+  ).toUpperCase();
+  const utr = String(data?.result?.utr || '');
+
+  if (rawStatus === 'COMPLETED' || rawStatus === 'SUCCESS') {
+    const updatedTx = await Transaction.findOneAndUpdate(
+      { _id: tx._id, status: { $ne: 'Success' } },
+      {
+        $set: {
+          status: 'Success',
+          subtitle: utr ? `IMB PG • UTR: ${utr}` : `IMB PG • Order: ${cleanOrderId}`,
+        },
+      },
+      { new: true }
+    );
+
+    if (updatedTx) {
+      await User.findByIdAndUpdate(updatedTx.userId, {
+        $inc: { walletBalance: updatedTx.amount },
       });
+      await grantDepositBonusIfEligible(updatedTx.userId, updatedTx.amount);
+      await grantReferralRewardIfEligible(updatedTx.userId);
+    }
+
+    return { status: 'SUCCESS', amount: tx.amount, orderId: cleanOrderId, utr };
+  }
+
+  if (rawStatus === 'FAILED' || rawStatus === 'ERROR' || rawStatus === 'CANCELLED') {
+    await Transaction.findOneAndUpdate(
+      { _id: tx._id, status: 'Pending' },
+      {
+        $set: {
+          status: 'Failed',
+          subtitle: `IMB PG • Payment ${rawStatus}`,
+        },
+      }
+    );
+    return { status: 'FAILED', amount: tx.amount, orderId: cleanOrderId, utr };
+  }
+
+  return { status: 'PENDING', amount: tx.amount, orderId: cleanOrderId, utr };
+}
+
+router.post('/imb/create-order', async (req, res, next) => {
+  try {
+    const userId = getOptionalUserId(req);
+    if (!userId) {
+      return res.status(401).json({ error: 'Please sign in to make a payment.' });
     }
 
     const amountInr = Number(req.body.amount);
@@ -49,74 +117,92 @@ router.post('/create-order', async (req, res, next) => {
       return res.status(400).json({ error: 'Valid amount (minimum ₹1) is required.' });
     }
 
-    const { keyId, client } = getRazorpayClient();
-    const order = await client.orders.create({
-      amount: Math.round(amountInr * 100),
-      currency: 'INR',
-      receipt: `slv_${Date.now()}`,
-      notes: { app: 'SLV333', mode: keyId.startsWith('rzp_test_') ? 'test' : 'live' },
+    const settings = await AppSetting.findOne({ key: 'global' }).lean();
+    if (settings && settings.razorpayEnabled === false) {
+      return res.status(400).json({
+        error: 'Online payment gateway is currently disabled by Admin. Please use Manual Payment.',
+      });
+    }
+
+    const user = await User.findById(userId).select('phone fullName').lean();
+    if (!user) {
+      return res.status(404).json({ error: 'User not found.' });
+    }
+
+    const orderId = `SLV${Date.now()}${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
+    const origin = String(req.body.origin || 'https://slv333.in').replace(/\/+$/, '');
+    const redirectUrl = `${origin}/app?imb_order=${encodeURIComponent(orderId)}`;
+
+    await Transaction.create({
+      referenceNo: orderId,
+      userId,
+      category: 'Deposits',
+      title: 'Deposit (IMB PG)',
+      subtitle: `IMB Order: ${orderId}`,
+      amount: amountInr,
+      isCredit: true,
+      status: 'Pending',
     });
+
+    const { token, baseUrl } = getImbConfig();
+    const formBody = new URLSearchParams({
+      customer_mobile: normalizeTenDigitPhone(user.phone),
+      user_token: token,
+      amount: String(amountInr),
+      order_id: orderId,
+      redirect_url: redirectUrl,
+      remark1: 'SLV333',
+      remark2: String(userId),
+    });
+
+    const resp = await fetch(`${baseUrl}/api/create-order`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: formBody.toString(),
+    });
+    const data = await resp.json().catch(() => ({}));
+
+    const paymentUrl = data?.result?.payment_url || data?.payment_url || '';
+    if (!data?.status || !paymentUrl) {
+      await Transaction.findOneAndUpdate(
+        { referenceNo: orderId, status: 'Pending' },
+        { $set: { status: 'Failed', subtitle: data?.message || 'IMB order creation failed' } }
+      );
+      return res.status(400).json({
+        error: data?.message || 'Unable to initiate IMB payment order.',
+      });
+    }
 
     return res.json({
       ok: true,
-      keyId,
-      order,
+      orderId,
+      paymentUrl,
     });
   } catch (err) {
     return next(err);
   }
 });
 
-router.post('/verify', async (req, res, next) => {
+router.post('/imb/check-status', async (req, res, next) => {
   try {
-    const {
-      razorpay_order_id,
-      razorpay_payment_id,
-      razorpay_signature,
-      amount,
-    } = req.body;
-
-    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
-      return res.status(400).json({ error: 'Missing Razorpay payment verification fields.' });
-    }
-
-    const { keySecret } = getRazorpayClient();
-    const expectedSignature = crypto
-      .createHmac('sha256', keySecret)
-      .update(`${razorpay_order_id}|${razorpay_payment_id}`)
-      .digest('hex');
-
-    if (expectedSignature !== razorpay_signature) {
-      return res.status(400).json({ error: 'Invalid payment signature.' });
-    }
-
-    const amountInr = Number(amount) || 0;
-    const userId = getOptionalUserId(req);
-    if (userId && amountInr > 0) {
-      await User.findByIdAndUpdate(userId, { $inc: { walletBalance: amountInr } });
-      await Transaction.create({
-        referenceNo: razorpay_payment_id,
-        userId,
-        category: 'Deposits',
-        title: 'Deposit (Razorpay)',
-        subtitle: `Razorpay • Ref: ${razorpay_payment_id}`,
-        amount: amountInr,
-        isCredit: true,
-        status: 'Success',
-      });
-      await grantDepositBonusIfEligible(userId, amountInr);
-      await grantReferralRewardIfEligible(userId);
-    }
-
-    return res.json({
-      ok: true,
-      verified: true,
-      paymentId: razorpay_payment_id,
-      orderId: razorpay_order_id,
-      amount: amountInr,
-    });
+    const orderId = req.body.orderId || req.body.order_id;
+    const result = await syncImbOrderStatus(orderId);
+    return res.json({ ok: true, ...result });
   } catch (err) {
     return next(err);
+  }
+});
+
+router.post('/imb/webhook', async (req, res) => {
+  try {
+    const orderId = req.body?.order_id || req.body?.orderId || req.query?.order_id;
+    if (orderId) {
+      await syncImbOrderStatus(orderId);
+    }
+    return res.status(200).json({ ok: true });
+  } catch (err) {
+    console.error('[IMB Webhook Error]', err.message);
+    return res.status(200).json({ ok: true });
   }
 });
 

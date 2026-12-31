@@ -11,11 +11,7 @@ import {
 } from 'lucide-react';
 import type { AppRoute } from '../types';
 import { GoldCoinArt } from '../components/GoldCoinArt';
-import {
-  createRazorpayOrderApi,
-  loadRazorpayScript,
-  verifyRazorpayPaymentApi,
-} from '../services/api';
+import { createImbOrderApi } from '../services/api';
 
 interface AppCartPageProps {
   cartCoins: number[];
@@ -52,72 +48,18 @@ export const AppCartPage: React.FC<AppCartPageProps> = ({
 
   const totalCoins = cartCoins.reduce((a, b) => a + b, 0);
 
-  const handleRazorpayCartPay = async () => {
+  const handleImbCartPay = async () => {
     if (totalCoins < 1) {
       onToast('Your cart is empty.');
       return;
     }
     setPaying(true);
     try {
-      const loaded = await loadRazorpayScript();
-      if (!loaded) {
-        onToast('Unable to load Razorpay Checkout.');
-        return;
-      }
-      const { keyId, order } = await createRazorpayOrderApi(totalCoins);
-
-      const RazorpayCtor = (
-        window as unknown as {
-          Razorpay: new (opts: Record<string, unknown>) => {
-            open: () => void;
-            on: (event: string, cb: (resp: { error?: { description?: string } }) => void) => void;
-          };
-        }
-      ).Razorpay;
-
-      const rzp = new RazorpayCtor({
-        key: keyId,
-        amount: order.amount,
-        currency: order.currency,
-        name: 'SLV333',
-        description: `Buy ${totalCoins} SLV333 Gold Coins`,
-        order_id: order.id,
-        theme: { color: '#750b0b' },
-        modal: {
-          ondismiss: () => {
-            onToast('Payment cancelled.');
-          },
-        },
-        handler: async (response: {
-          razorpay_order_id: string;
-          razorpay_payment_id: string;
-          razorpay_signature: string;
-        }) => {
-          try {
-            const verified = await verifyRazorpayPaymentApi({
-              ...response,
-              amount: totalCoins,
-            });
-            if (verified.verified) {
-              if (onAddFunds) onAddFunds(totalCoins, true);
-              onClearCart();
-              onToast(`Purchased ${totalCoins} Gold Coins! Added to Wallet.`);
-              onNavigate('funds');
-            }
-          } catch (err) {
-            onToast(err instanceof Error ? err.message : 'Payment verification failed.');
-          }
-        },
-      });
-      rzp.on('payment.failed', (resp) => {
-        const reason = resp.error?.description || 'Transaction declined.';
-        if (onFailedDeposit) onFailedDeposit(totalCoins, reason);
-        onToast(`Payment failed: ${reason}`);
-      });
-      rzp.open();
+      const { paymentUrl } = await createImbOrderApi(totalCoins);
+      onClearCart();
+      window.location.href = paymentUrl;
     } catch (err) {
-      onToast(err instanceof Error ? err.message : 'Razorpay order failed.');
-    } finally {
+      onToast(err instanceof Error ? err.message : 'Unable to start IMB payment.');
       setPaying(false);
     }
   };
@@ -377,7 +319,7 @@ export const AppCartPage: React.FC<AppCartPageProps> = ({
               <button
                 type="button"
                 disabled={paying}
-                onClick={handleRazorpayCartPay}
+                onClick={handleImbCartPay}
                 className="gold-gradient"
                 style={{
                   width: '100%',
@@ -396,8 +338,8 @@ export const AppCartPage: React.FC<AppCartPageProps> = ({
               >
                 <ShieldCheck size={18} />
                 {paying
-                  ? 'Opening Razorpay...'
-                  : `Pay ₹${totalCoins.toLocaleString('en-IN')} (Razorpay)`}
+                  ? 'Redirecting to IMB PG...'
+                  : `Pay ₹${totalCoins.toLocaleString('en-IN')} via IMB PG`}
               </button>
               <div
                 style={{

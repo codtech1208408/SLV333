@@ -368,40 +368,30 @@ export async function resetPasswordApi(payload: {
   });
 }
 
-export function loadRazorpayScript(): Promise<boolean> {
-  return new Promise((resolve) => {
-    if (typeof window === 'undefined') return resolve(false);
-    if ((window as unknown as { Razorpay?: unknown }).Razorpay) {
-      return resolve(true);
-    }
-    const script = document.createElement('script');
-    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-    script.async = true;
-    script.onload = () => resolve(true);
-    script.onerror = () => resolve(false);
-    document.body.appendChild(script);
-  });
-}
-
-export async function createRazorpayOrderApi(amount: number): Promise<{
+export async function createImbOrderApi(amount: number): Promise<{
   ok: boolean;
-  keyId: string;
-  order: { id: string; amount: number; currency: string };
+  orderId: string;
+  paymentUrl: string;
 }> {
-  return apiRequest('/api/payments/create-order', {
+  const origin =
+    typeof window !== 'undefined' && window.location.origin
+      ? window.location.origin
+      : 'https://slv333.in';
+  return apiRequest('/api/payments/imb/create-order', {
     method: 'POST',
-    body: JSON.stringify({ amount }),
+    body: JSON.stringify({ amount, origin }),
   });
 }
 
-export async function verifyRazorpayPaymentApi(payload: {
-  razorpay_order_id: string;
-  razorpay_payment_id: string;
-  razorpay_signature: string;
+export async function checkImbOrderStatusApi(orderId: string): Promise<{
+  ok: boolean;
+  status: 'SUCCESS' | 'FAILED' | 'PENDING';
   amount: number;
-}): Promise<{ ok: boolean; verified: boolean; paymentId: string; amount: number }> {
-  return apiRequest('/api/payments/verify', {
+  orderId: string;
+  utr?: string;
+}> {
+  return apiRequest('/api/payments/imb/check-status', {
     method: 'POST',
-    body: JSON.stringify(payload),
+    body: JSON.stringify({ orderId }),
   });
 }

@@ -27,11 +27,9 @@ import {
 import { GoldCoinArt } from '../components/GoldCoinArt';
 import type { AppRoute, TransactionItem } from '../types';
 import {
-  createRazorpayOrderApi,
+  createImbOrderApi,
   fetchAppSettingsApi,
-  loadRazorpayScript,
   submitManualDepositApi,
-  verifyRazorpayPaymentApi,
   type CoinPackItem,
   type WithdrawRequestPayload,
 } from '../services/api';
@@ -152,9 +150,9 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
   const [qrImage, setQrImage] = useState('');
   const [qrFileName, setQrFileName] = useState('');
 
-  const handleRazorpayPay = async (overrideAmount?: number) => {
+  const handleImbPay = async (overrideAmount?: number) => {
     if (!razorpayEnabled) {
-      onToast('Razorpay is currently disabled by Admin. Please use Manual UPI/QR Payment.');
+      onToast('IMB PG is currently disabled by Admin. Please use Manual UPI/QR Payment.');
       return;
     }
     const num = Number(overrideAmount ?? amount);
@@ -164,65 +162,10 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
     }
     setPaying(true);
     try {
-      const loaded = await loadRazorpayScript();
-      if (!loaded) {
-        onToast('Unable to load Razorpay Checkout.');
-        return;
-      }
-      const { keyId, order } = await createRazorpayOrderApi(num);
-
-      const RazorpayCtor = (
-        window as unknown as {
-          Razorpay: new (opts: Record<string, unknown>) => {
-            open: () => void;
-            on: (event: string, cb: (resp: { error?: { description?: string } }) => void) => void;
-          };
-        }
-      ).Razorpay;
-
-      const rzp = new RazorpayCtor({
-        key: keyId,
-        amount: order.amount,
-        currency: order.currency,
-        name: 'SLV333',
-        description: `Buy ${num} SLV333 Gold Coins`,
-        order_id: order.id,
-        theme: { color: '#750b0b' },
-        modal: {
-          ondismiss: () => {
-            onToast('Payment cancelled.');
-          },
-        },
-        handler: async (response: {
-          razorpay_order_id: string;
-          razorpay_payment_id: string;
-          razorpay_signature: string;
-        }) => {
-          try {
-            const verified = await verifyRazorpayPaymentApi({
-              ...response,
-              amount: num,
-            });
-            if (verified.verified) {
-              if (onAddFunds) onAddFunds(num, true);
-              clearCart();
-              setSubView('overview');
-              onToast(`Purchased ${num} Gold Coins! Added to Wallet.`);
-            }
-          } catch (err) {
-            onToast(err instanceof Error ? err.message : 'Payment verification failed.');
-          }
-        },
-      });
-      rzp.on('payment.failed', (resp) => {
-        const reason = resp.error?.description || 'Transaction declined.';
-        if (onFailedDeposit) onFailedDeposit(num, reason);
-        onToast(`Payment failed: ${reason}`);
-      });
-      rzp.open();
+      const { paymentUrl } = await createImbOrderApi(num);
+      window.location.href = paymentUrl;
     } catch (err) {
-      onToast(err instanceof Error ? err.message : 'Razorpay order failed.');
-    } finally {
+      onToast(err instanceof Error ? err.message : 'Unable to start IMB payment.');
       setPaying(false);
     }
   };
@@ -520,7 +463,7 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
                   <button
                     type="button"
                     disabled={paying}
-                    onClick={() => handleRazorpayPay(pack.price)}
+                    onClick={() => handleImbPay(pack.price)}
                     style={{
                       flex: 1,
                       padding: '6px 8px',
@@ -601,7 +544,7 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
                         border: '1px solid #e6c690',
                       }}
                     >
-                      Online (Razorpay)
+                      Online (IMB PG)
                     </button>
                   )}
                   <button
@@ -754,7 +697,7 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
                   type="button"
                   disabled={paying}
                   className="gold-gradient"
-                  onClick={() => handleRazorpayPay()}
+                  onClick={() => handleImbPay()}
                   style={{
                     width: '100%',
                     padding: '12px',
@@ -763,7 +706,7 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
                     opacity: paying ? 0.7 : 1,
                   }}
                 >
-                  {paying ? 'Opening Razorpay...' : `Pay ₹${amount || 0} via Razorpay`}
+                  {paying ? 'Redirecting to IMB PG...' : `Pay ₹${amount || 0} via IMB PG`}
                 </button>
               )}
             </>

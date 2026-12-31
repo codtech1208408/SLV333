@@ -11,6 +11,7 @@ import type {
 import { ALL_MARKETS } from './data/mockData';
 import { CategoryPlayView } from './components/CategoryPlayView';
 import {
+  checkImbOrderStatusApi,
   depositWalletApi,
   fetchAppSettingsApi,
   fetchLiveMarketsApi,
@@ -477,6 +478,28 @@ export const SlvApp: React.FC = () => {
         }
       })
       .catch(() => {});
+
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const imbOrder = params.get('imb_order');
+      if (imbOrder) {
+        params.delete('imb_order');
+        const nextUrl = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ''}`;
+        window.history.replaceState({}, '', nextUrl);
+        checkImbOrderStatusApi(imbOrder)
+          .then((res) => {
+            syncUserAccountFromServer();
+            if (res.status === 'SUCCESS') {
+              setToast(`Payment successful! ₹${res.amount} added to wallet.`);
+            } else if (res.status === 'FAILED') {
+              setToast('Payment failed or cancelled.');
+            } else {
+              setToast('Payment is pending verification. Check Passbook shortly.');
+            }
+          })
+          .catch(() => {});
+      }
+    }
   }, [stage]);
 
   useEffect(() => {

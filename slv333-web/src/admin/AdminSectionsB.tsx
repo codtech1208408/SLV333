@@ -1293,8 +1293,8 @@ export const SettingsSection: React.FC<SectionProps> = ({ onToast }) => {
             />
           </div>
           <div>
-            <label style={{ fontSize: '11.5px', fontWeight: 700 }}>Razorpay Key ID (Configured)</label>
-            <input type="text" readOnly value={razorpayKeyId} className="slv-admin-input" style={{ width: '100%', opacity: 0.8 }} />
+            <label style={{ fontSize: '11.5px', fontWeight: 700 }}>Payment Gateway</label>
+            <input type="text" readOnly value="IMB PG (https://api.imbpay.in/)" className="slv-admin-input" style={{ width: '100%', opacity: 0.8 }} />
           </div>
           <div>
             <label style={{ fontSize: '11.5px', fontWeight: 700 }}>Matka API Provider</label>
@@ -1348,7 +1348,7 @@ export const SettingsSection: React.FC<SectionProps> = ({ onToast }) => {
           <div>
             <h3 style={{ fontSize: '15.5px', fontWeight: 800, color: '#540909' }}>Payment Gateway &amp; Manual Payment Mode</h3>
             <p style={{ fontSize: '12px', color: '#7b604d' }}>
-              Toggle Razorpay online payments and configure Manual UPI / QR deposit mode.
+              Toggle IMB PG online payments and configure Manual UPI / QR deposit mode.
             </p>
           </div>
           <button type="submit" className="slv-admin-btn-gold">
@@ -1363,7 +1363,7 @@ export const SettingsSection: React.FC<SectionProps> = ({ onToast }) => {
               checked={settings.razorpayEnabled !== false}
               onChange={(e) => setSettings({ ...settings, razorpayEnabled: e.target.checked })}
             />
-            Razorpay Gateway Enabled (ON / OFF)
+            IMB PG Gateway Enabled (ON / OFF)
           </label>
           <label style={{ display: 'flex', alignItems: 'center', gap: '8px', background: '#fff9ec', border: '1px solid #ebd3aa', borderRadius: '10px', padding: '10px', fontWeight: 700, fontSize: '13px', cursor: 'pointer' }}>
             <input
