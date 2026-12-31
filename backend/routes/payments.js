@@ -65,7 +65,6 @@ async function syncImbOrderStatus(orderId) {
   const rawStatus = String(
     data?.result?.txnStatus || data?.result?.status || data?.status || ''
   ).toUpperCase();
-  const resultInfo = String(data?.result?.resultInfo || data?.message || '');
   const utr = String(data?.result?.utr || '').trim();
   const paidAmount = Number(data?.result?.amount || tx.amount);
 
@@ -97,18 +96,13 @@ async function syncImbOrderStatus(orderId) {
     return { status: 'SUCCESS', amount: tx.amount, coins: coinsToCredit, orderId: cleanOrderId, utr };
   }
 
-  if (
-    rawStatus === 'FAILED' ||
-    rawStatus === 'ERROR' ||
-    rawStatus === 'CANCELLED' ||
-    /failed/i.test(resultInfo)
-  ) {
+  if (rawStatus === 'FAILED' || rawStatus === 'ERROR' || rawStatus === 'CANCELLED') {
     await Transaction.findOneAndUpdate(
       { _id: tx._id, status: 'Pending' },
       {
         $set: {
           status: 'Failed',
-          subtitle: `IMB PG • ${resultInfo || 'Payment Failed'}`,
+          subtitle: `IMB PG • Payment ${rawStatus}`,
         },
       }
     );
