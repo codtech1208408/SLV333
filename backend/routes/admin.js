@@ -813,6 +813,7 @@ router.patch('/settings', async (req, res, next) => {
     const allowedFields = [
       'platformName',
       'minWithdrawal',
+      'minDeposit',
       'signupBonusAmount',
       'referralBonusAmount',
       'depositBonusPercent',

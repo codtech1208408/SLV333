@@ -127,6 +127,10 @@ router.post('/imb/create-order', async (req, res, next) => {
         error: 'Online payment gateway is currently disabled by Admin. Please use Manual Payment.',
       });
     }
+    const minDep = Math.max(1, Number(settings?.minDeposit) || 100);
+    if (amountInr < minDep) {
+      return res.status(400).json({ error: `Minimum deposit amount is ₹${minDep}.` });
+    }
 
     const user = await User.findById(userId).select('phone fullName').lean();
     if (!user) {

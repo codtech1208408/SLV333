@@ -58,6 +58,7 @@ router.get('/settings', async (req, res, next) => {
           }
         : {
             minWithdrawal: 500,
+            minDeposit: 100,
             signupBonusAmount: 0,
             referralBonusAmount: 0,
             withdrawalStart: '11:00',
@@ -215,6 +216,10 @@ router.post('/wallet/manual-deposit', protect, async (req, res, next) => {
     const settings = await AppSetting.findOne({ key: 'global' }).lean();
     if (!settings?.manualPaymentEnabled) {
       return res.status(400).json({ error: 'Manual payment mode is currently disabled.' });
+    }
+    const minDep = Math.max(1, Number(settings?.minDeposit) || 100);
+    if (amount < minDep) {
+      return res.status(400).json({ error: `Minimum deposit amount is ₹${minDep}.` });
     }
 
     const ref = `MAN${crypto.randomBytes(4).toString('hex').toUpperCase()}`;

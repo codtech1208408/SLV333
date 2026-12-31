@@ -91,6 +91,7 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
   // Live settings & Buy Gold Coins packs from Admin
   const [coinPacks, setCoinPacks] = useState<CoinPackItem[]>(GOLD_COIN_PACKS);
   const [minWithdrawal, setMinWithdrawal] = useState(500);
+  const [minDeposit, setMinDeposit] = useState(100);
   const [withdrawTiming, setWithdrawTiming] = useState('11:00 AM – 4:00 PM');
   const [maxWithdrawalsPerDay, setMaxWithdrawalsPerDay] = useState(2);
   const [depositBonusPercent, setDepositBonusPercent] = useState(0);
@@ -119,6 +120,7 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
           if (activeOnly.length) setCoinPacks(activeOnly);
         }
         if (s.minWithdrawal) setMinWithdrawal(s.minWithdrawal);
+        if (s.minDeposit) setMinDeposit(s.minDeposit);
         if (s.withdrawalStart && s.withdrawalEnd) {
           setWithdrawTiming(`${fmt24to12(s.withdrawalStart)} – ${fmt24to12(s.withdrawalEnd)}`);
         }
@@ -148,8 +150,8 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
       return;
     }
     const num = Number(overrideAmount ?? amount);
-    if (!num || num < 1) {
-      onToast('Enter a valid amount (minimum ₹1)');
+    if (!num || num < minDeposit) {
+      onToast(`Enter a valid amount (minimum ₹${minDeposit})`);
       return;
     }
     setPaying(true);
@@ -563,7 +565,7 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
                 type="number"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                placeholder="Enter amount (Min ₹100)"
+                placeholder={`Enter amount (Min ₹${minDeposit})`}
                 style={{ marginBottom: '10px' }}
               />
               <div style={{ display: 'flex', gap: '8px', marginBottom: '14px' }}>
@@ -648,8 +650,8 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
                     className="gold-gradient"
                     onClick={async () => {
                       const num = Number(amount);
-                      if (!num || num < 1) {
-                        onToast('Enter a valid amount');
+                      if (!num || num < minDeposit) {
+                        onToast(`Enter a valid amount (minimum ₹${minDeposit})`);
                         return;
                       }
                       if (manualUtr.trim().length < 6) {

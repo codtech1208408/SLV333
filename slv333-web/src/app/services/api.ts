@@ -245,6 +245,7 @@ export interface CoinPackItem {
 
 export interface PublicAppSettings {
   minWithdrawal: number;
+  minDeposit?: number;
   withdrawalStart: string;
   withdrawalEnd: string;
   maxWithdrawalsPerDay: number;

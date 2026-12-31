@@ -4,6 +4,7 @@ const appSettingSchema = new mongoose.Schema(
   {
     key: { type: String, unique: true, default: 'global', trim: true },
     minWithdrawal: { type: Number, default: 500, min: 0 },
+    minDeposit: { type: Number, default: 100, min: 1 },
     signupBonusAmount: { type: Number, default: 0, min: 0 },
     referralBonusAmount: { type: Number, default: 0, min: 0 },
     depositBonusPercent: { type: Number, default: 0, min: 0, max: 100 },

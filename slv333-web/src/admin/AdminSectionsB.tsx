@@ -1202,6 +1202,17 @@ export const SettingsSection: React.FC<SectionProps> = ({ onToast }) => {
             />
           </div>
           <div>
+            <label style={{ fontSize: '11.5px', fontWeight: 700 }}>Min Deposit / Add Money (₹)</label>
+            <input
+              type="number"
+              min={1}
+              value={settings.minDeposit ?? 100}
+              onChange={(e) => setSettings({ ...settings, minDeposit: Math.max(1, Number(e.target.value) || 1) })}
+              className="slv-admin-input"
+              style={{ width: '100%' }}
+            />
+          </div>
+          <div>
             <label style={{ fontSize: '11.5px', fontWeight: 700 }}>Withdrawal Timing Start</label>
             <input
               type="text"
