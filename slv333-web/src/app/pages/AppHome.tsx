@@ -116,6 +116,17 @@ function getMarketOrderIndex(name: string): number {
   return 999;
 }
 
+function getIstMinutesNow(): number {
+  const istStr = new Date().toLocaleTimeString('en-GB', {
+    timeZone: 'Asia/Kolkata',
+    hour12: false,
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  const [hh, mm] = istStr.split(':').map(Number);
+  return (hh || 0) * 60 + (mm || 0);
+}
+
 export const AppHome: React.FC<AppHomeProps> = ({
   language,
   markets = ALL_MARKETS,
@@ -128,6 +139,14 @@ export const AppHome: React.FC<AppHomeProps> = ({
   const [activeTab, setActiveTab] = useState<'Main Market' | 'Starline' | 'Jackpot'>('Main Market');
   const activeSlides = sliderImages.filter((s) => s.active !== false && s.imageUrl);
   const [slideIdx, setSlideIdx] = useState(0);
+  const [nowMinutes, setNowMinutes] = useState<number>(() => getIstMinutesNow());
+
+  React.useEffect(() => {
+    const timer = window.setInterval(() => {
+      setNowMinutes(getIstMinutesNow());
+    }, 30000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   React.useEffect(() => {
     if (activeSlides.length <= 1) return;
@@ -266,7 +285,10 @@ export const AppHome: React.FC<AppHomeProps> = ({
       {/* Market Cards */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', padding: '0 12px' }}>
         {activeTab === 'Main Market' &&
-          mainMarkets.map((market) => (
+          mainMarkets.map((market) => {
+            const closeMins = parseTimeMinutes(market.closeTime);
+            const isClosedForToday = closeMins < 9999 && nowMinutes >= closeMins;
+            return (
             <div
               key={market.id}
               className="app-cream-card"
@@ -323,18 +345,40 @@ export const AppHome: React.FC<AppHomeProps> = ({
                     <span style={{ color: '#b91c1c', whiteSpace: 'nowrap' }}>Close: {market.closeTime}</span>
                   </div>
 
-                  <button
-                    type="button"
-                    className="app-play-btn"
-                    style={{ padding: '4px 9px', fontSize: '10.5px', flexShrink: 0, whiteSpace: 'nowrap' }}
-                    onClick={() => onSelectMarket(market)}
-                  >
-                    <Play size={10} fill="#fff" /> {t.playNow}
-                  </button>
+                  {isClosedForToday ? (
+                    <button
+                      type="button"
+                      disabled
+                      style={{
+                        padding: '4px 9px',
+                        fontSize: '10px',
+                        fontWeight: 800,
+                        flexShrink: 0,
+                        whiteSpace: 'nowrap',
+                        borderRadius: '9999px',
+                        background: '#fee2e2',
+                        color: '#991b1b',
+                        border: '1px solid #fca5a5',
+                        cursor: 'not-allowed',
+                      }}
+                    >
+                      Closed for Today
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="app-play-btn"
+                      style={{ padding: '4px 9px', fontSize: '10.5px', flexShrink: 0, whiteSpace: 'nowrap' }}
+                      onClick={() => onSelectMarket(market)}
+                    >
+                      <Play size={10} fill="#fff" /> {t.playNow}
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
-          ))}
+            );
+          })}
 
         {activeTab === 'Starline' &&
           STARLINE_SLOTS.slice(0, 3).map((slot) => (

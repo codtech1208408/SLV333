@@ -13,6 +13,28 @@ const { grantDepositBonusIfEligible } = require('../utils/depositBonus');
 
 const router = express.Router();
 
+function parseTimeMinutes(timeStr) {
+  const m = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(String(timeStr || '').trim());
+  if (!m) return 9999;
+  let hh = Number(m[1]);
+  const mm = Number(m[2]);
+  const ampm = m[3].toUpperCase();
+  if (ampm === 'PM' && hh !== 12) hh += 12;
+  if (ampm === 'AM' && hh === 12) hh = 0;
+  return hh * 60 + mm;
+}
+
+function getIstMinutesNow() {
+  const istStr = new Date().toLocaleTimeString('en-GB', {
+    timeZone: 'Asia/Kolkata',
+    hour12: false,
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  const [hh, mm] = istStr.split(':').map(Number);
+  return (hh || 0) * 60 + (mm || 0);
+}
+
 router.get('/settings', async (req, res, next) => {
   try {
     const settings = await AppSetting.findOne({ key: 'global' }).lean();
@@ -124,6 +146,16 @@ router.post('/bids', protect, async (req, res, next) => {
     }
     if (!marketDoc) {
       marketDoc = await Market.findOne();
+    }
+
+    const effectiveType = marketType || marketDoc?.type || 'Main Market';
+    if (effectiveType === 'Main Market' && marketDoc?.closeTime) {
+      const closeMins = parseTimeMinutes(marketDoc.closeTime);
+      if (closeMins < 9999 && getIstMinutesNow() >= closeMins) {
+        return res.status(400).json({
+          error: `${marketDoc.name} is closed for today (Close: ${marketDoc.closeTime}).`,
+        });
+      }
     }
 
     const bidNo = 'SLV' + crypto.randomBytes(3).toString('hex').toUpperCase();
