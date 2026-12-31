@@ -62,6 +62,7 @@ export interface ApiUser {
   referralEarnings?: number;
   walletBalance?: number;
   language?: string;
+  profileImage?: string;
 }
 
 export async function loginApi(identifier: string, password: string): Promise<{ token: string; user: ApiUser }> {
@@ -346,6 +347,7 @@ export async function updateProfileApi(payload: {
   fullName?: string;
   email?: string;
   language?: string;
+  profileImage?: string;
 }): Promise<void> {
   await apiRequest('/api/app/account/profile', {
     method: 'PATCH',

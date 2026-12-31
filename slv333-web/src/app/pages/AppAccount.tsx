@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   User,
   Lock,
@@ -19,15 +19,18 @@ import {
 } from 'lucide-react';
 import type { AppLanguage, AppRoute } from '../types';
 import { APP_LANGUAGES } from '../data/mockData';
+import { updateProfileApi } from '../services/api';
 
 interface AppAccountPageProps {
   userName: string;
   userPhone: string;
+  profileImage?: string;
   walletBalance: string;
   referralCode: string;
   language: AppLanguage;
   onLanguageChange: (lang: AppLanguage) => void;
   onUpdateProfile: (name: string) => void;
+  onUpdateProfileImage?: (img: string) => void;
   onNavigate: (route: AppRoute) => void;
   onLogout: () => void;
   onToast: (msg: string) => void;
@@ -36,11 +39,13 @@ interface AppAccountPageProps {
 export const AppAccountPage: React.FC<AppAccountPageProps> = ({
   userName,
   userPhone,
+  profileImage = '',
   walletBalance,
   referralCode,
   language,
   onLanguageChange,
   onUpdateProfile,
+  onUpdateProfileImage,
   onNavigate,
   onLogout,
   onToast,
@@ -50,6 +55,42 @@ export const AppAccountPage: React.FC<AppAccountPageProps> = ({
   const [editName, setEditName] = useState(userName);
   const [editEmail, setEditEmail] = useState('user@slv333.app');
   const [editDob, setEditDob] = useState('1996-05-15');
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
+
+  const handleAvatarFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = async () => {
+        const size = 240;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+        setUploadingAvatar(true);
+        try {
+          await updateProfileApi({ profileImage: dataUrl });
+          onUpdateProfileImage?.(dataUrl);
+          onToast('Profile photo updated!');
+        } catch (err) {
+          onToast(err instanceof Error ? err.message : 'Failed to upload profile photo');
+        } finally {
+          setUploadingAvatar(false);
+        }
+      };
+      img.src = String(reader.result || '');
+    };
+    reader.readAsDataURL(file);
+  };
 
   if (subModal !== 'none') {
     return (
@@ -76,6 +117,62 @@ export const AppAccountPage: React.FC<AppAccountPageProps> = ({
               <h2 style={{ fontSize: '18px', fontWeight: 800, marginBottom: '12px' }}>
                 Edit Profile
               </h2>
+              <input
+                ref={avatarInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleAvatarFileChange}
+                style={{ display: 'none' }}
+              />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
+                <div
+                  style={{
+                    width: '56px',
+                    height: '56px',
+                    borderRadius: '50%',
+                    background: '#ffefd1',
+                    border: '2px solid #d97706',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontWeight: 900,
+                    fontSize: '20px',
+                    color: '#590707',
+                    overflow: 'hidden',
+                    flexShrink: 0,
+                  }}
+                >
+                  {profileImage ? (
+                    <img src={profileImage} alt={userName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  ) : (
+                    userName.charAt(0).toUpperCase()
+                  )}
+                </div>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    disabled={uploadingAvatar}
+                    onClick={() => avatarInputRef.current?.click()}
+                    className="gold-gradient"
+                    style={{ padding: '7px 12px', borderRadius: '10px', fontSize: '12px', fontWeight: 800 }}
+                  >
+                    {uploadingAvatar ? 'Uploading...' : profileImage ? 'Change Photo' : 'Upload Photo'}
+                  </button>
+                  {profileImage && (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await updateProfileApi({ profileImage: '' }).catch(() => {});
+                        onUpdateProfileImage?.('');
+                        onToast('Profile photo removed');
+                      }}
+                      style={{ padding: '7px 10px', borderRadius: '10px', fontSize: '12px', fontWeight: 700, color: '#dc2626', border: '1px solid #fca5a5' }}
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
+              </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '14px' }}>
                 <input
                   className="app-input"
@@ -174,6 +271,13 @@ export const AppAccountPage: React.FC<AppAccountPageProps> = ({
       </div>
 
       {/* Profile Summary Card (no overlap) */}
+      <input
+        ref={avatarInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handleAvatarFileChange}
+        style={{ display: 'none' }}
+      />
       <div style={{ padding: '0 12px', marginTop: '4px', position: 'relative', zIndex: 5 }}>
         <div
           className="app-cream-card"
@@ -188,6 +292,10 @@ export const AppAccountPage: React.FC<AppAccountPageProps> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <div style={{ position: 'relative', paddingRight: '10px', borderRight: '1px solid #ecd2a4' }}>
               <div
+                onClick={() => avatarInputRef.current?.click()}
+                role="button"
+                tabIndex={0}
+                aria-label="Upload profile photo"
                 style={{
                   width: '44px',
                   height: '44px',
@@ -201,12 +309,18 @@ export const AppAccountPage: React.FC<AppAccountPageProps> = ({
                   fontSize: '18px',
                   color: '#590707',
                   flexShrink: 0,
+                  overflow: 'hidden',
+                  cursor: 'pointer',
                 }}
               >
-                {userName.charAt(0).toUpperCase()}
+                {profileImage ? (
+                  <img src={profileImage} alt={userName} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                ) : (
+                  userName.charAt(0).toUpperCase()
+                )}
               </div>
               <span
-                onClick={() => setSubModal('edit')}
+                onClick={() => avatarInputRef.current?.click()}
                 role="button"
                 tabIndex={0}
                 aria-label="Edit avatar"

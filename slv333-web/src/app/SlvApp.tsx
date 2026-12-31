@@ -74,6 +74,7 @@ export const SlvApp: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<GameCategoryItem | null>(null);
   const [userName, setUserName] = useState('Sathyanarayana N');
   const [userPhone, setUserPhone] = useState('+91 8519821491');
+  const [profileImage, setProfileImage] = useState('');
   const [walletAmount, setWalletAmount] = useState<number>(0);
   const [bids, setBids] = useState<BidItem[]>([]);
   const [transactions, setTransactions] = useState<TransactionItem[]>([]);
@@ -408,6 +409,7 @@ export const SlvApp: React.FC = () => {
       setIsAuthenticated(true);
       if (u.fullName) setUserName(u.fullName);
       if (u.phone) setUserPhone(u.phone);
+      setProfileImage(u.profileImage || '');
       if (typeof u.walletBalance === 'number') {
         setWalletAmount(u.walletBalance);
       }
@@ -454,6 +456,7 @@ export const SlvApp: React.FC = () => {
   const handleLogout = () => {
     logoutApi();
     setIsAuthenticated(false);
+    setProfileImage('');
     setWalletAmount(0);
     setBids([]);
     setTransactions([]);
@@ -758,6 +761,7 @@ export const SlvApp: React.FC = () => {
             <AppAccountPage
               userName={userName}
               userPhone={userPhone}
+              profileImage={profileImage}
               walletBalance={walletBalance}
               referralCode={referralCode}
               language={language}
@@ -766,6 +770,7 @@ export const SlvApp: React.FC = () => {
                 setToast(`Language switched to ${l}`);
               }}
               onUpdateProfile={(name) => setUserName(name)}
+              onUpdateProfileImage={(img) => setProfileImage(img)}
               onNavigate={navigate}
               onLogout={handleLogout}
               onToast={(m) => setToast(m)}

@@ -428,6 +428,7 @@ router.patch('/account/profile', protect, async (req, res, next) => {
     if (req.body.fullName) allowed.fullName = req.body.fullName;
     if (req.body.email !== undefined) allowed.email = req.body.email;
     if (req.body.language) allowed.language = req.body.language;
+    if (req.body.profileImage !== undefined) allowed.profileImage = String(req.body.profileImage || '');
     if (req.body.notificationPrefs) allowed.notificationPrefs = req.body.notificationPrefs;
 
     const user = await User.findByIdAndUpdate(req.user.id, allowed, {

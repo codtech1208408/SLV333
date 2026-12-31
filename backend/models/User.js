@@ -48,6 +48,7 @@ const userSchema = new mongoose.Schema(
     isVerified: { type: Boolean, default: false },
     ageVerified: { type: Boolean, default: false },
     language: { type: String, enum: ['English', 'Hindi', 'Telugu'], default: 'English' },
+    profileImage: { type: String, default: '' },
     walletBalance: { type: Number, default: 0, min: 0 },
     rewardPoints: { type: Number, default: 0, min: 0 },
     referralCode: { type: String, unique: true, trim: true, uppercase: true, index: true },
