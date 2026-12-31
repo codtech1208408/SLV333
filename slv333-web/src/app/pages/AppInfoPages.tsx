@@ -232,6 +232,7 @@ export const ResultChartsPage: React.FC<{
   const currentYear = new Date().getFullYear();
   const [selectedYear, setSelectedYear] = useState<number>(currentYear);
   const [liveCharts, setLiveCharts] = useState<LiveChartRecord[]>([]);
+  const [loadingCharts, setLoadingCharts] = useState<boolean>(true);
   const topRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -242,11 +243,15 @@ export const ResultChartsPage: React.FC<{
   }, [initialMarketName]);
 
   useEffect(() => {
+    setLoadingCharts(true);
     fetchResultChartsApi(selectedMarket, selectedYear)
       .then((charts) => {
         setLiveCharts(charts);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        setLoadingCharts(false);
+      });
   }, [selectedMarket, selectedYear]);
 
   const years = Array.from({ length: currentYear - 2011 + 1 }, (_, i) => currentYear - i);
@@ -293,6 +298,7 @@ export const ResultChartsPage: React.FC<{
     const sat = new Date(cursor);
     sat.setDate(sat.getDate() + 5);
     const days: Array<{ open: string; jodi: string; close: string }> = [];
+    let hasRecordInWeek = false;
 
     for (let dIdx = 0; dIdx < 6; dIdx++) {
       const d = new Date(mon);
@@ -301,16 +307,19 @@ export const ResultChartsPage: React.FC<{
       if (d > new Date()) {
         days.push({ open: '***', jodi: '**', close: '***' });
       } else if (liveByDate.has(iso)) {
+        hasRecordInWeek = true;
         days.push(liveByDate.get(iso)!);
       } else {
         days.push({ open: '***', jodi: '**', close: '***' });
       }
     }
 
-    weeks.push({
-      rangeLabel: `${fmtDDMMYYYY(mon)}\nTo\n${fmtDDMMYYYY(sat)}`,
-      days,
-    });
+    if (hasRecordInWeek) {
+      weeks.push({
+        rangeLabel: `${fmtDDMMYYYY(mon)}\nTo\n${fmtDDMMYYYY(sat)}`,
+        days,
+      });
+    }
     cursor.setDate(cursor.getDate() + 7);
   }
 
@@ -431,8 +440,23 @@ export const ResultChartsPage: React.FC<{
           borderTop: 'none',
           borderBottomLeftRadius: '10px',
           borderBottomRightRadius: '10px',
+          background: '#fffdf7',
         }}
       >
+        {loadingCharts ? (
+          <div style={{ padding: '26px 12px', textAlign: 'center', color: '#4a0000', fontWeight: 700, fontSize: '13px' }}>
+            Loading {selectedMarket} ({selectedYear}) chart...
+          </div>
+        ) : weeks.length === 0 ? (
+          <div style={{ padding: '26px 14px', textAlign: 'center', color: '#4a0000' }}>
+            <div style={{ fontWeight: 800, fontSize: '14px', marginBottom: '4px' }}>
+              No official records for {selectedMarket} in {selectedYear}
+            </div>
+            <div style={{ fontSize: '12px', color: '#7b604d' }}>
+              This market started in a later year. Please select a more recent year above.
+            </div>
+          </div>
+        ) : (
         <table
           style={{
             width: '100%',
@@ -524,6 +548,7 @@ export const ResultChartsPage: React.FC<{
             ))}
           </tbody>
         </table>
+        )}
       </div>
 
       <div ref={bottomRef} style={{ textAlign: 'center', marginTop: '14px' }}>
