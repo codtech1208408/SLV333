@@ -16,7 +16,6 @@ import {
   ArrowUpCircle,
   ArrowDownCircle,
   Gamepad2,
-  Coins,
   ShoppingCart,
   Zap,
   Bell,
