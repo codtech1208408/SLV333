@@ -721,7 +721,6 @@ export const SlvApp: React.FC = () => {
               }
               onClearCart={() => setCartCoins([])}
               onAddFunds={handleAddDemoFunds}
-              onRefreshAccount={syncUserAccountFromServer}
               onFailedDeposit={handleLogFailedDeposit}
               onNavigate={navigate}
               onToast={(m) => setToast(m)}
