@@ -266,12 +266,12 @@ export const ResultChartsPage: React.FC<{
   }, [initialMarketName]);
 
   useEffect(() => {
-    fetchResultChartsApi()
+    fetchResultChartsApi(selectedMarket, selectedYear)
       .then((charts) => {
-        if (charts.length > 0) setLiveCharts(charts);
+        setLiveCharts(charts);
       })
       .catch(() => {});
-  }, []);
+  }, [selectedMarket, selectedYear]);
 
   const years = Array.from({ length: currentYear - 2011 + 1 }, (_, i) => currentYear - i);
 
@@ -327,7 +327,7 @@ export const ResultChartsPage: React.FC<{
       } else if (liveByDate.has(iso)) {
         days.push(liveByDate.get(iso)!);
       } else {
-        days.push(deterministicPanelCell(`${selectedMarket}-${iso}`));
+        days.push({ open: '***', jodi: '**', close: '***' });
       }
     }
 

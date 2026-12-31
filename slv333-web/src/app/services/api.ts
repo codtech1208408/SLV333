@@ -147,8 +147,17 @@ export interface LiveChartRecord {
   fullResult: string;
 }
 
-export async function fetchResultChartsApi(): Promise<LiveChartRecord[]> {
-  const data = await apiRequest<{ charts: LiveChartRecord[] }>('/api/markets/charts/all');
+export async function fetchResultChartsApi(
+  marketName?: string,
+  year?: number
+): Promise<LiveChartRecord[]> {
+  const params = new URLSearchParams();
+  if (marketName) params.set('marketName', marketName);
+  if (year) params.set('year', String(year));
+  const qs = params.toString();
+  const data = await apiRequest<{ charts: LiveChartRecord[] }>(
+    `/api/markets/charts/all${qs ? `?${qs}` : ''}`
+  );
   return data.charts || [];
 }
 

@@ -30,8 +30,16 @@ router.get('/charts/all', async (req, res, next) => {
   try {
     const filter = {};
     if (req.query.marketId) filter.marketId = req.query.marketId;
-    if (req.query.resultDate) filter.resultDate = req.query.resultDate;
-    const charts = await ResultChart.find(filter).sort({ resultDate: -1 }).limit(100);
+    if (req.query.marketName) {
+      filter.marketName = new RegExp(`^${String(req.query.marketName).trim()}$`, 'i');
+    }
+    if (req.query.resultDate) {
+      filter.resultDate = req.query.resultDate;
+    } else if (req.query.year) {
+      filter.resultDate = new RegExp(`^${String(req.query.year).trim()}-`);
+    }
+    const maxLimit = req.query.marketName || req.query.year ? 500 : 100;
+    const charts = await ResultChart.find(filter).sort({ resultDate: -1 }).limit(maxLimit);
     return res.json({ charts });
   } catch (err) {
     return next(err);
