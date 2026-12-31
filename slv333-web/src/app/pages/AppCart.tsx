@@ -31,8 +31,6 @@ export const AppCartPage: React.FC<AppCartPageProps> = ({
   onRemoveOnePack,
   onRemoveAllOfPack,
   onClearCart,
-  onAddFunds,
-  onFailedDeposit,
   onNavigate,
   onToast,
 }) => {

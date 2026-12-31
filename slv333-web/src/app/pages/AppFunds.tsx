@@ -62,9 +62,6 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
   transactions = [],
   cartCoins: propCartCoins,
   onAddToCart,
-  onClearCart,
-  onAddFunds,
-  onFailedDeposit,
   onWithdrawFunds,
   onNavigate,
   onToast,
@@ -89,10 +86,6 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
   const addPackToCart = (coins: number) => {
     if (onAddToCart) onAddToCart(coins);
     else setLocalCartCoins((prev) => [...prev, coins]);
-  };
-  const clearCart = () => {
-    if (onClearCart) onClearCart();
-    else setLocalCartCoins([]);
   };
   const [paying, setPaying] = useState(false);
 

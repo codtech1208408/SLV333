@@ -1075,7 +1075,6 @@ export const SettingsSection: React.FC<SectionProps> = ({ onToast }) => {
   const [settings, setSettings] = useState<any>({});
   const [gameRates, setGameRates] = useState<Array<{ id: string; name: string; rate: number }>>(DEFAULT_GAME_RATES);
   const [adminProfile, setAdminProfile] = useState<any>({});
-  const [razorpayKeyId, setRazorpayKeyId] = useState('');
   const [currPass, setCurrPass] = useState('');
   const [newPass, setNewPass] = useState('');
 
@@ -1096,7 +1095,6 @@ export const SettingsSection: React.FC<SectionProps> = ({ onToast }) => {
         setGameRates(merged);
       }
       setAdminProfile(res.adminProfile || {});
-      setRazorpayKeyId(res.razorpayKeyId || '');
     } catch (err: any) {
       onToast(err.message || 'Failed to load settings');
     }
