@@ -47,8 +47,8 @@ export async function adminLoginApi(identifier: string, password: string) {
     method: 'POST',
     body: JSON.stringify({ identifier, password, portal: 'admin' }),
   });
-  if (data.user?.role !== 'admin') {
-    throw new Error('This account does not have Admin privileges.');
+  if (data.user?.role !== 'admin' || data.user?.email?.toLowerCase() !== 'contact@slv333.in') {
+    throw new Error('Not an admin');
   }
   setAdminToken(data.token);
   return data;

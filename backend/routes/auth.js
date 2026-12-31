@@ -11,6 +11,8 @@ const { sendOtpEmail } = require('../config/mailer');
 
 const router = express.Router();
 
+const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'contact@slv333.in').trim().toLowerCase();
+
 function generateReferralCode() {
   return 'SLV' + crypto.randomBytes(3).toString('hex').toUpperCase();
 }
@@ -185,13 +187,23 @@ router.post('/login', async (req, res, next) => {
       return res.status(400).json({ error: 'Email/mobile and password are required.' });
     }
 
+    const isAdminPortal = req.body.portal === 'admin';
+    if (isAdminPortal && (!rawIdentifier.includes('@') || rawIdentifier.toLowerCase() !== ADMIN_EMAIL)) {
+      return res.status(403).json({ error: 'Not an admin' });
+    }
+
     const query = rawIdentifier.includes('@')
       ? { email: rawIdentifier.toLowerCase() }
       : { phone: { $in: normalizePhoneCandidates(rawIdentifier) } };
 
     const user = await User.findOne(query).select('+passwordHash');
     if (!user) {
-      return res.status(401).json({ error: 'Invalid credentials.' });
+      return res.status(isAdminPortal ? 403 : 401).json({
+        error: isAdminPortal ? 'Not an admin' : 'Invalid credentials.',
+      });
+    }
+    if (isAdminPortal && user.role !== 'admin') {
+      return res.status(403).json({ error: 'Not an admin' });
     }
 
     const isMatch = await bcrypt.compare(password, user.passwordHash);
@@ -272,6 +284,9 @@ async function handleForgotPassword(roleFilter, req, res, next) {
     const rawEmail = String(req.body.email || '').trim().toLowerCase();
     if (!rawEmail || !rawEmail.includes('@')) {
       return res.status(400).json({ error: 'Valid email address is required.' });
+    }
+    if (roleFilter === 'admin' && rawEmail !== ADMIN_EMAIL) {
+      return res.status(403).json({ error: 'Not an admin' });
     }
 
     const filter = roleFilter ? { email: rawEmail, role: roleFilter } : { email: rawEmail };

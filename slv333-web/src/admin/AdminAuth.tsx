@@ -31,9 +31,14 @@ export const AdminAuth: React.FC<AdminAuthProps> = ({ onSuccess }) => {
     e.preventDefault();
     setError(null);
     setInfo(null);
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail.includes('@') || cleanEmail !== 'contact@slv333.in') {
+      setError('Not an admin');
+      return;
+    }
     setLoading(true);
     try {
-      await adminLoginApi(email.trim(), password);
+      await adminLoginApi(cleanEmail, password);
       onSuccess();
     } catch (err: any) {
       setError(err.message || 'Admin login failed.');
@@ -45,9 +50,14 @@ export const AdminAuth: React.FC<AdminAuthProps> = ({ onSuccess }) => {
   const handleSendOtp = async () => {
     setError(null);
     setInfo(null);
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail.includes('@') || cleanEmail !== 'contact@slv333.in') {
+      setError('Not an admin');
+      return;
+    }
     setLoading(true);
     try {
-      const res = await forgotPasswordApi(email.trim());
+      const res = await forgotPasswordApi(cleanEmail);
       setOtpSent(true);
       setInfo(res.message || 'OTP sent to admin email.');
     } catch (err: any) {
