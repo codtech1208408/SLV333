@@ -698,6 +698,7 @@ export const SlvApp: React.FC = () => {
               onAddToCart={(coins) => setCartCoins((prev) => [...prev, coins])}
               onClearCart={() => setCartCoins([])}
               onAddFunds={handleAddDemoFunds}
+              onRefreshAccount={syncUserAccountFromServer}
               onFailedDeposit={handleLogFailedDeposit}
               onWithdrawFunds={handleWithdrawDemoFunds}
               onNavigate={navigate}
@@ -720,6 +721,7 @@ export const SlvApp: React.FC = () => {
               }
               onClearCart={() => setCartCoins([])}
               onAddFunds={handleAddDemoFunds}
+              onRefreshAccount={syncUserAccountFromServer}
               onFailedDeposit={handleLogFailedDeposit}
               onNavigate={navigate}
               onToast={(m) => setToast(m)}

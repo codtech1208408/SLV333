@@ -197,6 +197,8 @@ router.post('/imb/create-order', async (req, res, next) => {
       ok: true,
       orderId,
       paymentUrl,
+      paytmLink: data?.result?.paytm_link || '',
+      upiLink: data?.result?.bhim_link || '',
     });
   } catch (err) {
     return next(err);

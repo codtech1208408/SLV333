@@ -382,6 +382,8 @@ export async function createImbOrderApi(amount: number, coins?: number): Promise
   ok: boolean;
   orderId: string;
   paymentUrl: string;
+  paytmLink?: string;
+  upiLink?: string;
 }> {
   const origin =
     typeof window !== 'undefined' && window.location.origin
