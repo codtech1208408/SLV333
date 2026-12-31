@@ -200,30 +200,6 @@ const RED_JODIS = new Set([
   '05', '50', '16', '61', '27', '72', '38', '83', '49', '94',
 ]);
 
-function deterministicPanelCell(seedStr: string): { open: string; jodi: string; close: string } {
-  let h = 2166136261;
-  for (let i = 0; i < seedStr.length; i++) {
-    h ^= seedStr.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  const u = Math.abs(h);
-  const d1 = (u % 9) + 1;
-  const d2 = ((u >> 4) % 9) + 1;
-  const d3 = ((u >> 8) % 9) + 1;
-  const openArr = [d1, d2, d3].sort((a, b) => a - b);
-  const c1 = ((u >> 12) % 9) + 1;
-  const c2 = ((u >> 16) % 9) + 1;
-  const c3 = ((u >> 20) % 9) + 1;
-  const closeArr = [c1, c2, c3].sort((a, b) => a - b);
-  const openSum = (openArr[0] + openArr[1] + openArr[2]) % 10;
-  const closeSum = (closeArr[0] + closeArr[1] + closeArr[2]) % 10;
-  return {
-    open: openArr.join(''),
-    jodi: `${openSum}${closeSum}`,
-    close: closeArr.join(''),
-  };
-}
-
 function fmtDDMMYYYY(d: Date): string {
   const dd = String(d.getDate()).padStart(2, '0');
   const mm = String(d.getMonth() + 1).padStart(2, '0');
