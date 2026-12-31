@@ -71,6 +71,7 @@ async function handleMarketWebhook(sourceLabel, req, res, next) {
         openTime: '09:00 AM',
         closeTime: '09:00 PM',
         status: 'Open',
+        isActive: false,
         latestResult: payload.fullResult || '***-**-***',
         description: `${sourceLabel} synced market`,
       });
