@@ -45,7 +45,8 @@ async function syncImbOrderStatus(orderId) {
     throw new Error('Order not found.');
   }
   if (tx.status === 'Success') {
-    return { status: 'SUCCESS', amount: tx.amount, orderId: cleanOrderId, utr: '' };
+    const credited = tx.creditCoins && tx.creditCoins > 0 ? tx.creditCoins : tx.amount;
+    return { status: 'SUCCESS', amount: tx.amount, coins: credited, orderId: cleanOrderId, utr: '' };
   }
 
   const { token, baseUrl } = getImbConfig();
@@ -78,15 +79,16 @@ async function syncImbOrderStatus(orderId) {
       { new: true }
     );
 
+    const coinsToCredit = updatedTx && updatedTx.creditCoins > 0 ? updatedTx.creditCoins : tx.amount;
     if (updatedTx) {
       await User.findByIdAndUpdate(updatedTx.userId, {
-        $inc: { walletBalance: updatedTx.amount },
+        $inc: { walletBalance: coinsToCredit },
       });
-      await grantDepositBonusIfEligible(updatedTx.userId, updatedTx.amount);
+      await grantDepositBonusIfEligible(updatedTx.userId, coinsToCredit);
       await grantReferralRewardIfEligible(updatedTx.userId);
     }
 
-    return { status: 'SUCCESS', amount: tx.amount, orderId: cleanOrderId, utr };
+    return { status: 'SUCCESS', amount: tx.amount, coins: coinsToCredit, orderId: cleanOrderId, utr };
   }
 
   if (rawStatus === 'FAILED' || rawStatus === 'ERROR' || rawStatus === 'CANCELLED') {
@@ -116,6 +118,8 @@ router.post('/imb/create-order', async (req, res, next) => {
     if (!Number.isFinite(amountInr) || amountInr < 1) {
       return res.status(400).json({ error: 'Valid amount (minimum ₹1) is required.' });
     }
+    const creditCoins =
+      Number(req.body.coins) > 0 ? Number(req.body.coins) : amountInr;
 
     const settings = await AppSetting.findOne({ key: 'global' }).lean();
     if (settings && settings.razorpayEnabled === false) {
@@ -137,9 +141,10 @@ router.post('/imb/create-order', async (req, res, next) => {
       referenceNo: orderId,
       userId,
       category: 'Deposits',
-      title: 'Deposit (IMB PG)',
+      title: creditCoins !== amountInr ? `Buy ${creditCoins} Gold Coins (IMB PG)` : 'Deposit (IMB PG)',
       subtitle: `IMB Order: ${orderId}`,
       amount: amountInr,
+      creditCoins,
       isCredit: true,
       status: 'Pending',
     });

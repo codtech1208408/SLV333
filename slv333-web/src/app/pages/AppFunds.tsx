@@ -143,7 +143,7 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
   const [qrImage, setQrImage] = useState('');
   const [qrFileName, setQrFileName] = useState('');
 
-  const handleImbPay = async (overrideAmount?: number) => {
+  const handleImbPay = async (overrideAmount?: number, overrideCoins?: number) => {
     if (!razorpayEnabled) {
       onToast('IMB PG is currently disabled by Admin. Please use Manual UPI/QR Payment.');
       return;
@@ -155,7 +155,7 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
     }
     setPaying(true);
     try {
-      const { paymentUrl } = await createImbOrderApi(num);
+      const { paymentUrl } = await createImbOrderApi(num, overrideCoins ?? num);
       window.location.href = paymentUrl;
     } catch (err) {
       onToast(err instanceof Error ? err.message : 'Unable to start IMB payment.');
@@ -456,7 +456,7 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
                   <button
                     type="button"
                     disabled={paying}
-                    onClick={() => handleImbPay(pack.price)}
+                    onClick={() => handleImbPay(pack.price, pack.coins)}
                     style={{
                       flex: 1,
                       padding: '6px 8px',

@@ -13,6 +13,7 @@ const transactionSchema = new mongoose.Schema(
     title: { type: String, required: true, trim: true },
     subtitle: { type: String, default: '', trim: true },
     amount: { type: Number, required: true, min: 0 },
+    creditCoins: { type: Number, default: 0, min: 0 },
     isCredit: { type: Boolean, required: true },
     status: {
       type: String,

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   ShoppingCart,
@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import type { AppRoute } from '../types';
 import { GoldCoinArt } from '../components/GoldCoinArt';
-import { createImbOrderApi } from '../services/api';
+import { createImbOrderApi, fetchAppSettingsApi, type CoinPackItem } from '../services/api';
 
 interface AppCartPageProps {
   cartCoins: number[];
@@ -35,6 +35,15 @@ export const AppCartPage: React.FC<AppCartPageProps> = ({
   onToast,
 }) => {
   const [paying, setPaying] = useState(false);
+  const [coinPacks, setCoinPacks] = useState<CoinPackItem[]>([]);
+
+  useEffect(() => {
+    fetchAppSettingsApi()
+      .then((s) => {
+        if (s.coinPacks?.length) setCoinPacks(s.coinPacks);
+      })
+      .catch(() => {});
+  }, []);
 
   // Group packs by coin value
   const grouped = Array.from(
@@ -45,15 +54,19 @@ export const AppCartPage: React.FC<AppCartPageProps> = ({
   ).sort((a, b) => a[0] - b[0]);
 
   const totalCoins = cartCoins.reduce((a, b) => a + b, 0);
+  const totalPrice = cartCoins.reduce((sum, c) => {
+    const matched = coinPacks.find((p) => p.coins === c);
+    return sum + (matched ? matched.price : c);
+  }, 0);
 
   const handleImbCartPay = async () => {
-    if (totalCoins < 1) {
+    if (totalCoins < 1 || totalPrice < 1) {
       onToast('Your cart is empty.');
       return;
     }
     setPaying(true);
     try {
-      const { paymentUrl } = await createImbOrderApi(totalCoins);
+      const { paymentUrl } = await createImbOrderApi(totalPrice, totalCoins);
       onClearCart();
       window.location.href = paymentUrl;
     } catch (err) {
@@ -337,7 +350,7 @@ export const AppCartPage: React.FC<AppCartPageProps> = ({
                 <ShieldCheck size={18} />
                 {paying
                   ? 'Redirecting to IMB PG...'
-                  : `Pay ₹${totalCoins.toLocaleString('en-IN')} via IMB PG`}
+                  : `Pay ₹${totalPrice.toLocaleString('en-IN')} via IMB PG`}
               </button>
               <div
                 style={{

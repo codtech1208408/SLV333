@@ -368,7 +368,7 @@ export async function resetPasswordApi(payload: {
   });
 }
 
-export async function createImbOrderApi(amount: number): Promise<{
+export async function createImbOrderApi(amount: number, coins?: number): Promise<{
   ok: boolean;
   orderId: string;
   paymentUrl: string;
@@ -379,7 +379,7 @@ export async function createImbOrderApi(amount: number): Promise<{
       : 'https://slv333.in';
   return apiRequest('/api/payments/imb/create-order', {
     method: 'POST',
-    body: JSON.stringify({ amount, origin }),
+    body: JSON.stringify({ amount, coins: coins ?? amount, origin }),
   });
 }
 
@@ -387,6 +387,7 @@ export async function checkImbOrderStatusApi(orderId: string): Promise<{
   ok: boolean;
   status: 'SUCCESS' | 'FAILED' | 'PENDING';
   amount: number;
+  coins?: number;
   orderId: string;
   utr?: string;
 }> {

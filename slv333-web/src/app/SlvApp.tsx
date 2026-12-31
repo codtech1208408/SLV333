@@ -490,7 +490,8 @@ export const SlvApp: React.FC = () => {
           .then((res) => {
             syncUserAccountFromServer();
             if (res.status === 'SUCCESS') {
-              setToast(`Payment successful! ₹${res.amount} added to wallet.`);
+              const credited = res.coins && res.coins > 0 ? res.coins : res.amount;
+              setToast(`Payment successful! ${credited} Coins added to wallet.`);
             } else if (res.status === 'FAILED') {
               setToast('Payment failed or cancelled.');
             } else {
