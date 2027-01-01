@@ -26,6 +26,7 @@ import {
 import { GoldCoinArt } from '../components/GoldCoinArt';
 import type { AppRoute, TransactionItem } from '../types';
 import {
+  checkImbOrderStatusApi,
   createImbOrderApi,
   fetchAppSettingsApi,
   submitManualDepositApi,
@@ -62,6 +63,7 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
   transactions = [],
   cartCoins: propCartCoins,
   onAddToCart,
+  onRefreshAccount,
   onWithdrawFunds,
   onNavigate,
   onToast,
@@ -105,6 +107,15 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
   const [manualUtr, setManualUtr] = useState('');
   const [manualScreenshot, setManualScreenshot] = useState('');
   const [submittingManual, setSubmittingManual] = useState(false);
+  const [imbCheckout, setImbCheckout] = useState<{
+    orderId: string;
+    amount: number;
+    paymentUrl: string;
+    paytmLink: string;
+    upiLink: string;
+  } | null>(null);
+  const [qrSecondsLeft, setQrSecondsLeft] = useState(300);
+  const [checkingImbStatus, setCheckingImbStatus] = useState(false);
 
   useEffect(() => {
     const fmt24to12 = (t: string) => {
@@ -158,12 +169,51 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
     setPaying(true);
     try {
       const res = await createImbOrderApi(num, overrideCoins ?? num);
-      window.location.href = res.paymentUrl;
+      if (res.upiLink || res.paytmLink) {
+        setImbCheckout({
+          orderId: res.orderId,
+          amount: num,
+          paymentUrl: res.paymentUrl,
+          paytmLink: res.paytmLink || '',
+          upiLink: res.upiLink || '',
+        });
+        setQrSecondsLeft(300);
+        setPaying(false);
+      } else {
+        window.location.href = res.paymentUrl;
+      }
     } catch (err) {
       onToast(err instanceof Error ? err.message : 'Unable to start IMB payment.');
       setPaying(false);
     }
   };
+
+  useEffect(() => {
+    if (!imbCheckout) return;
+    const pollTimer = window.setInterval(() => {
+      checkImbOrderStatusApi(imbCheckout.orderId)
+        .then((res) => {
+          if (res.status === 'SUCCESS') {
+            setImbCheckout(null);
+            onRefreshAccount?.();
+            setSubView('overview');
+            onToast(`Payment successful! ₹${res.amount} added to wallet.`);
+          } else if (res.status === 'FAILED') {
+            setImbCheckout(null);
+            onRefreshAccount?.();
+            onToast('Payment failed or cancelled.');
+          }
+        })
+        .catch(() => {});
+    }, 4000);
+    const countdownTimer = window.setInterval(() => {
+      setQrSecondsLeft((s) => (s > 0 ? s - 1 : 0));
+    }, 1000);
+    return () => {
+      window.clearInterval(pollTimer);
+      window.clearInterval(countdownTimer);
+    };
+  }, [imbCheckout]);
   const [bankHolder, setBankHolder] = useState('Sathyanarayana N');
   const [bankName, setBankName] = useState('State Bank of India');
   const [accountNo, setAccountNo] = useState('XXXX XXXX 4821');
@@ -561,36 +611,343 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
                 </div>
               )}
 
-              <input
-                className="app-input"
-                type="number"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                placeholder={`Enter amount (Min ₹${minDeposit})`}
-                style={{ marginBottom: '10px' }}
-              />
-              <div style={{ display: 'flex', gap: '8px', marginBottom: '14px' }}>
-                {['100', '500', '1000', '2000'].map((preset) => (
-                  <button
-                    key={preset}
-                    type="button"
-                    onClick={() => setAmount(preset)}
-                    style={{
-                      flex: 1,
-                      padding: '6px',
-                      borderRadius: '10px',
-                      background: '#fff0d4',
-                      border: '1px solid #e6c690',
-                      fontWeight: 700,
-                      fontSize: '12px',
-                    }}
-                  >
-                    ₹{preset}
-                  </button>
-                ))}
-              </div>
+              {!imbCheckout && (
+                <>
+                  <input
+                    className="app-input"
+                    type="number"
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value)}
+                    placeholder={`Enter amount (Min ₹${minDeposit})`}
+                    style={{ marginBottom: '10px' }}
+                  />
+                  <div style={{ display: 'flex', gap: '8px', marginBottom: '14px' }}>
+                    {['100', '500', '1000', '2000'].map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => setAmount(preset)}
+                        style={{
+                          flex: 1,
+                          padding: '6px',
+                          borderRadius: '10px',
+                          background: '#fff0d4',
+                          border: '1px solid #e6c690',
+                          fontWeight: 700,
+                          fontSize: '12px',
+                        }}
+                      >
+                        ₹{preset}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
 
-              {addTab === 'manual' && manualPaymentEnabled ? (
+              {imbCheckout ? (
+                (() => {
+                  const upiQuery = imbCheckout.upiLink.includes('?')
+                    ? imbCheckout.upiLink.split('?')[1]
+                    : '';
+                  const gpayDirectUrl = upiQuery ? `tez://upi/pay?${upiQuery}` : imbCheckout.upiLink;
+                  const paytmDirectUrl =
+                    imbCheckout.paytmLink || (upiQuery ? `paytmmp://pay?${upiQuery}` : imbCheckout.upiLink);
+                  const otherAppsUrl = imbCheckout.upiLink;
+                  const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=4&data=${encodeURIComponent(imbCheckout.upiLink)}`;
+                  const mins = String(Math.floor(qrSecondsLeft / 60)).padStart(2, '0');
+                  const secs = String(qrSecondsLeft % 60).padStart(2, '0');
+
+                  const handleDownloadQr = async () => {
+                    try {
+                      const resp = await fetch(qrImgUrl);
+                      const blob = await resp.blob();
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = `SLV333-QR-${imbCheckout.amount}.png`;
+                      document.body.appendChild(a);
+                      a.click();
+                      a.remove();
+                      URL.revokeObjectURL(url);
+                      onToast('QR Code downloaded!');
+                    } catch {
+                      window.open(qrImgUrl, '_blank', 'noopener,noreferrer');
+                    }
+                  };
+
+                  return (
+                    <div
+                      style={{
+                        background: '#ffffff',
+                        border: '1px solid #e2e8f0',
+                        borderRadius: '18px',
+                        padding: '16px 14px',
+                        boxShadow: '0 4px 16px rgba(15, 23, 42, 0.06)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '12px',
+                        marginTop: '4px',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                          <div
+                            style={{
+                              width: '36px',
+                              height: '36px',
+                              borderRadius: '10px',
+                              background: '#064e3b',
+                              color: '#ffffff',
+                              fontWeight: 900,
+                              fontSize: '11px',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                            }}
+                          >
+                            UPI
+                          </div>
+                          <div>
+                            <div style={{ fontSize: '15px', fontWeight: 900, color: '#0f172a', lineHeight: 1.1 }}>
+                              SLV333
+                            </div>
+                            <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 500 }}>
+                              Scan &amp; pay instantly
+                            </div>
+                          </div>
+                        </div>
+                        <span
+                          style={{
+                            fontSize: '10px',
+                            fontWeight: 800,
+                            color: '#065f46',
+                            background: '#ecfdf5',
+                            border: '1px solid #a7f3d0',
+                            borderRadius: '9999px',
+                            padding: '4px 10px',
+                            letterSpacing: '0.04em',
+                          }}
+                        >
+                          SECURE
+                        </span>
+                      </div>
+
+                      <div>
+                        <div style={{ fontSize: '18px', fontWeight: 900, color: '#0f172a', lineHeight: 1.2 }}>
+                          Scan QR to Pay
+                        </div>
+                        <div style={{ fontSize: '13px', fontWeight: 600, color: '#475569', marginTop: '2px' }}>
+                          Amount to pay: <strong style={{ color: '#0f172a' }}>₹ {imbCheckout.amount.toFixed(2)}</strong>
+                        </div>
+                      </div>
+
+                      <div
+                        style={{
+                          background: '#f8fafc',
+                          border: '1px solid #e2e8f0',
+                          borderRadius: '14px',
+                          padding: '14px',
+                          textAlign: 'center',
+                        }}
+                      >
+                        {imbCheckout.upiLink && (
+                          <img
+                            src={qrImgUrl}
+                            alt="UPI QR Code"
+                            style={{
+                              width: '185px',
+                              height: '185px',
+                              margin: '0 auto',
+                              borderRadius: '12px',
+                              background: '#ffffff',
+                              padding: '8px',
+                              boxShadow: '0 2px 10px rgba(15, 23, 42, 0.08)',
+                            }}
+                          />
+                        )}
+                      </div>
+
+                      <div
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          background: '#f8fafc',
+                          border: '1px dashed #cbd5e1',
+                          borderRadius: '10px',
+                          padding: '8px 12px',
+                          fontSize: '12px',
+                          fontWeight: 600,
+                          color: '#475569',
+                        }}
+                      >
+                        <span>QR expires in</span>
+                        <span style={{ color: '#065f46', fontWeight: 900 }}>{mins}:{secs}</span>
+                      </div>
+
+                      <div
+                        style={{
+                          background: '#f8fafc',
+                          border: '1px solid #e2e8f0',
+                          borderRadius: '14px',
+                          padding: '12px',
+                        }}
+                      >
+                        <div
+                          style={{
+                            fontSize: '11px',
+                            fontWeight: 800,
+                            color: '#334155',
+                            letterSpacing: '0.04em',
+                            marginBottom: '10px',
+                          }}
+                        >
+                          PAY WITH DIRECT UPI APPS
+                        </div>
+
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                          <a
+                            href={gpayDirectUrl}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              padding: '11px 10px',
+                              borderRadius: '12px',
+                              background: '#ffffff',
+                              border: '1.5px solid #cbd5e1',
+                              color: '#1e293b',
+                              fontWeight: 800,
+                              fontSize: '13.5px',
+                              textDecoration: 'none',
+                            }}
+                          >
+                            G Pay
+                          </a>
+                          <a
+                            href={paytmDirectUrl}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              padding: '11px 10px',
+                              borderRadius: '12px',
+                              background: '#ffffff',
+                              border: '1.5px solid #38bdf8',
+                              color: '#0369a1',
+                              fontWeight: 800,
+                              fontSize: '13.5px',
+                              textDecoration: 'none',
+                            }}
+                          >
+                            Paytm
+                          </a>
+                          <a
+                            href={otherAppsUrl}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              padding: '11px 10px',
+                              borderRadius: '12px',
+                              background: '#ffffff',
+                              border: '1.5px solid #a855f7',
+                              color: '#6b21a8',
+                              fontWeight: 800,
+                              fontSize: '13px',
+                              textDecoration: 'none',
+                            }}
+                          >
+                            Other Apps
+                          </a>
+                          <button
+                            type="button"
+                            onClick={handleDownloadQr}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              padding: '11px 10px',
+                              borderRadius: '12px',
+                              background: '#f0fdf4',
+                              border: '1.5px dashed #16a34a',
+                              color: '#15803d',
+                              fontWeight: 800,
+                              fontSize: '13px',
+                            }}
+                          >
+                            Download
+                          </button>
+                        </div>
+                      </div>
+
+                      <div
+                        style={{
+                          textAlign: 'center',
+                          fontSize: '11px',
+                          fontWeight: 800,
+                          color: '#64748b',
+                          letterSpacing: '0.08em',
+                        }}
+                      >
+                        UPI • NPCI
+                      </div>
+
+                      <button
+                        type="button"
+                        disabled={checkingImbStatus}
+                        className="gold-gradient"
+                        onClick={async () => {
+                          setCheckingImbStatus(true);
+                          try {
+                            const res = await checkImbOrderStatusApi(imbCheckout.orderId);
+                            if (res.status === 'SUCCESS') {
+                              setImbCheckout(null);
+                              onRefreshAccount?.();
+                              setSubView('overview');
+                              onToast(`Payment successful! ₹${res.amount} added to wallet.`);
+                            } else if (res.status === 'FAILED') {
+                              setImbCheckout(null);
+                              onRefreshAccount?.();
+                              onToast('Payment failed or cancelled.');
+                            } else {
+                              onToast('Payment still pending. Complete payment in your UPI app.');
+                            }
+                          } catch {
+                            onToast('Unable to verify status right now.');
+                          } finally {
+                            setCheckingImbStatus(false);
+                          }
+                        }}
+                        style={{
+                          width: '100%',
+                          padding: '11px',
+                          borderRadius: '9999px',
+                          fontWeight: 800,
+                          fontSize: '13px',
+                        }}
+                      >
+                        {checkingImbStatus ? 'Checking...' : 'I Have Paid — Verify Status'}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setImbCheckout(null)}
+                        style={{
+                          width: '100%',
+                          padding: '8px',
+                          borderRadius: '10px',
+                          color: '#64748b',
+                          fontWeight: 700,
+                          fontSize: '12px',
+                        }}
+                      >
+                        Cancel / Change Amount
+                      </button>
+                    </div>
+                  );
+                })()
+              ) : addTab === 'manual' && manualPaymentEnabled ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                   <div style={{ background: '#fff9ec', border: '1px solid #e6c690', borderRadius: '12px', padding: '10px', textAlign: 'center' }}>
                     {manualPaymentNote && (
