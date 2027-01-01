@@ -116,6 +116,7 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
   } | null>(null);
   const [showOtherUpiApps, setShowOtherUpiApps] = useState(false);
   const [checkingImbStatus, setCheckingImbStatus] = useState(false);
+  const [qrSecondsLeft, setQrSecondsLeft] = useState(300);
 
   useEffect(() => {
     const fmt24to12 = (t: string) => {
@@ -190,6 +191,10 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
 
   useEffect(() => {
     if (!imbCheckout) return;
+    setQrSecondsLeft(300);
+    const countdown = window.setInterval(() => {
+      setQrSecondsLeft((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
     const timer = window.setInterval(() => {
       checkImbOrderStatusApi(imbCheckout.orderId)
         .then((res) => {
@@ -206,7 +211,10 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
         })
         .catch(() => {});
     }, 4000);
-    return () => window.clearInterval(timer);
+    return () => {
+      window.clearInterval(countdown);
+      window.clearInterval(timer);
+    };
   }, [imbCheckout]);
   const [bankHolder, setBankHolder] = useState('Sathyanarayana N');
   const [bankName, setBankName] = useState('State Bank of India');
@@ -657,133 +665,245 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
                     ? `intent://pay?${upiQuery}#Intent;scheme=upi;package=in.amazon.mShop.android.shopping;end`
                     : imbCheckout.upiLink;
 
+                  const qrUrl = imbCheckout.upiLink
+                    ? `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(imbCheckout.upiLink)}`
+                    : '';
+                  const mins = String(Math.floor(qrSecondsLeft / 60)).padStart(2, '0');
+                  const secs = String(qrSecondsLeft % 60).padStart(2, '0');
+
                   return (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '8px' }}>
-                      <div
-                        style={{
-                          background: '#fff9ec',
-                          border: '1px solid #e6c690',
-                          borderRadius: '12px',
-                          padding: '12px',
-                          textAlign: 'center',
-                        }}
-                      >
-                        <div style={{ fontSize: '12px', color: '#7b604d', fontWeight: 700 }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '12px',
+                        marginTop: '6px',
+                        background: '#ffffff',
+                        borderRadius: '18px',
+                        padding: '14px',
+                        border: '1px solid #e2e8f0',
+                      }}
+                    >
+                      {/* Header row matching reference */}
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <span
+                            style={{
+                              background: '#064e3b',
+                              color: '#ffffff',
+                              fontWeight: 900,
+                              fontSize: '10px',
+                              padding: '7px 8px',
+                              borderRadius: '8px',
+                            }}
+                          >
+                            UPI
+                          </span>
+                          <div>
+                            <div style={{ fontSize: '14px', fontWeight: 900, color: '#0f172a', lineHeight: 1.1 }}>
+                              SLV333
+                            </div>
+                            <div style={{ fontSize: '10.5px', color: '#64748b' }}>
+                              Scan &amp; pay instantly
+                            </div>
+                          </div>
+                        </div>
+                        <span
+                          style={{
+                            background: '#ecfdf5',
+                            color: '#047857',
+                            border: '1px solid #a7f3d0',
+                            fontSize: '10px',
+                            fontWeight: 800,
+                            padding: '3px 9px',
+                            borderRadius: '9999px',
+                          }}
+                        >
+                          SECURE
+                        </span>
+                      </div>
+
+                      <div>
+                        <div style={{ fontSize: '17px', fontWeight: 900, color: '#0f172a' }}>
                           Scan QR to Pay
                         </div>
-                        <div style={{ fontSize: '22px', fontWeight: 900, color: '#540909', marginBottom: '6px' }}>
-                          ₹{imbCheckout.amount}
+                        <div style={{ fontSize: '13px', color: '#475569', fontWeight: 600 }}>
+                          Amount to pay: <strong style={{ color: '#0f172a' }}>₹{imbCheckout.amount.toFixed(2)}</strong>
                         </div>
-                        {imbCheckout.upiLink && (
+                      </div>
+
+                      {qrUrl && (
+                        <div
+                          style={{
+                            background: '#f8fafc',
+                            borderRadius: '14px',
+                            padding: '14px',
+                            textAlign: 'center',
+                            border: '1px solid #e2e8f0',
+                          }}
+                        >
                           <img
-                            src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(imbCheckout.upiLink)}`}
+                            src={qrUrl}
                             alt="UPI QR Code"
                             style={{
-                              width: '160px',
-                              height: '160px',
-                              margin: '0 auto 6px',
+                              width: '175px',
+                              height: '175px',
+                              margin: '0 auto',
                               borderRadius: '10px',
-                              border: '1px solid #ebd3aa',
-                              background: '#fff',
-                              padding: '4px',
+                              background: '#ffffff',
+                              padding: '6px',
+                              boxShadow: '0 2px 10px rgba(0,0,0,0.06)',
                             }}
                           />
-                        )}
-                        <div style={{ fontSize: '10.5px', color: '#7b604d' }}>
-                          Order ID: {imbCheckout.orderId}
-                        </div>
-                      </div>
-
-                      <div style={{ fontSize: '11.5px', fontWeight: 800, color: '#540909', textAlign: 'center' }}>
-                        PAY WITH DIRECT UPI APPS
-                      </div>
-
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-                        <a
-                          href={gpayDirectUrl}
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            padding: '11px 10px',
-                            borderRadius: '12px',
-                            background: '#ffffff',
-                            border: '1.5px solid #cbd5e1',
-                            color: '#1e293b',
-                            fontWeight: 800,
-                            fontSize: '13px',
-                            textDecoration: 'none',
-                          }}
-                        >
-                          Google Pay
-                        </a>
-                        <a
-                          href={paytmDirectUrl}
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            padding: '11px 10px',
-                            borderRadius: '12px',
-                            background: '#00baf2',
-                            color: '#ffffff',
-                            fontWeight: 800,
-                            fontSize: '13px',
-                            textDecoration: 'none',
-                          }}
-                        >
-                          Paytm
-                        </a>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => setShowOtherUpiApps((v) => !v)}
-                        style={{
-                          width: '100%',
-                          padding: '10px',
-                          borderRadius: '12px',
-                          background: '#fff0d4',
-                          border: '1.5px solid #d97706',
-                          color: '#540909',
-                          fontWeight: 800,
-                          fontSize: '13px',
-                        }}
-                      >
-                        {showOtherUpiApps ? 'Hide Other Apps ▲' : 'Other Apps (Navi, BHIM, WhatsApp, Amazon Pay) ▼'}
-                      </button>
-
-                      {showOtherUpiApps && (
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-                          {[
-                            { label: 'Navi UPI', href: naviDirectUrl },
-                            { label: 'BHIM UPI', href: bhimDirectUrl },
-                            { label: 'WhatsApp Pay', href: whatsappDirectUrl },
-                            { label: 'Amazon Pay', href: amazonDirectUrl },
-                            { label: 'All UPI Apps', href: imbCheckout.upiLink },
-                          ].map((appItem) => (
-                            <a
-                              key={appItem.label}
-                              href={appItem.href}
-                              style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                padding: '9px 8px',
-                                borderRadius: '10px',
-                                background: '#fffaf0',
-                                border: '1px solid #e6c690',
-                                color: '#3d0808',
-                                fontWeight: 700,
-                                fontSize: '12px',
-                                textDecoration: 'none',
-                              }}
-                            >
-                              {appItem.label}
-                            </a>
-                          ))}
                         </div>
                       )}
+
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          background: '#f8fafc',
+                          borderRadius: '10px',
+                          padding: '8px 12px',
+                          fontSize: '12px',
+                          border: '1px solid #e2e8f0',
+                        }}
+                      >
+                        <span style={{ color: '#475569', fontWeight: 600 }}>QR expires in</span>
+                        <span style={{ color: '#047857', fontWeight: 900 }}>{mins}:{secs}</span>
+                      </div>
+
+                      {/* PAY WITH DIRECT UPI APPS (2x2 grid: G Pay, Paytm, Other Apps, Download — NO PhonePe) */}
+                      <div
+                        style={{
+                          background: '#f8fafc',
+                          borderRadius: '14px',
+                          padding: '10px',
+                          border: '1px solid #e2e8f0',
+                        }}
+                      >
+                        <div style={{ fontSize: '10.5px', fontWeight: 800, color: '#475569', marginBottom: '8px', letterSpacing: '0.03em' }}>
+                          PAY WITH DIRECT UPI APPS
+                        </div>
+
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                          <a
+                            href={gpayDirectUrl}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              padding: '11px 10px',
+                              borderRadius: '10px',
+                              background: '#ffffff',
+                              border: '1px solid #cbd5e1',
+                              color: '#1e293b',
+                              fontWeight: 800,
+                              fontSize: '13.5px',
+                              textDecoration: 'none',
+                            }}
+                          >
+                            <span style={{ color: '#4285F4', marginRight: '3px' }}>G</span> Pay
+                          </a>
+
+                          <a
+                            href={paytmDirectUrl}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              padding: '11px 10px',
+                              borderRadius: '10px',
+                              background: '#ffffff',
+                              border: '1px solid #bae6fd',
+                              color: '#002970',
+                              fontWeight: 900,
+                              fontSize: '14px',
+                              textDecoration: 'none',
+                            }}
+                          >
+                            pay<span style={{ color: '#00baf2' }}>tm</span>
+                          </a>
+
+                          <button
+                            type="button"
+                            onClick={() => setShowOtherUpiApps((v) => !v)}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              padding: '11px 8px',
+                              borderRadius: '10px',
+                              background: '#ffffff',
+                              border: '1px solid #e6c690',
+                              color: '#540909',
+                              fontWeight: 800,
+                              fontSize: '12.5px',
+                            }}
+                          >
+                            Other Apps {showOtherUpiApps ? '▲' : '▼'}
+                          </button>
+
+                          <a
+                            href={qrUrl}
+                            download={`SLV333-QR-${imbCheckout.amount}.png`}
+                            target="_blank"
+                            rel="noreferrer"
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              padding: '11px 8px',
+                              borderRadius: '10px',
+                              background: '#ecfdf5',
+                              border: '1.5px dashed #34d399',
+                              color: '#047857',
+                              fontWeight: 800,
+                              fontSize: '13px',
+                              textDecoration: 'none',
+                            }}
+                          >
+                            Download
+                          </a>
+                        </div>
+
+                        {showOtherUpiApps && (
+                          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '8px' }}>
+                            {[
+                              { label: 'Navi UPI', href: naviDirectUrl },
+                              { label: 'BHIM UPI', href: bhimDirectUrl },
+                              { label: 'WhatsApp Pay', href: whatsappDirectUrl },
+                              { label: 'Amazon Pay', href: amazonDirectUrl },
+                              { label: 'All UPI Apps', href: imbCheckout.upiLink },
+                            ].map((appItem) => (
+                              <a
+                                key={appItem.label}
+                                href={appItem.href}
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  padding: '8px',
+                                  borderRadius: '8px',
+                                  background: '#ffffff',
+                                  border: '1px solid #cbd5e1',
+                                  color: '#1e293b',
+                                  fontWeight: 700,
+                                  fontSize: '12px',
+                                  textDecoration: 'none',
+                                }}
+                              >
+                                {appItem.label}
+                              </a>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      <div style={{ textAlign: 'center', fontSize: '10px', color: '#64748b', fontWeight: 700 }}>
+                        UPI • NPCI • Order: {imbCheckout.orderId}
+                      </div>
 
                       <button
                         type="button"
