@@ -115,7 +115,6 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
     upiLink: string;
   } | null>(null);
   const [qrSecondsLeft, setQrSecondsLeft] = useState(300);
-  const [checkingImbStatus, setCheckingImbStatus] = useState(false);
 
   useEffect(() => {
     const fmt24to12 = (t: string) => {
@@ -190,9 +189,12 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
 
   useEffect(() => {
     if (!imbCheckout) return;
-    const pollTimer = window.setInterval(() => {
+    let active = true;
+    const verifyStatus = () => {
+      if (!active) return;
       checkImbOrderStatusApi(imbCheckout.orderId)
         .then((res) => {
+          if (!active) return;
           if (res.status === 'SUCCESS') {
             setImbCheckout(null);
             onRefreshAccount?.();
@@ -205,13 +207,24 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
           }
         })
         .catch(() => {});
-    }, 4000);
+    };
+
+    const pollTimer = window.setInterval(verifyStatus, 2500);
+    const onResume = () => {
+      if (document.visibilityState === 'visible') verifyStatus();
+    };
+    window.addEventListener('focus', verifyStatus);
+    document.addEventListener('visibilitychange', onResume);
+
     const countdownTimer = window.setInterval(() => {
       setQrSecondsLeft((s) => (s > 0 ? s - 1 : 0));
     }, 1000);
     return () => {
+      active = false;
       window.clearInterval(pollTimer);
       window.clearInterval(countdownTimer);
+      window.removeEventListener('focus', verifyStatus);
+      document.removeEventListener('visibilitychange', onResume);
     };
   }, [imbCheckout]);
   const [bankHolder, setBankHolder] = useState('Sathyanarayana N');
@@ -892,43 +905,6 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
                       >
                         UPI • NPCI
                       </div>
-
-                      <button
-                        type="button"
-                        disabled={checkingImbStatus}
-                        className="gold-gradient"
-                        onClick={async () => {
-                          setCheckingImbStatus(true);
-                          try {
-                            const res = await checkImbOrderStatusApi(imbCheckout.orderId);
-                            if (res.status === 'SUCCESS') {
-                              setImbCheckout(null);
-                              onRefreshAccount?.();
-                              setSubView('overview');
-                              onToast(`Payment successful! ₹${res.amount} added to wallet.`);
-                            } else if (res.status === 'FAILED') {
-                              setImbCheckout(null);
-                              onRefreshAccount?.();
-                              onToast('Payment failed or cancelled.');
-                            } else {
-                              onToast('Payment still pending. Complete payment in your UPI app.');
-                            }
-                          } catch {
-                            onToast('Unable to verify status right now.');
-                          } finally {
-                            setCheckingImbStatus(false);
-                          }
-                        }}
-                        style={{
-                          width: '100%',
-                          padding: '11px',
-                          borderRadius: '9999px',
-                          fontWeight: 800,
-                          fontSize: '13px',
-                        }}
-                      >
-                        {checkingImbStatus ? 'Checking...' : 'I Have Paid — Verify Status'}
-                      </button>
 
                       <button
                         type="button"
