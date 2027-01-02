@@ -94,7 +94,7 @@ function parseTimeMinutes(t: string): number {
   return hh * 60 + mm;
 }
 
-function getMarketOrderIndex(name: string, openTime?: string): number {
+function getMarketOrderIndex(name: string): number {
   const norm = name
     .toLowerCase()
     .replace(/sitha/g, 'sita')
@@ -103,8 +103,6 @@ function getMarketOrderIndex(name: string, openTime?: string): number {
     .replace(/supreem/g, 'supreme')
     .replace(/kalyani/g, 'kalyan')
     .trim();
-
-  if (norm === 'main bazar') return 9999;
 
   const normalized =
     norm === 'kalyan day'
@@ -115,10 +113,7 @@ function getMarketOrderIndex(name: string, openTime?: string): number {
   const exactIdx = MARKET_SEQUENCE.indexOf(normalized);
   if (exactIdx !== -1) return exactIdx;
 
-  // Place any extra morning/day markets before Night Markets, and never after Main Bazar
-  const openMins = parseTimeMinutes(openTime || '');
-  if (norm.includes('morning') || openMins < 17 * 60) return 0.5;
-  return 500;
+  return 999;
 }
 
 function getIstMinutesNow(): number {
@@ -165,8 +160,8 @@ export const AppHome: React.FC<AppHomeProps> = ({
     .filter((m) => !m.type || m.type === 'Main Market')
     .slice()
     .sort((a, b) => {
-      const idxA = getMarketOrderIndex(a.name, a.openTime);
-      const idxB = getMarketOrderIndex(b.name, b.openTime);
+      const idxA = getMarketOrderIndex(a.name);
+      const idxB = getMarketOrderIndex(b.name);
       if (idxA !== idxB) return idxA - idxB;
       return parseTimeMinutes(a.openTime) - parseTimeMinutes(b.openTime);
     });
@@ -278,7 +273,7 @@ export const AppHome: React.FC<AppHomeProps> = ({
           padding: '8px 12px 5px',
         }}
       >
-        <h2 style={{ fontSize: '15.5px', fontWeight: 800, color: '#ffffff' }}>
+        <h2 style={{ fontSize: '15.5px', fontWeight: 800, color: '#3d0808' }}>
           {activeTab === 'Main Market'
             ? t.todaysMarkets
             : activeTab === 'Starline'

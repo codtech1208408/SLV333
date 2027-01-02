@@ -490,7 +490,7 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
             display: 'inline-flex',
             alignItems: 'center',
             gap: '6px',
-            color: '#ffe484',
+            color: '#5c0707',
             fontSize: '13px',
             fontWeight: 700,
             marginBottom: '12px',
@@ -1263,10 +1263,11 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
           style={{
             padding: '3px 11px',
             borderRadius: '9999px',
-            border: '1px solid rgba(255, 208, 70, 0.4)',
-            color: '#ffe484',
+            border: '1px solid #d9b87c',
+            background: '#ffffff',
+            color: '#5c0707',
             fontSize: '10.5px',
-            fontWeight: 600,
+            fontWeight: 700,
           }}
         >
           View All →

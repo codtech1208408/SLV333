@@ -39,7 +39,7 @@ export const AllMarketsPage: React.FC<AllMarketsPageProps> = ({
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
         <div>
           <h1 style={{ fontSize: '20px', fontWeight: 800 }}>All Matka Markets</h1>
-          <p style={{ fontSize: '12px', color: '#fde8c8' }}>
+          <p style={{ fontSize: '12px', color: '#6b4c3b' }}>
             {markets.length} Markets • Live Timings &amp; Results
           </p>
         </div>
@@ -276,7 +276,7 @@ export const MarketDetailsPage: React.FC<MarketDetailsPageProps> = ({
       <h2 style={{ fontSize: '16px', fontWeight: 800, marginBottom: '4px' }}>
         Game Categories
       </h2>
-      <p style={{ fontSize: '11.5px', color: '#fde8c8', marginBottom: '12px' }}>
+      <p style={{ fontSize: '11.5px', color: '#6b4c3b', marginBottom: '12px' }}>
         Free-play simulation &amp; informational categories (no real-money wagering).
       </p>
 
