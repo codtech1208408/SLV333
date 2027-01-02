@@ -883,7 +883,7 @@ export const WithdrawalsSection: React.FC<SectionProps> = ({ onToast }) => {
               <tr>
                 <th>#</th>
                 <th>User &amp; Request Info</th>
-                <th>Coins Requested</th>
+                <th>Amount Requested</th>
                 <th>Payment Details</th>
                 <th>Status</th>
                 <th>Action</th>

@@ -168,12 +168,12 @@ export const DashboardSection: React.FC<SectionProps> = ({ onToast }) => {
             </span>
           </div>
           <div className="slv-admin-kpi">
-            <span className="slv-admin-kpi-label">Total Coins Added</span>
+            <span className="slv-admin-kpi-label">Total Deposits</span>
             <span className="slv-admin-kpi-val">{fmtCurrency(s.totalCoinsAdded)}</span>
             <span style={{ fontSize: '11px', color: '#7b604d' }}>Verified Deposits</span>
           </div>
           <div className="slv-admin-kpi">
-            <span className="slv-admin-kpi-label">Coins in User Wallets</span>
+            <span className="slv-admin-kpi-label">Total User Wallet Balance</span>
             <span className="slv-admin-kpi-val">{fmtCurrency(s.coinsInWallets)}</span>
             <span style={{ fontSize: '11px', color: '#7b604d' }}>Current Liability</span>
           </div>
@@ -518,7 +518,7 @@ export const UsersSection: React.FC<SectionProps> = ({ onToast }) => {
             </div>
 
             <h4 style={{ fontSize: '13.5px', fontWeight: 700, marginBottom: '6px' }}>
-              Coin &amp; Withdrawal History ({selectedUser.transactions.length})
+              Wallet &amp; Withdrawal History ({selectedUser.transactions.length})
             </h4>
             <div className="slv-admin-table-wrap" style={{ marginBottom: '12px' }}>
               <table className="slv-admin-table">
@@ -678,28 +678,28 @@ export const CoinsSection: React.FC<SectionProps> = ({ onToast }) => {
     if (t.category === 'Deposits') {
       return (
         <span className="slv-badge slv-badge-green" style={{ marginBottom: '3px' }}>
-          Coins Purchased
+          Deposit
         </span>
       );
     }
     if (t.category === 'Withdrawals' && !titleLower.includes('admin')) {
       return (
         <span className="slv-badge slv-badge-red" style={{ marginBottom: '3px' }}>
-          Coins Withdrawn
+          Withdrawal
         </span>
       );
     }
     if (titleLower.includes('admin')) {
       return (
         <span className="slv-badge slv-badge-green" style={{ marginBottom: '3px' }}>
-          Coins Added (By Admin)
+          Added (By Admin)
         </span>
       );
     }
     if (t.category === 'Game Bets') {
       return (
         <span className="slv-badge slv-badge-red" style={{ marginBottom: '3px' }}>
-          Coins Debited (Usage)
+          Bet Debited
         </span>
       );
     }
@@ -975,9 +975,9 @@ export const CoinsSection: React.FC<SectionProps> = ({ onToast }) => {
 
             <select value={txType} onChange={(e) => { setTxType(e.target.value); setPage(1); }} className="slv-admin-select" style={{ width: '100%', padding: '7px 10px', fontSize: '12px' }}>
               <option value="All">All Transactions</option>
-              <option value="Deposits">Coins Purchased</option>
-              <option value="Withdrawals">Coins Withdrawn</option>
-              <option value="Game Bets">Coins Debited (Bids)</option>
+              <option value="Deposits">Deposits</option>
+              <option value="Withdrawals">Withdrawals</option>
+              <option value="Game Bets">Game Bets</option>
               <option value="Rewards">Rewards / Admin</option>
             </select>
 
@@ -1011,7 +1011,7 @@ export const CoinsSection: React.FC<SectionProps> = ({ onToast }) => {
                 <tr>
                   <th>#</th>
                   <th>User Details</th>
-                  <th>Total Purchased</th>
+                  <th>Total Deposits</th>
                   <th>Total Withdrawn</th>
                   <th>Transactions</th>
                   <th>Current Wallet</th>
@@ -1051,7 +1051,7 @@ export const CoinsSection: React.FC<SectionProps> = ({ onToast }) => {
                     <th>#</th>
                     <th>User Details</th>
                     <th>Transaction Details</th>
-                    <th>Coins</th>
+                    <th>Amount</th>
                     <th>Wallet Balance</th>
                     <th>Status</th>
                     <th>Date &amp; Time</th>
@@ -1061,7 +1061,7 @@ export const CoinsSection: React.FC<SectionProps> = ({ onToast }) => {
                   {pagedTxs.length === 0 ? (
                     <tr>
                       <td colSpan={7} style={{ textAlign: 'center', color: '#7b604d' }}>
-                        No coin transactions match the selected filters.
+                        No transactions match the selected filters.
                       </td>
                     </tr>
                   ) : (
