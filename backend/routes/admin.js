@@ -982,6 +982,13 @@ router.post('/results', async (req, res, next) => {
     market.latestResult = fullResult;
     await market.save();
 
+    await Notification.create({
+      userId: null,
+      category: 'Market Result',
+      title: `${market.name} Result Declared`,
+      message: `${market.name} (${resultDate}): ${fullResult}`,
+    });
+
     await settleBidsForResult({
       marketId: market._id,
       marketName: market.name,

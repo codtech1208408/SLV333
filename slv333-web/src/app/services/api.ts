@@ -410,3 +410,7 @@ export async function checkImbOrderStatusApi(orderId: string): Promise<{
     body: JSON.stringify({ orderId }),
   });
 }
+
+export async function markAllNotificationsReadApi(): Promise<void> {
+  await apiRequest('/api/app/notifications/read-all', { method: 'POST' }).catch(() => {});
+}

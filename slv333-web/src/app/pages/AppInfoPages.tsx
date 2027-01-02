@@ -22,7 +22,7 @@ import {
   RESULT_CHARTS_LIST,
 } from '../data/mockData';
 import type { AppLanguage, MarketItem, NotificationItem } from '../types';
-import { fetchAppSettingsApi, fetchResultChartsApi, type LiveChartRecord } from '../services/api';
+import { fetchAppSettingsApi, fetchNotificationsApi, fetchResultChartsApi, type LiveChartRecord } from '../services/api';
 
 export const ReferEarnPage: React.FC<{
   referralCode: string;
@@ -757,40 +757,84 @@ export const NotificationsPage: React.FC<{ onToast: (msg: string) => void }> = (
   onToast,
 }) => {
   const [items, setItems] = useState<NotificationItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [marketFilter, setMarketFilter] = useState('All');
+
+  useEffect(() => {
+    fetchNotificationsApi()
+      .then((list) => setItems(list))
+      .catch(() => onToast('Unable to load notifications right now.'))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const marketNames = Array.from(
+    new Set(
+      items
+        .filter((n) => n.category === 'Market Result')
+        .map((n) => n.title.replace(/\s*Result Declared$/i, '').trim())
+        .filter(Boolean)
+    )
+  ).sort();
+
+  const filtered =
+    marketFilter === 'All'
+      ? items
+      : items.filter((n) => n.title.toLowerCase().includes(marketFilter.toLowerCase()));
 
   return (
     <div style={{ padding: '14px 12px 24px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Bell size={22} color="#ffd046" />
-          <h1 style={{ fontSize: '20px', fontWeight: 800 }}>Notifications</h1>
+          <Bell size={22} color="#8f1111" />
+          <h1 style={{ fontSize: '20px', fontWeight: 800, color: '#3d0808' }}>Notifications</h1>
         </div>
         <button
           type="button"
           onClick={() => {
             setItems([]);
-            onToast('Cleared all notifications');
+            onToast('Cleared notifications view');
           }}
           style={{
             display: 'inline-flex',
             alignItems: 'center',
             gap: '4px',
             fontSize: '12px',
-            color: '#ffe484',
-            fontWeight: 600,
+            color: '#8f1111',
+            fontWeight: 700,
           }}
         >
           <Trash2 size={13} /> Clear All
         </button>
       </div>
 
-      {items.length === 0 ? (
+      {marketNames.length > 0 && (
+        <div style={{ marginBottom: '12px' }}>
+          <select
+            className="app-input"
+            value={marketFilter}
+            onChange={(e) => setMarketFilter(e.target.value)}
+          >
+            <option value="All">All Games ({items.length})</option>
+            {marketNames.map((m) => (
+              <option key={m} value={m}>
+                {m}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      {loading ? (
+        <div className="app-cream-card" style={{ padding: '20px', textAlign: 'center', fontSize: '13px' }}>
+          Loading result notifications...
+        </div>
+      ) : filtered.length === 0 ? (
         <div className="app-cream-card" style={{ padding: '20px', textAlign: 'center', fontSize: '13px' }}>
           No notifications right now.
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          {items.map((n) => (
+          {filtered.map((n) => (
             <div
               key={n.id}
               className="app-cream-card"
@@ -807,11 +851,11 @@ export const NotificationsPage: React.FC<{ onToast: (msg: string) => void }> = (
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10.5px', color: '#8f1111', fontWeight: 700 }}>
                 <span>{n.category}</span>
-                <span>{n.read ? 'Read' : 'Unread'}</span>
+                <span>{n.read ? 'Read' : 'New'}</span>
               </div>
-              <div style={{ fontWeight: 800, fontSize: '14px', margin: '2px 0' }}>{n.title}</div>
-              <div style={{ fontSize: '12px', color: '#523b2c', marginBottom: '4px' }}>{n.message}</div>
-              <div style={{ fontSize: '10px', color: '#7b604d' }}>{n.dateTime}</div>
+              <div style={{ fontWeight: 800, fontSize: '14px', margin: '2px 0', color: '#3d0808' }}>{n.title}</div>
+              <div style={{ fontSize: '13px', fontWeight: 700, color: '#540909', marginBottom: '4px' }}>{n.message}</div>
+              <div style={{ fontSize: '10.5px', color: '#7b604d' }}>{n.dateTime}</div>
             </div>
           ))}
         </div>

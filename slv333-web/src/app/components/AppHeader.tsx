@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Menu, Headphones, Globe, ChevronDown, Wallet, ShoppingCart } from 'lucide-react';
+import { Menu, Headphones, Bell, Globe, ChevronDown, Wallet, ShoppingCart } from 'lucide-react';
 import type { AppLanguage, AppRoute } from '../types';
 import { APP_LANGUAGES } from '../data/mockData';
 
@@ -10,6 +10,7 @@ interface AppHeaderProps {
   onLanguageChange: (lang: AppLanguage) => void;
   walletBalance: string;
   cartCount?: number;
+  unreadNotifications?: number;
 }
 
 export const AppHeader: React.FC<AppHeaderProps> = ({
@@ -19,6 +20,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   onLanguageChange,
   walletBalance,
   cartCount = 0,
+  unreadNotifications = 0,
 }) => {
   const [langOpen, setLangOpen] = useState(false);
 
@@ -91,6 +93,38 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             </span>
           </button>
         )}
+        <button
+          type="button"
+          className="app-icon-circle"
+          onClick={() => onNavigate('notifications')}
+          aria-label="Notifications"
+          style={{ width: '31px', height: '31px', position: 'relative' }}
+        >
+          <Bell size={15} />
+          {unreadNotifications > 0 && (
+            <span
+              style={{
+                position: 'absolute',
+                top: '-3px',
+                right: '-4px',
+                minWidth: '15px',
+                height: '15px',
+                borderRadius: '9999px',
+                background: '#dc2626',
+                color: '#ffffff',
+                fontSize: '9.5px',
+                fontWeight: 800,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: '0 3px',
+              }}
+            >
+              {unreadNotifications > 99 ? '99+' : unreadNotifications}
+            </span>
+          )}
+        </button>
+
         <button
           type="button"
           className="app-icon-circle"

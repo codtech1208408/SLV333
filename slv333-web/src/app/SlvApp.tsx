@@ -17,8 +17,10 @@ import {
   fetchLiveMarketsApi,
   fetchMeApi,
   fetchMyBidsApi,
+  fetchNotificationsApi,
   fetchTransactionsApi,
   logoutApi,
+  markAllNotificationsReadApi,
   setAuthToken,
   submitBidApi,
   withdrawWalletApi,
@@ -83,6 +85,7 @@ export const SlvApp: React.FC = () => {
   const [referralEarnings, setReferralEarnings] = useState(0);
   const [appSettings, setAppSettings] = useState<PublicAppSettings | null>(null);
   const [showHomePopup, setShowHomePopup] = useState(false);
+  const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [cartCoins, setCartCoins] = useState<number[]>([]);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -492,8 +495,34 @@ export const SlvApp: React.FC = () => {
 
   const scrollRef = React.useRef<HTMLElement>(null);
 
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const loadNotifCount = () => {
+      fetchNotificationsApi()
+        .then((list) => {
+          const seenRaw = localStorage.getItem('slv_notif_seen_ids') || '[]';
+          const seenIds = new Set<string>(JSON.parse(seenRaw));
+          const count = list.filter((n) => !n.read && !seenIds.has(n.id)).length;
+          setUnreadNotifications(count);
+        })
+        .catch(() => {});
+    };
+    loadNotifCount();
+    const timer = window.setInterval(loadNotifCount, 60000);
+    return () => window.clearInterval(timer);
+  }, [isAuthenticated]);
+
   const navigate = (next: AppRoute) => {
     setRoute(next);
+    if (next === 'notifications') {
+      fetchNotificationsApi()
+        .then((list) => {
+          localStorage.setItem('slv_notif_seen_ids', JSON.stringify(list.map((n) => n.id)));
+        })
+        .catch(() => {});
+      setUnreadNotifications(0);
+      markAllNotificationsReadApi();
+    }
     scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -538,6 +567,7 @@ export const SlvApp: React.FC = () => {
           }}
           walletBalance={walletBalance}
           cartCount={cartCoins.length}
+          unreadNotifications={unreadNotifications}
         />
 
         <AppDrawer
@@ -548,7 +578,7 @@ export const SlvApp: React.FC = () => {
           userPhone={userPhone}
           walletBalance={walletBalance}
           referralCode={referralCode}
-          unreadNotifications={3}
+          unreadNotifications={unreadNotifications}
           cartCount={cartCoins.length}
           language={language}
           onLanguageChange={(l) => {
