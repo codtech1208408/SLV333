@@ -75,6 +75,7 @@ const appSettingSchema = new mongoose.Schema(
       default: [],
     },
     notificationsEnabled: { type: Boolean, default: true },
+    googleSiteVerification: { type: String, default: '', trim: true },
     gameRates: {
       type: [
         {

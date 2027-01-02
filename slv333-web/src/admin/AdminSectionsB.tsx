@@ -1213,6 +1213,20 @@ export const SettingsSection: React.FC<SectionProps> = ({ onToast }) => {
             />
           </div>
           <div>
+            <label style={{ fontSize: '11.5px', fontWeight: 700 }}>Google Search Console Verification Code</label>
+            <input
+              type="text"
+              placeholder="Paste google-site-verification token"
+              value={settings.googleSiteVerification || ''}
+              onChange={(e) => setSettings({ ...settings, googleSiteVerification: e.target.value })}
+              className="slv-admin-input"
+              style={{ width: '100%' }}
+            />
+            <span style={{ fontSize: '10.5px', color: '#7b604d' }}>
+              Sitemap: <strong>https://slv333.in/sitemap.xml</strong> &bull; Robots: <strong>https://slv333.in/robots.txt</strong>
+            </span>
+          </div>
+          <div>
             <label style={{ fontSize: '11.5px', fontWeight: 700 }}>Withdrawal Timing Start</label>
             <input
               type="text"

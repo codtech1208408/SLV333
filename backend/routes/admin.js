@@ -1210,6 +1210,7 @@ router.patch('/settings', async (req, res, next) => {
       'homePopupMessage',
       'sliderImages',
       'notificationsEnabled',
+      'googleSiteVerification',
       'coinPacks',
       'gameRates',
       'apiProviderName',

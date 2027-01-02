@@ -14,6 +14,62 @@ import { AdminPanel } from './admin/AdminPanel';
 export function App() {
   const pathname =
     typeof window !== 'undefined' ? window.location.pathname.toLowerCase() : '';
+  const [currentPage, setCurrentPage] = useState<PageRoute>('home');
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const seoMap: Record<string, { title: string; desc: string; canonical: string; robots: string }> = {
+      admin: {
+        title: 'SLV333 Admin Control Panel',
+        desc: 'SLV333 Administration Portal',
+        canonical: 'https://slv333.in/admin',
+        robots: 'noindex, nofollow',
+      },
+      app: {
+        title: 'SLV333 App — Live Matka Markets, Charts & Wallet',
+        desc: 'Open the SLV333 web app for live Kalyan, Sridevi, Milan, Rajdhani markets, Jodi & Panel charts, and instant wallet access.',
+        canonical: 'https://slv333.in/app',
+        robots: 'index, follow',
+      },
+      download: {
+        title: 'Download SLV333 App — Install on Mobile & Desktop',
+        desc: 'Install the official SLV333 app on Android, iOS, or Desktop for instant Matka results and fast access.',
+        canonical: 'https://slv333.in/download',
+        robots: 'index, follow',
+      },
+      about: {
+        title: 'About SLV333 — Trusted Online Matka Platform',
+        desc: 'Learn about SLV333, our fair play standards, live market coverage, and 24x7 support.',
+        canonical: 'https://slv333.in/about',
+        robots: 'index, follow',
+      },
+      offers: {
+        title: 'SLV333 Offers — Welcome Bonus & Referral Rewards',
+        desc: 'Explore SLV333 signup bonuses, deposit offers, and Refer & Earn rewards.',
+        canonical: 'https://slv333.in/offers',
+        robots: 'index, follow',
+      },
+      home: {
+        title: 'SLV333 — Play Matka Online | Fast, Secure & Trusted',
+        desc: "SLV333 — India's trusted online Matka platform. Live Kalyan, Sridevi, Milan, Rajdhani results, historical charts from 2011, and instant withdrawals.",
+        canonical: 'https://slv333.in/',
+        robots: 'index, follow',
+      },
+    };
+    const key = pathname.startsWith('/admin')
+      ? 'admin'
+      : pathname.startsWith('/app')
+        ? 'app'
+        : currentPage;
+    const cfg = seoMap[key] || seoMap.home;
+    document.title = cfg.title;
+    const descEl = document.querySelector('meta[name="description"]');
+    if (descEl) descEl.setAttribute('content', cfg.desc);
+    const robotsEl = document.querySelector('meta[name="robots"]');
+    if (robotsEl) robotsEl.setAttribute('content', cfg.robots);
+    const canonEl = document.querySelector('link[rel="canonical"]');
+    if (canonEl) canonEl.setAttribute('href', cfg.canonical);
+  }, [pathname, currentPage]);
 
   if (pathname.startsWith('/admin')) {
     return <AdminPanel />;
@@ -22,7 +78,6 @@ export function App() {
   if (pathname.startsWith('/app')) {
     return <SlvApp />;
   }
-  const [currentPage, setCurrentPage] = useState<PageRoute>('home');
   const [language, setLanguage] = useState<LanguageCode>('English');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
