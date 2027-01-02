@@ -25,15 +25,15 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   const [langOpen, setLangOpen] = useState(false);
 
   return (
-    <header className="app-top-header">
-      <div className="app-header-left" style={{ gap: '6px', flexShrink: 0 }}>
+    <header className="app-top-header" style={{ padding: '0 8px', gap: '4px' }}>
+      <div className="app-header-left" style={{ gap: '5px', flexShrink: 0 }}>
         <button
           type="button"
           onClick={onOpenDrawer}
           aria-label="Open menu"
           style={{ color: '#ffffff', display: 'inline-flex', padding: '2px', flexShrink: 0 }}
         >
-          <Menu size={22} />
+          <Menu size={21} />
         </button>
 
         <button
@@ -53,7 +53,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             src="/slv333-logo-clean.png"
             alt="SLV333"
             style={{
-              height: '44px',
+              height: '38px',
               width: 'auto',
               objectFit: 'contain',
               display: 'block',
@@ -100,9 +100,9 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           className="app-icon-circle"
           onClick={() => onNavigate('notifications')}
           aria-label="Notifications"
-          style={{ width: '28px', height: '28px', position: 'relative' }}
+          style={{ width: '27px', height: '27px', position: 'relative' }}
         >
-          <Bell size={14} />
+          <Bell size={13} />
           {unreadNotifications > 0 && (
             <span
               style={{
@@ -132,9 +132,9 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           className="app-icon-circle"
           onClick={() => onNavigate('support')}
           aria-label="Customer Support"
-          style={{ width: '28px', height: '28px' }}
+          style={{ width: '27px', height: '27px' }}
         >
-          <Headphones size={14} />
+          <Headphones size={13} />
         </button>
 
         <div style={{ position: 'relative' }}>
@@ -154,9 +154,9 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
               fontWeight: 600,
             }}
           >
-            <Globe size={12} />
-            <span>{language}</span>
-            <ChevronDown size={11} />
+            <Globe size={11} />
+            <span>{language.slice(0, 2).toUpperCase()}</span>
+            <ChevronDown size={10} />
           </button>
 
           {langOpen && (
@@ -208,10 +208,11 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           type="button"
           className="app-wallet-pill"
           onClick={() => onNavigate('funds')}
+          style={{ padding: '3px 5px 3px 7px', fontSize: '11px', gap: '4px' }}
         >
-          <Wallet size={14} />
+          <Wallet size={13} />
           <span>{walletBalance}</span>
-          <span className="app-wallet-plus">+</span>
+          <span className="app-wallet-plus" style={{ width: '16px', height: '16px', fontSize: '12px' }}>+</span>
         </button>
       </div>
     </header>
