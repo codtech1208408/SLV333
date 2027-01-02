@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { LaurelTitle } from '../components/LaurelTitle';
 import { PhoneMockup } from '../components/PhoneMockup';
+import { triggerPwaInstall } from '../utils/pwaInstall';
 
 interface DownloadPageProps {
   onActionNotice: (msg: string) => void;
@@ -111,11 +112,10 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ onActionNotice }) =>
             <button
               type="button"
               className="gold-gradient btn-shimmer"
-              onClick={() =>
-                onActionNotice(
-                  'Visual Preview Only — APK download (v1.0.5 • 28 MB) is disabled in preview.'
-                )
-              }
+              onClick={async () => {
+                const res = await triggerPwaInstall();
+                onActionNotice(res.message);
+              }}
               style={{
                 width: '100%',
                 maxWidth: '480px',
@@ -132,10 +132,10 @@ export const DownloadPage: React.FC<DownloadPageProps> = ({ onActionNotice }) =>
               <Download size={28} strokeWidth={2.4} />
               <div style={{ textAlign: 'left' }}>
                 <div style={{ fontSize: '19px', fontWeight: 800, lineHeight: 1.15 }}>
-                  Download APK
+                  Install SLV333 App
                 </div>
                 <div style={{ fontSize: '12px', fontWeight: 600, opacity: 0.88 }}>
-                  Version 1.0.5 &nbsp;|&nbsp; Size: 28 MB
+                  One-Tap Install • Works on Mobile &amp; Desktop
                 </div>
               </div>
             </button>

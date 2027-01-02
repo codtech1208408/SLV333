@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Eye,
   EyeOff,
@@ -9,7 +9,10 @@ import {
   Gift,
   ArrowLeft,
   CheckCircle2,
+  DownloadCloud,
+  X,
 } from 'lucide-react';
+import { isAppInstalled, triggerPwaInstall } from '../../utils/pwaInstall';
 import {
   forgotPasswordApi,
   loginApi,
@@ -118,6 +121,20 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ onSuccess }) => {
   const [showConfirmPass, setShowConfirmPass] = useState(false);
   const [showResetPass, setShowResetPass] = useState(false);
   const [showResetConfirmPass, setShowResetConfirmPass] = useState(false);
+  const [showInstallCard, setShowInstallCard] = useState(() => !isAppInstalled());
+
+  useEffect(() => {
+    const onDone = () => setShowInstallCard(false);
+    window.addEventListener('slv-install-done', onDone);
+    return () => window.removeEventListener('slv-install-done', onDone);
+  }, []);
+
+  const handleInstallApp = async () => {
+    const res = await triggerPwaInstall();
+    setError('');
+    setInfo(res.message);
+    if (res.status === 'accepted') setShowInstallCard(false);
+  };
 
   // Registration state
   const [fullName, setFullName] = useState('');
@@ -432,19 +449,53 @@ export const AuthScreens: React.FC<AuthScreensProps> = ({ onSuccess }) => {
                 {busy ? 'Please wait...' : 'Sign In'}
               </button>
 
-              <button
-                type="button"
-                onClick={() => onSuccess({ name: 'Sathyanarayana N', phone: '+91 8519821491' })}
-                style={{
-                  fontSize: '12px',
-                  color: '#750b0b',
-                  fontWeight: 600,
-                  textDecoration: 'underline',
-                  marginTop: '2px',
-                }}
-              >
-                Quick Preview App Dashboard →
-              </button>
+              {showInstallCard && (
+                <div
+                  style={{
+                    marginTop: '8px',
+                    padding: '12px',
+                    borderRadius: '14px',
+                    background: '#f8fafc',
+                    border: '1px solid #e2e8f0',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '10px',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <DownloadCloud size={18} color="#eab308" />
+                      <span style={{ fontSize: '13.5px', fontWeight: 800, color: '#1e293b' }}>
+                        Download App
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowInstallCard(false)}
+                      aria-label="Close download card"
+                      style={{ color: '#64748b', padding: '2px', display: 'inline-flex' }}
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleInstallApp}
+                    style={{
+                      width: '100%',
+                      padding: '10px 14px',
+                      borderRadius: '10px',
+                      background: '#10b981',
+                      color: '#ffffff',
+                      fontWeight: 800,
+                      fontSize: '13.5px',
+                      boxShadow: '0 2px 8px rgba(16, 185, 129, 0.25)',
+                    }}
+                  >
+                    Download Now
+                  </button>
+                </div>
+              )}
             </form>
           )}
 
