@@ -125,6 +125,63 @@ export async function updateAdminBidApi(id: string, payload: { result?: string; 
   });
 }
 
+export async function revertAdminBidApi(id: string) {
+  return adminRequest<{ bid: any; walletBalance: number }>(`/api/admin/bids/${id}/revert`, {
+    method: 'POST',
+  });
+}
+
+export async function fetchAdminMarketPnlApi(from = '', to = '') {
+  const q = new URLSearchParams();
+  if (from) q.set('from', from);
+  if (to) q.set('to', to);
+  return adminRequest<{ markets: any[] }>(`/api/admin/reports/market-pnl?${q.toString()}`);
+}
+
+export async function fetchAdminLoadCheckApi(params: {
+  date?: string;
+  market?: string;
+  session?: string;
+  category?: string;
+}) {
+  const q = new URLSearchParams();
+  if (params.date) q.set('date', params.date);
+  if (params.market) q.set('market', params.market);
+  if (params.session) q.set('session', params.session);
+  if (params.category) q.set('category', params.category);
+  return adminRequest<{ items: any[] }>(`/api/admin/reports/load-check?${q.toString()}`);
+}
+
+export async function fetchAdminWinnerPredictionApi(params: {
+  date?: string;
+  market: string;
+  bidNumber: string;
+  category?: string;
+}) {
+  const q = new URLSearchParams();
+  if (params.date) q.set('date', params.date);
+  q.set('market', params.market);
+  q.set('bidNumber', params.bidNumber);
+  if (params.category) q.set('category', params.category);
+  return adminRequest<{ winners: any[]; summary: { count: number; totalStake: number; totalPayout: number } }>(
+    `/api/admin/reports/winner-prediction?${q.toString()}`
+  );
+}
+
+export async function fetchAdminFinanceSummaryApi(from = '', to = '') {
+  const q = new URLSearchParams();
+  if (from) q.set('from', from);
+  if (to) q.set('to', to);
+  return adminRequest<{ summary: any; deposits: any[]; withdrawals: any[] }>(
+    `/api/admin/reports/finance-summary?${q.toString()}`
+  );
+}
+
+export async function searchAdminUserBankApi(query: string) {
+  const q = new URLSearchParams({ q: query });
+  return adminRequest<{ results: any[] }>(`/api/admin/users/bank-search?${q.toString()}`);
+}
+
 export async function fetchAdminRevenueApi(range = 'all', from = '', to = '') {
   const q = new URLSearchParams({ range });
   if (from) q.set('from', from);

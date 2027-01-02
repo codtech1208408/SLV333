@@ -34,6 +34,7 @@ import {
   actOnManualDepositApi,
   fetchAdminBidsApi,
   updateAdminBidApi,
+  revertAdminBidApi,
   fetchAdminRevenueApi,
   exportRowsToCsv,
 } from './adminApi';
@@ -202,6 +203,32 @@ export const DashboardSection: React.FC<SectionProps> = ({ onToast }) => {
             <span className="slv-admin-kpi-label">Pending Withdrawals</span>
             <span className="slv-admin-kpi-val" style={{ color: '#b45b00' }}>{s.pendingWithdrawals ?? 0}</span>
             <span style={{ fontSize: '11px', color: '#7b604d' }}>Awaiting Approval</span>
+          </div>
+          <div className="slv-admin-kpi">
+            <span className="slv-admin-kpi-label">Today Bet Amount</span>
+            <span className="slv-admin-kpi-val">{fmtCurrency(s.todayBetAmount)}</span>
+            <span style={{ fontSize: '11px', color: '#7b604d' }}>Today&apos;s Total Stake</span>
+          </div>
+          <div className="slv-admin-kpi">
+            <span className="slv-admin-kpi-label">Today Deposit</span>
+            <span className="slv-admin-kpi-val" style={{ color: '#15803d' }}>{fmtCurrency(s.todayDeposit)}</span>
+            <span style={{ fontSize: '11px', color: '#7b604d' }}>Today&apos;s Verified Deposits</span>
+          </div>
+          <div className="slv-admin-kpi">
+            <span className="slv-admin-kpi-label">Today Winning / Profit</span>
+            <span className="slv-admin-kpi-val" style={{ color: (s.todayProfit ?? 0) >= 0 ? '#15803d' : '#b91c1c' }}>
+              {fmtCurrency(s.todayProfit)}
+            </span>
+            <span style={{ fontSize: '11px', color: '#7b604d' }}>
+              Win Payout: {fmtCurrency(s.todayWinAmount)}
+            </span>
+          </div>
+          <div className="slv-admin-kpi">
+            <span className="slv-admin-kpi-label">Zero Balance / Banned</span>
+            <span className="slv-admin-kpi-val">{s.zeroBalanceUsers ?? 0}</span>
+            <span style={{ fontSize: '11px', color: '#b91c1c' }}>
+              Banned / Suspended: {s.bannedUsers ?? 0}
+            </span>
           </div>
         </div>
       )}
@@ -1124,6 +1151,10 @@ export const BidsSection: React.FC<SectionProps> = ({ onToast }) => {
   const [customTo, setCustomTo] = useState('');
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('All');
+  const [marketFilter, setMarketFilter] = useState('All');
+  const [gameFilter, setGameFilter] = useState('All');
+  const [sessionFilter, setSessionFilter] = useState('All');
+  const [minAmount, setMinAmount] = useState('');
   const [page, setPage] = useState(1);
   const [bids, setBids] = useState<any[]>([]);
 
@@ -1150,6 +1181,17 @@ export const BidsSection: React.FC<SectionProps> = ({ onToast }) => {
     }
   };
 
+  const handleRevert = async (bid: any) => {
+    if (!window.confirm(`Revert bid ${bid.bidNo} and refund ₹${bid.amount} to customer wallet?`)) return;
+    try {
+      await revertAdminBidApi(bid._id);
+      onToast(`Bid ${bid.bidNo} reverted & ₹${bid.amount} refunded to wallet.`);
+      load();
+    } catch (err: any) {
+      onToast(err.message || 'Failed to revert bid');
+    }
+  };
+
   const totalBids = bids.length;
   const winBids = bids.filter((b) => b.result === 'Win').length;
   const lossBids = bids.filter((b) => b.result === 'Loss').length;
@@ -1157,8 +1199,16 @@ export const BidsSection: React.FC<SectionProps> = ({ onToast }) => {
   const todayStr = new Date().toISOString().slice(0, 10);
   const yesterdayStr = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
 
+  const marketOptions = Array.from(new Set(bids.map((b) => b.marketName).filter(Boolean))).sort();
+  const gameOptions = Array.from(new Set(bids.map((b) => b.category).filter(Boolean))).sort();
+
   const filteredBids = bids.filter((b) => {
     if (status !== 'All' && b.result !== status) return false;
+    if (marketFilter !== 'All' && b.marketName !== marketFilter) return false;
+    if (gameFilter !== 'All' && b.category !== gameFilter) return false;
+    const bSession = b.session || (String(b.category || '').toLowerCase().includes('close') ? 'Close' : 'Open');
+    if (sessionFilter !== 'All' && bSession !== sessionFilter) return false;
+    if (minAmount && Number(b.amount || 0) < Number(minAmount)) return false;
     const bDate = (b.bidDate || new Date(b.createdAt).toISOString().slice(0, 10)).slice(0, 10);
     if (dateFilter === 'today' && bDate !== todayStr) return false;
     if (dateFilter === 'yesterday' && bDate !== yesterdayStr) return false;
@@ -1170,7 +1220,7 @@ export const BidsSection: React.FC<SectionProps> = ({ onToast }) => {
     }
     if (search.trim()) {
       const q = search.trim().toLowerCase();
-      const hay = `${b.bidNo} ${b.marketName} ${b.bidNumber} ${b.category} ${b.userId?.fullName || ''}`.toLowerCase();
+      const hay = `${b.bidNo} ${b.marketName} ${b.bidNumber} ${b.category} ${b.userId?.fullName || ''} ${b.userId?.phone || ''}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -1327,16 +1377,38 @@ export const BidsSection: React.FC<SectionProps> = ({ onToast }) => {
               type="text"
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-              placeholder="Search Bid ID, Market, Digit..."
+              placeholder="Search Customer, Mobile, Bid ID, Market, Number..."
               className="slv-admin-input"
               style={{ width: '100%', paddingLeft: '30px' }}
             />
           </div>
+          <select value={marketFilter} onChange={(e) => { setMarketFilter(e.target.value); setPage(1); }} className="slv-admin-select">
+            <option value="All">All Markets</option>
+            {marketOptions.map((m) => <option key={m} value={m}>{m}</option>)}
+          </select>
+          <select value={gameFilter} onChange={(e) => { setGameFilter(e.target.value); setPage(1); }} className="slv-admin-select">
+            <option value="All">All Game Types</option>
+            {gameOptions.map((g) => <option key={g} value={g}>{g}</option>)}
+          </select>
+          <select value={sessionFilter} onChange={(e) => { setSessionFilter(e.target.value); setPage(1); }} className="slv-admin-select">
+            <option value="All">All Sessions</option>
+            <option value="Open">Open</option>
+            <option value="Close">Close</option>
+          </select>
+          <input
+            type="number"
+            value={minAmount}
+            onChange={(e) => { setMinAmount(e.target.value); setPage(1); }}
+            placeholder="Min ₹"
+            className="slv-admin-input"
+            style={{ width: '90px' }}
+          />
           <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className="slv-admin-select">
             <option value="All">All Statuses</option>
             <option value="Win">Win</option>
             <option value="Loss">Loss</option>
             <option value="Pending">Pending</option>
+            <option value="Reverted">Reverted</option>
           </select>
         </div>
 
@@ -1400,9 +1472,12 @@ export const BidsSection: React.FC<SectionProps> = ({ onToast }) => {
                           <div style={{ display: 'inline-block', background: '#fef3c7', color: '#92400e', fontWeight: 800, fontSize: '11px', padding: '2px 7px', borderRadius: '6px', marginBottom: '3px' }}>
                             {b.bidNo}
                           </div>
+                          <div style={{ fontWeight: 700, fontSize: '12px', color: '#540909' }}>
+                            {b.userId?.fullName || 'User'} ({b.userId?.phone || '—'})
+                          </div>
                           <div style={{ fontWeight: 700, fontSize: '12.5px' }}>Market: {b.marketName}</div>
                           <div style={{ fontSize: '11.5px', color: '#7b604d' }}>
-                            {b.category} &bull; Digit: <strong>{b.bidNumber}</strong>
+                            {b.session || (String(b.category || '').toLowerCase().includes('close') ? 'Close' : 'Open')} &bull; {b.category} &bull; Number: <strong>{b.bidNumber}</strong>
                           </div>
                         </td>
                         <td style={{ fontWeight: 800, fontSize: '14px', whiteSpace: 'nowrap' }}>{fmtCurrency(b.amount)}</td>
@@ -1417,13 +1492,30 @@ export const BidsSection: React.FC<SectionProps> = ({ onToast }) => {
                           <div style={{ fontSize: '11px', color: '#7b604d', marginTop: '3px' }}>{fmtDate(b.createdAt)}</div>
                         </td>
                         <td>
-                          <div style={{ display: 'flex', gap: '4px' }}>
+                          <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
                             <button type="button" onClick={() => handleSettle(b._id, 'Win')} className="slv-admin-btn-gold" style={{ padding: '4px 8px', fontSize: '11px' }}>
                               Win
                             </button>
                             <button type="button" onClick={() => handleSettle(b._id, 'Loss')} className="slv-admin-btn-outline" style={{ padding: '4px 8px', fontSize: '11px' }}>
                               Loss
                             </button>
+                            {b.result !== 'Reverted' && (
+                              <button
+                                type="button"
+                                onClick={() => handleRevert(b)}
+                                style={{
+                                  padding: '4px 8px',
+                                  fontSize: '11px',
+                                  borderRadius: '8px',
+                                  background: '#fee2e2',
+                                  color: '#b91c1c',
+                                  fontWeight: 700,
+                                  border: '1px solid #fecaca',
+                                }}
+                              >
+                                Revert
+                              </button>
+                            )}
                           </div>
                         </td>
                       </tr>

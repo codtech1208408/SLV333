@@ -13,11 +13,12 @@ const bidSchema = new mongoose.Schema(
       index: true,
     },
     category: { type: String, required: true, trim: true },
+    session: { type: String, enum: ['Open', 'Close', ''], default: '' },
     bidNumber: { type: String, required: true, trim: true },
     amount: { type: Number, required: true, min: 0 },
     result: {
       type: String,
-      enum: ['Pending', 'Win', 'Loss'],
+      enum: ['Pending', 'Win', 'Loss', 'Reverted'],
       default: 'Pending',
       index: true,
     },

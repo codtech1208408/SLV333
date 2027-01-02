@@ -98,6 +98,10 @@ router.get('/overview', async (req, res, next) => {
       recentTransactions,
       activeMarkets,
       setting,
+      zeroBalanceUsers,
+      bannedUsers,
+      todayBidAgg,
+      todayTxAgg,
     ] = await Promise.all([
       User.countDocuments({ role: 'user' }),
       User.countDocuments({ role: 'user', accountStatus: 'Active' }),
@@ -135,6 +139,16 @@ router.get('/overview', async (req, res, next) => {
         .lean(),
       Market.countDocuments({ isActive: true }),
       getOrCreateSettings(),
+      User.countDocuments({ role: 'user', walletBalance: { $lte: 0 } }),
+      User.countDocuments({ role: 'user', accountStatus: { $in: ['Suspended', 'Blocked', 'Banned'] } }),
+      Bid.aggregate([
+        { $match: { ...buildDateFilter('daily'), result: { $ne: 'Reverted' } } },
+        { $group: { _id: null, betAmount: { $sum: '$amount' }, winAmount: { $sum: '$payout' } } },
+      ]),
+      Transaction.aggregate([
+        { $match: { ...buildDateFilter('daily'), category: 'Deposits', status: { $in: ['Success', 'Credited'] } } },
+        { $group: { _id: null, total: { $sum: '$amount' } } },
+      ]),
     ]);
 
     let totalCoinsAdded = 0;
@@ -181,6 +195,12 @@ router.get('/overview', async (req, res, next) => {
         totalWithdrawals,
         pendingWithdrawals,
         activeMarkets,
+        zeroBalanceUsers,
+        bannedUsers,
+        todayBetAmount: todayBidAgg[0]?.betAmount || 0,
+        todayWinAmount: todayBidAgg[0]?.winAmount || 0,
+        todayProfit: (todayBidAgg[0]?.betAmount || 0) - (todayBidAgg[0]?.winAmount || 0),
+        todayDeposit: todayTxAgg[0]?.total || 0,
       },
       matkaApi: {
         providerName: setting.apiProviderName || 'SLV333 Live Matka Feed',
@@ -410,6 +430,305 @@ router.patch('/bids/:id', async (req, res, next) => {
       `Updated Bid ${bid.bidNo} to ${bid.result} (payout ₹${bid.payout})`
     );
     return res.json({ bid });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.post('/bids/:id/revert', async (req, res, next) => {
+  try {
+    const bid = await Bid.findById(req.params.id);
+    if (!bid) return res.status(404).json({ error: 'Bid not found.' });
+    if (bid.result === 'Reverted') {
+      return res.status(400).json({ error: 'This bid is already reverted.' });
+    }
+
+    const user = await User.findById(bid.userId);
+    if (!user) return res.status(404).json({ error: 'Bid user not found.' });
+
+    const refundAmount = Number(bid.amount) || 0;
+    const deductPayout = bid.result === 'Win' ? Number(bid.payout) || 0 : 0;
+    user.walletBalance = Math.max(0, (user.walletBalance || 0) + refundAmount - deductPayout);
+    await user.save();
+
+    bid.result = 'Reverted';
+    bid.payout = 0;
+    await bid.save();
+
+    const refNo = `SLVREV${Date.now().toString().slice(-6)}${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
+    await Transaction.create({
+      referenceNo: refNo,
+      userId: user._id,
+      category: 'Deposits',
+      title: `Bid Revert Refund (${bid.bidNo})`,
+      subtitle: `${bid.marketName} • ${bid.category} (${bid.bidNumber})`,
+      amount: refundAmount,
+      isCredit: true,
+      status: 'Credited',
+    });
+
+    await logAdminActivity(
+      req.user.id,
+      'Bid Reverted',
+      `Reverted Bid ${bid.bidNo} (₹${refundAmount}) for ${user.fullName || user.phone}`
+    );
+
+    const populated = await Bid.findById(bid._id).populate('userId', 'fullName phone email').lean();
+    return res.json({ bid: populated, walletBalance: user.walletBalance });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// Market-wise Profit & Loss Report
+router.get('/reports/market-pnl', async (req, res, next) => {
+  try {
+    const { from = '', to = '' } = req.query;
+    const match = { result: { $ne: 'Reverted' } };
+    if (from || to) {
+      match.bidDate = {};
+      if (from) match.bidDate.$gte = String(from).slice(0, 10);
+      if (to) match.bidDate.$lte = String(to).slice(0, 10);
+    }
+
+    const rows = await Bid.aggregate([
+      { $match: match },
+      {
+        $group: {
+          _id: '$marketName',
+          totalBids: { $sum: 1 },
+          bidAmount: { $sum: '$amount' },
+          winAmount: { $sum: '$payout' },
+        },
+      },
+      { $sort: { bidAmount: -1 } },
+    ]);
+
+    const markets = rows.map((r) => ({
+      marketName: r._id || 'Unknown',
+      totalBids: r.totalBids,
+      bidAmount: r.bidAmount,
+      winAmount: r.winAmount,
+      profitLoss: r.bidAmount - r.winAmount,
+    }));
+
+    return res.json({ markets });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// OC Cutting / Load Check Report
+router.get('/reports/load-check', async (req, res, next) => {
+  try {
+    const { date = '', market = 'All', session = 'All', category = 'All' } = req.query;
+    const match = { result: { $ne: 'Reverted' } };
+    if (date) match.bidDate = String(date).slice(0, 10);
+    if (market && market !== 'All') match.marketName = String(market);
+    if (session && session !== 'All') match.session = String(session);
+    if (category && category !== 'All') match.category = String(category);
+
+    const rows = await Bid.aggregate([
+      { $match: match },
+      {
+        $group: {
+          _id: {
+            bidNumber: '$bidNumber',
+            category: '$category',
+            marketName: '$marketName',
+          },
+          bidCount: { $sum: 1 },
+          totalAmount: { $sum: '$amount' },
+        },
+      },
+      { $sort: { totalAmount: -1, bidCount: -1 } },
+      { $limit: 100 },
+    ]);
+
+    const items = rows.map((r) => ({
+      bidNumber: r._id.bidNumber,
+      category: r._id.category,
+      marketName: r._id.marketName,
+      bidCount: r.bidCount,
+      totalAmount: r.totalAmount,
+    }));
+
+    return res.json({ items });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// Winner Prediction (Show Potential Winners before/after result)
+router.get('/reports/winner-prediction', async (req, res, next) => {
+  try {
+    const { date = '', market = '', bidNumber = '', category = 'All' } = req.query;
+    if (!market || !bidNumber) {
+      return res.json({ winners: [], summary: { count: 0, totalStake: 0, totalPayout: 0 } });
+    }
+
+    const match = {
+      marketName: String(market),
+      bidNumber: String(bidNumber).trim(),
+      result: 'Pending',
+    };
+    if (date) match.bidDate = String(date).slice(0, 10);
+    if (category && category !== 'All') match.category = String(category);
+
+    const [bids, setting] = await Promise.all([
+      Bid.find(match).populate('userId', 'fullName phone').lean(),
+      getOrCreateSettings(),
+    ]);
+
+    const rateList = Array.isArray(setting.gameRates) ? setting.gameRates : [];
+    const findMultiplier = (cat) => {
+      const lower = String(cat || '').toLowerCase();
+      const matched = rateList.find((r) => String(r.name || '').toLowerCase() === lower);
+      if (matched && Number(matched.payout) > 0 && Number(matched.stake) > 0) {
+        return Number(matched.payout) / Number(matched.stake);
+      }
+      if (lower.includes('jodi')) return 95;
+      if (lower.includes('single panna')) return 150;
+      if (lower.includes('double panna')) return 300;
+      if (lower.includes('triple panna')) return 600;
+      if (lower.includes('half sangam')) return 1000;
+      if (lower.includes('full sangam')) return 10000;
+      return 9.5;
+    };
+
+    let totalStake = 0;
+    let totalPayout = 0;
+    const winners = bids.map((b) => {
+      const mult = findMultiplier(b.category);
+      const estPayout = Math.round((Number(b.amount) || 0) * mult * 100) / 100;
+      totalStake += Number(b.amount) || 0;
+      totalPayout += estPayout;
+      return {
+        _id: b._id,
+        bidNo: b.bidNo,
+        userName: b.userId?.fullName || 'User',
+        phone: b.userId?.phone || '-',
+        marketName: b.marketName,
+        category: b.category,
+        bidNumber: b.bidNumber,
+        amount: b.amount,
+        estimatedPayout: estPayout,
+        bidDate: b.bidDate,
+      };
+    });
+
+    return res.json({
+      winners,
+      summary: { count: winners.length, totalStake, totalPayout },
+    });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// Deposit & Withdraw Summary Report
+router.get('/reports/finance-summary', async (req, res, next) => {
+  try {
+    const { from = '', to = '' } = req.query;
+    const dateFilter = from || to ? buildDateFilter('custom', from, to) : {};
+
+    const txs = await Transaction.find({
+      ...dateFilter,
+      category: { $in: ['Deposits', 'Withdrawals'] },
+    })
+      .sort({ createdAt: -1 })
+      .limit(200)
+      .populate('userId', 'fullName phone')
+      .lean();
+
+    const summary = {
+      totalDeposits: 0,
+      imbDeposits: 0,
+      manualDeposits: 0,
+      depositCount: 0,
+      totalWithdrawals: 0,
+      successfulWithdrawals: 0,
+      pendingWithdrawals: 0,
+      cancelledWithdrawals: 0,
+      withdrawCount: 0,
+    };
+
+    const deposits = [];
+    const withdrawals = [];
+
+    for (const tx of txs) {
+      if (tx.category === 'Deposits' && (tx.status === 'Success' || tx.status === 'Credited')) {
+        summary.totalDeposits += tx.amount || 0;
+        summary.depositCount += 1;
+        if (String(tx.title || '').toLowerCase().includes('manual')) {
+          summary.manualDeposits += tx.amount || 0;
+        } else {
+          summary.imbDeposits += tx.amount || 0;
+        }
+        deposits.push(tx);
+      } else if (tx.category === 'Withdrawals') {
+        summary.totalWithdrawals += tx.amount || 0;
+        summary.withdrawCount += 1;
+        if (tx.status === 'Success' || tx.status === 'Credited') {
+          summary.successfulWithdrawals += tx.amount || 0;
+        } else if (tx.status === 'Pending') {
+          summary.pendingWithdrawals += tx.amount || 0;
+        } else {
+          summary.cancelledWithdrawals += tx.amount || 0;
+        }
+        withdrawals.push(tx);
+      }
+    }
+
+    return res.json({ summary, deposits: deposits.slice(0, 50), withdrawals: withdrawals.slice(0, 50) });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+// Bank Search by User Name or Phone
+router.get('/users/bank-search', async (req, res, next) => {
+  try {
+    const q = String(req.query.q || '').trim();
+    if (!q) return res.json({ results: [] });
+
+    const regex = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+    const users = await User.find({
+      role: 'user',
+      $or: [{ fullName: regex }, { phone: regex }, { email: regex }],
+    })
+      .select('fullName phone email bankDetails')
+      .limit(20)
+      .lean();
+
+    const userIds = users.map((u) => u._id);
+    const withdrawTxs = await Transaction.find({
+      userId: { $in: userIds },
+      category: 'Withdrawals',
+    })
+      .sort({ createdAt: -1 })
+      .limit(40)
+      .lean();
+
+    const results = users.map((u) => ({
+      _id: u._id,
+      fullName: u.fullName,
+      phone: u.phone,
+      email: u.email,
+      bankDetails: u.bankDetails || {},
+      recentPayoutDetails: withdrawTxs
+        .filter((t) => String(t.userId) === String(u._id))
+        .slice(0, 5)
+        .map((t) => ({
+          ref: t.referenceNo,
+          amount: t.amount,
+          status: t.status,
+          detail: t.subtitle,
+          date: t.createdAt,
+        })),
+    }));
+
+    return res.json({ results });
   } catch (err) {
     return next(err);
   }
