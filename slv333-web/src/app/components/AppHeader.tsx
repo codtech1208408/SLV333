@@ -155,7 +155,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             }}
           >
             <Globe size={11} />
-            <span>{language.slice(0, 2).toUpperCase()}</span>
+            <span>{language}</span>
             <ChevronDown size={10} />
           </button>
 
