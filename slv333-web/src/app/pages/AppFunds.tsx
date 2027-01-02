@@ -164,10 +164,10 @@ export const AppFundsPage: React.FC<AppFundsPageProps> = ({
       setPaying(false);
     }
   };
-  const [bankHolder, setBankHolder] = useState('Sathyanarayana N');
-  const [bankName, setBankName] = useState('State Bank of India');
-  const [accountNo, setAccountNo] = useState('XXXX XXXX 4821');
-  const [ifsc, setIfsc] = useState('SBIN0001234');
+  const [bankHolder, setBankHolder] = useState('');
+  const [bankName, setBankName] = useState('');
+  const [accountNo, setAccountNo] = useState('');
+  const [ifsc, setIfsc] = useState('');
 
   if (subView === 'buy-coins') {
     const cartTotal = cartCoins.reduce((a, b) => a + b, 0);

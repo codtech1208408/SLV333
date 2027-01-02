@@ -19,7 +19,6 @@ import {
   ALL_MARKETS,
   APP_LANGUAGES,
   GAME_CATEGORIES,
-  MOCK_NOTIFICATIONS,
   RESULT_CHARTS_LIST,
 } from '../data/mockData';
 import type { AppLanguage, MarketItem, NotificationItem } from '../types';
@@ -757,7 +756,7 @@ export const NoticeBoardRulesPage: React.FC = () => {
 export const NotificationsPage: React.FC<{ onToast: (msg: string) => void }> = ({
   onToast,
 }) => {
-  const [items, setItems] = useState<NotificationItem[]>(MOCK_NOTIFICATIONS);
+  const [items, setItems] = useState<NotificationItem[]>([]);
 
   return (
     <div style={{ padding: '14px 12px 24px' }}>
@@ -875,7 +874,7 @@ export const CustomerSupportPage: React.FC<{
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '12px' }}>
         <button
           type="button"
-          onClick={() => onToast('Calling VIP Support +91 98765 43210 (Preview)')}
+          onClick={() => onToast('Please use Support Ticket or WhatsApp Support from Admin Settings.')}
           style={{
             padding: '10px',
             borderRadius: '12px',

@@ -16,7 +16,6 @@ import {
   ArrowUpCircle,
   ArrowDownCircle,
 } from 'lucide-react';
-import { MOCK_BIDS } from '../data/mockData';
 import type { BidItem, TransactionItem } from '../types';
 
 const formatBidDate = (isoDate: string): string => {
@@ -30,19 +29,17 @@ const formatBidDate = (isoDate: string): string => {
 interface MyBidsPageProps {
   bids?: BidItem[];
   onCheckResults?: () => void;
-  onSimulateDemoResult?: () => void;
   onToast: (msg: string) => void;
 }
 
 export const MyBidsPage: React.FC<MyBidsPageProps> = ({
-  bids = MOCK_BIDS,
+  bids = [],
   onCheckResults,
-  onSimulateDemoResult,
   onToast,
 }) => {
   const [tab, setTab] = useState<'All' | 'Main Market' | 'Starline' | 'Jackpot'>('All');
   const [statusFilter, setStatusFilter] = useState<'All' | 'Win' | 'Loss' | 'Pending'>('All');
-  const [dateFilter, setDateFilter] = useState('2026-12-20');
+  const [dateFilter, setDateFilter] = useState('');
 
   const filtered = bids.filter((b) => {
     const matchTab = tab === 'All' || b.marketType === tab;
@@ -220,42 +217,22 @@ export const MyBidsPage: React.FC<MyBidsPageProps> = ({
         ))}
       </div>
 
-      {hasPending && (onCheckResults || onSimulateDemoResult) && (
+      {hasPending && onCheckResults && (
         <div style={{ padding: '0 12px 8px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-          {onCheckResults && (
-            <button
-              type="button"
-              className="gold-gradient"
-              onClick={onCheckResults}
-              style={{
-                width: '100%',
-                padding: '9px 14px',
-                borderRadius: '10px',
-                fontWeight: 800,
-                fontSize: '12px',
-              }}
-            >
-              Check Live API Results &amp; Settle Pending Bids
-            </button>
-          )}
-          {onSimulateDemoResult && (
-            <button
-              type="button"
-              onClick={onSimulateDemoResult}
-              style={{
-                width: '100%',
-                padding: '8px 14px',
-                borderRadius: '10px',
-                fontWeight: 700,
-                fontSize: '11.5px',
-                background: 'rgba(255, 243, 218, 0.14)',
-                border: '1px solid rgba(255, 208, 70, 0.45)',
-                color: '#ffe484',
-              }}
-            >
-              Demo: Simulate Winning Result Now
-            </button>
-          )}
+          <button
+            type="button"
+            className="gold-gradient"
+            onClick={onCheckResults}
+            style={{
+              width: '100%',
+              padding: '9px 14px',
+              borderRadius: '10px',
+              fontWeight: 800,
+              fontSize: '12px',
+            }}
+          >
+            Check Live API Results &amp; Settle Pending Bids
+          </button>
         </div>
       )}
 

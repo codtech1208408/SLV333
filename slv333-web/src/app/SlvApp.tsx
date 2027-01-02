@@ -72,13 +72,13 @@ export const SlvApp: React.FC = () => {
   const [markets, setMarkets] = useState<MarketItem[]>([]);
   const [selectedMarket, setSelectedMarket] = useState<MarketItem>(ALL_MARKETS[0]);
   const [activeCategory, setActiveCategory] = useState<GameCategoryItem | null>(null);
-  const [userName, setUserName] = useState('Sathyanarayana N');
-  const [userPhone, setUserPhone] = useState('+91 8519821491');
+  const [userName, setUserName] = useState('');
+  const [userPhone, setUserPhone] = useState('');
   const [profileImage, setProfileImage] = useState('');
   const [walletAmount, setWalletAmount] = useState<number>(0);
   const [bids, setBids] = useState<BidItem[]>([]);
   const [transactions, setTransactions] = useState<TransactionItem[]>([]);
-  const [referralCode, setReferralCode] = useState('P695726');
+  const [referralCode, setReferralCode] = useState('');
   const [referralCount, setReferralCount] = useState(0);
   const [referralEarnings, setReferralEarnings] = useState(0);
   const [appSettings, setAppSettings] = useState<PublicAppSettings | null>(null);
@@ -364,33 +364,6 @@ export const SlvApp: React.FC = () => {
       // use currently loaded markets
     }
     settlePendingAgainstMarkets(latestMarkets, 'Live API Result');
-  };
-
-  const handleSimulateDemoResult = () => {
-    const firstPending = bids.find((b) => b.result === 'Pending');
-    if (!firstPending) {
-      setToast('No pending bids to settle.');
-      return;
-    }
-
-    const digit = firstPending.bidNumber.slice(0, 1) || '5';
-    const demoResult =
-      firstPending.bidNumber.length === 3
-        ? `${firstPending.bidNumber}-${digit}4-590`
-        : firstPending.bidNumber.length === 2
-          ? `249-${firstPending.bidNumber}-590`
-          : `249-${digit}2-110`;
-
-    const updatedMarkets = markets.map((m) =>
-      m.name.toLowerCase() === firstPending.marketName.toLowerCase()
-        ? { ...m, previousResult: m.latestResult, latestResult: demoResult }
-        : m
-    );
-    setMarkets(updatedMarkets);
-    settlePendingAgainstMarkets(
-      updatedMarkets,
-      `Demo Result ${firstPending.marketName}: ${demoResult}`
-    );
   };
 
   const syncUserAccountFromServer = async (): Promise<boolean> => {
@@ -686,7 +659,6 @@ export const SlvApp: React.FC = () => {
             <MyBidsPage
               bids={bids}
               onCheckResults={handleCheckAndSettleResults}
-              onSimulateDemoResult={handleSimulateDemoResult}
               onToast={(m) => setToast(m)}
             />
           )}
