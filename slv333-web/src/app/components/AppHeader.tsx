@@ -26,14 +26,14 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
 
   return (
     <header className="app-top-header">
-      <div className="app-header-left">
+      <div className="app-header-left" style={{ gap: '6px', flexShrink: 0 }}>
         <button
           type="button"
           onClick={onOpenDrawer}
           aria-label="Open menu"
-          style={{ color: '#ffffff', display: 'inline-flex', padding: '4px' }}
+          style={{ color: '#ffffff', display: 'inline-flex', padding: '2px', flexShrink: 0 }}
         >
-          <Menu size={24} />
+          <Menu size={22} />
         </button>
 
         <button
@@ -46,14 +46,16 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             padding: 0,
             background: 'transparent',
             border: 'none',
+            flexShrink: 0,
           }}
         >
           <img
             src="/slv333-logo-clean.png"
             alt="SLV333"
             style={{
-              height: '46px',
+              height: '44px',
               width: 'auto',
+              objectFit: 'contain',
               display: 'block',
               filter: 'drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4))',
             }}
@@ -61,7 +63,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         </button>
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0 }}>
         {cartCount > 0 && (
           <button
             type="button"
@@ -98,21 +100,21 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           className="app-icon-circle"
           onClick={() => onNavigate('notifications')}
           aria-label="Notifications"
-          style={{ width: '31px', height: '31px', position: 'relative' }}
+          style={{ width: '28px', height: '28px', position: 'relative' }}
         >
-          <Bell size={15} />
+          <Bell size={14} />
           {unreadNotifications > 0 && (
             <span
               style={{
                 position: 'absolute',
                 top: '-3px',
                 right: '-4px',
-                minWidth: '15px',
-                height: '15px',
+                minWidth: '14px',
+                height: '14px',
                 borderRadius: '9999px',
                 background: '#dc2626',
                 color: '#ffffff',
-                fontSize: '9.5px',
+                fontSize: '9px',
                 fontWeight: 800,
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -130,9 +132,9 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           className="app-icon-circle"
           onClick={() => onNavigate('support')}
           aria-label="Customer Support"
-          style={{ width: '31px', height: '31px' }}
+          style={{ width: '28px', height: '28px' }}
         >
-          <Headphones size={15} />
+          <Headphones size={14} />
         </button>
 
         <div style={{ position: 'relative' }}>
@@ -142,14 +144,14 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '4px',
-              padding: '4px 8px',
+              gap: '3px',
+              padding: '4px 6px',
               borderRadius: '9999px',
               border: '1px solid rgba(255,255,255,0.28)',
               background: 'rgba(0,0,0,0.25)',
               color: '#ffffff',
-              fontSize: '11.5px',
-              fontWeight: 500,
+              fontSize: '10.5px',
+              fontWeight: 600,
             }}
           >
             <Globe size={12} />

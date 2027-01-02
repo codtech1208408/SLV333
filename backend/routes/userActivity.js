@@ -387,33 +387,6 @@ router.patch('/bank-details', protect, async (req, res, next) => {
 
 router.get('/notifications', protect, async (req, res, next) => {
   try {
-    const todayStr = new Date().toISOString().slice(0, 10);
-    const activeMarkets = await Market.find({ isActive: true }).select('name latestResult').lean();
-    const validMarkets = activeMarkets.filter(
-      (m) => m.latestResult && !String(m.latestResult).includes('*') && String(m.latestResult).trim().length >= 5
-    );
-
-    if (validMarkets.length > 0) {
-      const existingToday = await Notification.find({
-        category: 'Market Result',
-        createdAt: { $gte: new Date(`${todayStr}T00:00:00.000Z`) },
-      })
-        .select('title message')
-        .lean();
-      const existingKeys = new Set(existingToday.map((n) => `${n.title}|${n.message}`));
-      const toCreate = [];
-      for (const m of validMarkets) {
-        const title = `${m.name} Result Declared`;
-        const message = `${m.name} (${todayStr}): ${m.latestResult}`;
-        if (!existingKeys.has(`${title}|${message}`)) {
-          toCreate.push({ userId: null, category: 'Market Result', title, message });
-        }
-      }
-      if (toCreate.length > 0) {
-        await Notification.insertMany(toCreate).catch(() => {});
-      }
-    }
-
     const notifications = await Notification.find({
       $or: [{ userId: req.user.id }, { userId: null }],
     })
