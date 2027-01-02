@@ -7,6 +7,8 @@ const Bid = require('../models/Bid');
 const Market = require('../models/Market');
 const ResultChart = require('../models/ResultChart');
 const AppSetting = require('../models/AppSetting');
+const SupportTicket = require('../models/SupportTicket');
+const Notification = require('../models/Notification');
 const { protect, requireAdmin } = require('../middleware/auth');
 const { grantReferralRewardIfEligible } = require('../utils/referralReward');
 const { grantDepositBonusIfEligible } = require('../utils/depositBonus');
@@ -279,6 +281,34 @@ router.patch('/users/:id/status', async (req, res, next) => {
     );
 
     return res.json({ user });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.delete('/users/:id', async (req, res, next) => {
+  try {
+    const user = await User.findById(req.params.id).lean();
+    if (!user) return res.status(404).json({ error: 'User not found.' });
+    if (user.role === 'admin') {
+      return res.status(403).json({ error: 'Cannot delete admin account.' });
+    }
+
+    await Promise.all([
+      Bid.deleteMany({ userId: user._id }),
+      Transaction.deleteMany({ userId: user._id }),
+      SupportTicket.deleteMany({ userId: user._id }),
+      Notification.deleteMany({ userId: user._id }),
+      User.deleteOne({ _id: user._id }),
+    ]);
+
+    await logAdminActivity(
+      req.user.id,
+      'User Deleted',
+      `Deleted user ${user.fullName || 'User'} (${user.phone}) and all associated bids/transactions/tickets`
+    );
+
+    return res.json({ ok: true, deletedUserId: String(user._id) });
   } catch (err) {
     return next(err);
   }

@@ -94,6 +94,12 @@ export async function updateAdminUserStatusApi(
   });
 }
 
+export async function deleteAdminUserApi(id: string) {
+  return adminRequest<{ ok: boolean; deletedUserId: string }>(`/api/admin/users/${id}`, {
+    method: 'DELETE',
+  });
+}
+
 export async function fetchAdminCoinsApi(search = '', status = 'All') {
   const q = new URLSearchParams({ search, status });
   return adminRequest<{ summary: any; transactions: any[]; users: any[] }>(

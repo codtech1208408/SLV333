@@ -22,6 +22,7 @@ import {
   Info,
   TrendingUp,
   Wallet,
+  Trash2,
 } from 'lucide-react';
 import { GoldCoinArt } from '../app/components/GoldCoinArt';
 import {
@@ -29,6 +30,7 @@ import {
   fetchAdminUsersApi,
   fetchAdminUserDetailApi,
   updateAdminUserStatusApi,
+  deleteAdminUserApi,
   fetchAdminCoinsApi,
   fetchAdminManualDepositsApi,
   actOnManualDepositApi,
@@ -318,6 +320,24 @@ export const UsersSection: React.FC<SectionProps> = ({ onToast }) => {
     }
   };
 
+  const handleDeleteUser = async (u: any) => {
+    if (
+      !window.confirm(
+        `Delete user "${u.fullName}" (${u.phone})? This will permanently delete their account, wallet, bids, and transaction history.`
+      )
+    ) {
+      return;
+    }
+    try {
+      await deleteAdminUserApi(u._id);
+      if (selectedUser?.user?._id === u._id) setSelectedUser(null);
+      onToast(`Deleted user ${u.fullName} and all their data.`);
+      load();
+    } catch (err: any) {
+      onToast(err.message || 'Failed to delete user');
+    }
+  };
+
   const handleStatusChange = async (id: string, payload: { accountStatus?: string; kycStatus?: string }) => {
     try {
       await updateAdminUserStatusApi(id, payload);
@@ -464,6 +484,24 @@ export const UsersSection: React.FC<SectionProps> = ({ onToast }) => {
                             <Ban size={13} /> Block
                           </button>
                         )}
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteUser(u)}
+                          style={{
+                            padding: '4px 8px',
+                            fontSize: '11px',
+                            borderRadius: '8px',
+                            background: '#fee2e2',
+                            color: '#b91c1c',
+                            border: '1px solid #fecaca',
+                            fontWeight: 700,
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                          }}
+                        >
+                          <Trash2 size={13} /> Delete
+                        </button>
                       </div>
                     </td>
                   </tr>
